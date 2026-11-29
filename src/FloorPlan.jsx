@@ -174,7 +174,7 @@ export default function FloorPlan() {
         <HDim x1={0} x2={ROOM1_W} y={HP_Y} off={-22} />
         <VDim x={VP_X} y1={0} y2={VP_WALL_TOP} off={-26} color={C.unsure} label={`${cm(VP_WALL_TOP)} (rajz: 201)`} />
         <VDim x={VP_X + VP_T} y1={doorY1} y2={doorY2} off={26} color={C.opening} label={`ajtó ${cm(VP_DOOR_W)}`} />
-        <HDim x1={0} x2={BOX_X1} y={HP_Y + HP_T + 0.45} off={0} color={C.unsure} label={`${cm(BOX_X1)} (rajz: 353)`} />
+        <HDim x1={0} x2={BOX.xOuterLeft} y={HP_Y + HP_T + 0.45} off={0} />
         <HDim x1={BOX_X1} x2={BOX_X2} y={BOX_Y1 + 0.35} off={0} />
         <VDim x={BOX_X1} y1={BOX_Y1} y2={BOX_Y2} off={20} />
 

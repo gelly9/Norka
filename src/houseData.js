@@ -34,13 +34,12 @@ export const TOP_WINDOW = { x1: 5.22 - 0.69 - 1.32, w: 1.32 }
 
 // Small enclosed room below the partition (bathroom?)
 export const BOX = {
-  // Right wall in line with the upper partition (corridor chain: 12 + 20 + 8 to the door)
+  xOuterLeft: 3.53,              // 353 from the left wall to the bathroom OUTER face (user, 2026-11-29)
   innerW: 1.63,                  // 163
   innerD: 2.59,                  // 259 inside (user, 2026-11-29); sketch outer 277 → would mean an 18 cm bottom wall (?)
 }
-export const BOX_X2 = VP_X + VP_T - INNER_WALL              // inner right face (5.22)
-export const BOX_X1 = BOX_X2 - BOX.innerW                  // inner left face (3.59; sketch 353)
-BOX.xOuterLeft = BOX_X1 - INNER_WALL
+export const BOX_X1 = BOX.xOuterLeft + INNER_WALL          // inner left face (3.73)
+export const BOX_X2 = BOX_X1 + BOX.innerW                  // inner right face (5.36) — outer 5.56 sticks 14 cm past the upper partition (5.42) (?)
 export const BOX_Y1 = HP_Y + HP_T                          // inner top face
 export const BOX_Y2 = BOX_Y1 + BOX.innerD                  // inner bottom face
 
