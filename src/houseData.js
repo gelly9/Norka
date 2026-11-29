@@ -1,0 +1,44 @@
+// Single source of truth for Norka's house geometry. METERS.
+// Plan coords: origin = top-left INTERIOR corner, x → right, y → down.
+// Read from the hand sketch (2026-11-29). Uncertain readings are marked "?".
+
+export const OUTER_WALL = 0.20   // "20 cm külső"
+export const INNER_WALL = 0.13   // "13 cm belső"
+
+// Interior clear dimensions
+export const W = 7.75            // bottom: 775
+export const L = 10.45           // right side: 1045  (left side: 310 + 13 + 722)
+
+// Upper-left room
+export const ROOM1_W = 5.22      // 522
+export const ROOM1_D = 3.10      // 310
+export const CEILING_H = 2.37    // "237↑" (?)
+export const DOOR_H = 2.10       // "210 ajtó↑" (?)
+
+// Upper vertical partition (between room 1 and the right-hand strip)
+export const VP_X = ROOM1_W                       // 5.22 → 5.35
+export const VP_WALL_TOP = 2.01                   // 201 solid from the top wall
+export const VP_DOOR_W = 0.81                     // "81 cm" door
+// Horizontal partition under room 1
+export const HP_Y = ROOM1_D                       // 3.10 → 3.23
+
+// Window in the top wall: 325 from the left, 132 wide (then 63 to the partition)
+export const TOP_WINDOW = { x1: 3.25, w: 1.32 }
+
+// Small enclosed room below the partition (bathroom?)
+export const BOX = {
+  xOuterLeft: 3.53,              // 353 from the left wall to its outer face
+  innerW: 1.63,                  // 163
+  innerD: 2.45,                  // 245 (outer ≈ 272)
+}
+export const BOX_X1 = BOX.xOuterLeft + INNER_WALL          // inner left face
+export const BOX_X2 = BOX_X1 + BOX.innerW                  // inner right face
+export const BOX_Y1 = HP_Y + INNER_WALL                    // inner top face
+export const BOX_Y2 = BOX_Y1 + BOX.innerD                  // inner bottom face
+
+// Free-standing element in the living area (counter/island?), 138 long
+export const ISLAND = { x1: 0.75, y: 6.40, len: 1.38 }     // position estimated (?)
+
+// Roof (for the later 3D view): A-frame, 60° pitch, ~10×10 footprint
+export const ROOF_PITCH_DEG = 60
+export const ROOF_FOOTPRINT = { w: 10, l: 10 }

@@ -1,0 +1,180 @@
+import {
+  OUTER_WALL as TO, INNER_WALL as TI, W, L,
+  ROOM1_W, ROOM1_D, CEILING_H, DOOR_H,
+  VP_X, VP_WALL_TOP, VP_DOOR_W, HP_Y, TOP_WINDOW,
+  BOX, BOX_X1, BOX_X2, BOX_Y1, BOX_Y2, ISLAND,
+} from './houseData.js'
+
+const S = 62                              // px per meter
+const ML = 150, MT = 185, MR = 190, MB = 170
+const svgW = ML + W * S + MR
+const svgH = MT + L * S + MB
+const px = m => ML + m * S
+const py = m => MT + m * S
+const FONT = "'Helvetica Neue', Arial, sans-serif"
+const C = {
+  wall: '#2b2b2b', inner: '#4b5563', floor: '#fbf8f2', dim: '#374151',
+  opening: '#3a7ca5', helper: '#b0b8c4', ink: '#1a1a2e', sub: '#6b7280',
+  unsure: '#c2410c', grid: '#e6dfd2',
+}
+const cm = m => `${Math.round(m * 100)}`
+
+// Rect in plan meters
+const R = ({ x1, y1, x2, y2, ...p }) =>
+  <rect x={px(x1)} y={py(y1)} width={(x2 - x1) * S} height={(y2 - y1) * S} {...p} />
+
+function Arrows() {
+  return (
+    <defs>
+      {Object.entries({ g: C.dim, b: C.opening, o: C.unsure }).map(([k, c]) => (
+        <marker key={k} id={`ar-${k}`} viewBox="0 0 10 10" refX="5" refY="5"
+                markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,1 L9,5 L0,9" fill="none" stroke={c} strokeWidth="1.4" />
+        </marker>
+      ))}
+    </defs>
+  )
+}
+const mk = c => c === C.opening ? 'b' : c === C.unsure ? 'o' : 'g'
+
+function Label({ x, y, text, color }) {
+  const w = text.length * 7 + 10
+  return (
+    <g>
+      <rect x={x - w / 2} y={y - 9} width={w} height={17} rx={2} fill="#fff" />
+      <text x={x} y={y + 4} textAnchor="middle" fontSize={12} fontWeight={500}
+            fill={color} fontFamily={FONT}>{text}</text>
+    </g>
+  )
+}
+
+function HDim({ x1, x2, y, off = -30, label, color = C.dim }) {
+  const yl = py(y) + off
+  return (
+    <g>
+      <line x1={px(x1)} y1={py(y)} x2={px(x1)} y2={yl} stroke={C.helper} strokeWidth={0.8} />
+      <line x1={px(x2)} y1={py(y)} x2={px(x2)} y2={yl} stroke={C.helper} strokeWidth={0.8} />
+      <line x1={px(x1)} y1={yl} x2={px(x2)} y2={yl} stroke={color} strokeWidth={1.1}
+            markerStart={`url(#ar-${mk(color)})`} markerEnd={`url(#ar-${mk(color)})`} />
+      <Label x={(px(x1) + px(x2)) / 2} y={yl} text={label ?? cm(x2 - x1)} color={color} />
+    </g>
+  )
+}
+
+function VDim({ x, y1, y2, off = 34, label, color = C.dim }) {
+  const xl = px(x) + off
+  return (
+    <g>
+      <line x1={px(x)} y1={py(y1)} x2={xl} y2={py(y1)} stroke={C.helper} strokeWidth={0.8} />
+      <line x1={px(x)} y1={py(y2)} x2={xl} y2={py(y2)} stroke={C.helper} strokeWidth={0.8} />
+      <line x1={xl} y1={py(y1)} x2={xl} y2={py(y2)} stroke={color} strokeWidth={1.1}
+            markerStart={`url(#ar-${mk(color)})`} markerEnd={`url(#ar-${mk(color)})`} />
+      <Label x={xl} y={(py(y1) + py(y2)) / 2} text={label ?? cm(y2 - y1)} color={color} />
+    </g>
+  )
+}
+
+function RoomTag({ x, y, name, size, note }) {
+  return (
+    <g fontFamily={FONT} textAnchor="middle">
+      <text x={px(x)} y={py(y)} fontSize={15} fontWeight={700} fill={C.ink}>{name}</text>
+      {size && <text x={px(x)} y={py(y) + 18} fontSize={12} fill={C.sub}>{size}</text>}
+      {note && <text x={px(x)} y={py(y) + 34} fontSize={11} fill={C.sub}>{note}</text>}
+    </g>
+  )
+}
+
+export default function FloorPlan() {
+  // Inner walls (plan rects)
+  const vpBottom = HP_Y + TI
+  const innerWalls = [
+    { x1: VP_X, x2: VP_X + TI, y1: 0, y2: VP_WALL_TOP },                         // upper partition, top part
+    { x1: VP_X, x2: VP_X + TI, y1: VP_WALL_TOP + VP_DOOR_W, y2: vpBottom },      // upper partition, stub
+    { x1: 0, x2: BOX_X2 + TI, y1: HP_Y, y2: HP_Y + TI },                         // horizontal partition
+    { x1: BOX.xOuterLeft, x2: BOX_X1, y1: HP_Y, y2: BOX_Y2 + TI },               // box left
+    { x1: BOX_X2, x2: BOX_X2 + TI, y1: HP_Y, y2: BOX_Y2 + TI },                  // box right
+    { x1: BOX.xOuterLeft, x2: BOX_X2 + TI, y1: BOX_Y2, y2: BOX_Y2 + TI },        // box bottom
+  ]
+  const doorY1 = VP_WALL_TOP, doorY2 = VP_WALL_TOP + VP_DOOR_W
+  const area1 = (ROOM1_W * ROOM1_D).toFixed(1)
+  const stripW = W - VP_X - TI
+
+  return (
+    <div style={{ padding: '24px 16px', display: 'flex', justifyContent: 'center' }}>
+      <svg viewBox={`0 0 ${svgW} ${svgH}`} width="100%" style={{ maxWidth: 820, background: '#fff',
+           borderRadius: 8, boxShadow: '0 1px 4px rgba(0,0,0,.08)' }}>
+        <Arrows />
+        <text x={ML} y={46} fontSize={22} fontWeight={700} fill={C.ink} fontFamily={FONT}>
+          Norka háza — földszint
+        </text>
+        <text x={ML} y={68} fontSize={12} fill={C.sub} fontFamily={FONT}>
+          Belső (tiszta) méretek cm-ben · külső fal 20 cm · belső fal 13 cm · narancs = bizonytalan
+        </text>
+
+        {/* outer wall band + floor */}
+        <R x1={-TO} y1={-TO} x2={W + TO} y2={L + TO} fill={C.wall} />
+        <R x1={0} y1={0} x2={W} y2={L} fill={C.floor} />
+        <g stroke={C.grid} strokeWidth={0.6}>
+          {Array.from({ length: Math.floor(W) }, (_, i) => i + 1).map(x =>
+            <line key={`x${x}`} x1={px(x)} y1={py(0)} x2={px(x)} y2={py(L)} />)}
+          {Array.from({ length: Math.floor(L) }, (_, i) => i + 1).map(y =>
+            <line key={`y${y}`} x1={px(0)} y1={py(y)} x2={px(W)} y2={py(y)} />)}
+        </g>
+
+        {/* top window */}
+        <R x1={TOP_WINDOW.x1} y1={-TO} x2={TOP_WINDOW.x1 + TOP_WINDOW.w} y2={0} fill="#fff" />
+        {[0.33, 0.66].map(f => (
+          <line key={f} x1={px(TOP_WINDOW.x1)} x2={px(TOP_WINDOW.x1 + TOP_WINDOW.w)}
+                y1={py(-TO * f)} y2={py(-TO * f)} stroke={C.opening} strokeWidth={1.5} />
+        ))}
+
+        {/* inner walls */}
+        {innerWalls.map((w, i) => <R key={i} {...w} fill={C.inner} />)}
+
+        {/* door in the upper partition, swings into room 1 */}
+        <line x1={px(VP_X)} y1={py(doorY2)} x2={px(VP_X - VP_DOOR_W)} y2={py(doorY2)}
+              stroke={C.opening} strokeWidth={2} />
+        <path d={`M ${px(VP_X - VP_DOOR_W)} ${py(doorY2)} A ${VP_DOOR_W * S} ${VP_DOOR_W * S} 0 0 1 ${px(VP_X)} ${py(doorY1)}`}
+              fill="none" stroke={C.opening} strokeWidth={1} strokeDasharray="4 3" />
+
+        {/* free-standing element (138) */}
+        <R x1={ISLAND.x1} y1={ISLAND.y - 0.04} x2={ISLAND.x1 + ISLAND.len} y2={ISLAND.y + 0.04}
+           fill={C.unsure} opacity={0.8} />
+        <HDim x1={ISLAND.x1} x2={ISLAND.x1 + ISLAND.len} y={ISLAND.y} off={26} color={C.unsure} label="138 ?" />
+
+        {/* rooms */}
+        <RoomTag x={ROOM1_W / 2} y={1.35} name="Szoba" size={`522 × 310 · ${area1} m²`} note={`belmagasság ${cm(CEILING_H)}?`} />
+        <RoomTag x={VP_X + TI + stripW / 2} y={1.8} name="Helyiség" size={`${cm(stripW)} széles`} />
+        <RoomTag x={(BOX_X1 + BOX_X2) / 2 - 0.15} y={(BOX_Y1 + BOX_Y2) / 2 + 0.3} name="Fürdő?"
+                 size="163 × 245" />
+        <RoomTag x={1.75} y={8.4} name="Nappali" />
+
+        {/* ── outer dims ── */}
+        <HDim x1={0} x2={W} y={L} off={TO * S + 46} />
+        <HDim x1={0} x2={TOP_WINDOW.x1} y={0} off={-(TO * S + 26)} />
+        <HDim x1={TOP_WINDOW.x1} x2={TOP_WINDOW.x1 + TOP_WINDOW.w} y={0} off={-(TO * S + 26)} color={C.opening} />
+        <HDim x1={TOP_WINDOW.x1 + TOP_WINDOW.w} x2={VP_X} y={0} off={-(TO * S + 26)} label="65" />
+        <HDim x1={VP_X + TI} x2={W} y={0} off={-(TO * S + 26)} color={C.unsure} label={`${cm(stripW)} (rajz: 232)`} />
+        <HDim x1={-TO} x2={W + TO} y={0} off={-(TO * S + 62)} label={`külső ${cm(W + 2 * TO)}`} />
+        <VDim x={W} y1={0} y2={L} off={TO * S + 44} />
+        <VDim x={W + TO} y1={-TO} y2={L + TO} off={TO * S + 100} label={`külső ${cm(L + 2 * TO)}`} />
+        <VDim x={0} y1={0} y2={HP_Y} off={-(TO * S + 40)} />
+        <VDim x={0} y1={HP_Y + TI} y2={L} off={-(TO * S + 40)} color={C.unsure} label="722 ?" />
+
+        {/* ── inner dims ── */}
+        <HDim x1={0} x2={ROOM1_W} y={HP_Y} off={-22} />
+        <VDim x={VP_X} y1={0} y2={VP_WALL_TOP} off={-26} />
+        <VDim x={VP_X + TI} y1={doorY1} y2={doorY2} off={26} color={C.opening} label={`ajtó ${cm(VP_DOOR_W)}`} />
+        <HDim x1={0} x2={BOX.xOuterLeft} y={HP_Y + TI + 0.45} off={0} />
+        <HDim x1={BOX_X1} x2={BOX_X2} y={BOX_Y1 + 0.35} off={0} />
+        <VDim x={BOX_X2} y1={BOX_Y1} y2={BOX_Y2} off={-20} />
+
+        {/* notes */}
+        <g fontFamily={FONT} fontSize={11} fill={C.sub}>
+          <text x={ML} y={svgH - 52}>Ajtómagasság: {cm(DOOR_H)}? · Tető: A-frame, 60°, kb. 10 × 10 m alapterület (3D-ben jön)</text>
+          <text x={ML} y={svgH - 34} fill={C.unsure}>Narancs: a rajzról nem egyértelmű, egyeztetni kell.</text>
+        </g>
+      </svg>
+    </div>
+  )
+}
