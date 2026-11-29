@@ -152,7 +152,7 @@ export default function FloorPlan() {
         <HDim x1={ISLAND.x1} x2={ISLAND.x1 + ISLAND.len} y={ISLAND.y} off={26} color={C.unsure} label="138 ?" />
 
         {/* rooms */}
-        <RoomTag x={ROOM1_W / 2} y={1.35} name="Szoba" size={`522 × 310 · ${area1} m²`} note={`belmagasság ${cm(CEILING_H)}?`} />
+        <RoomTag x={ROOM1_W / 2} y={1.35} name="Szoba" size={`522 × 310 · ${area1} m²`} note={`belmagasság ${cm(CEILING_H)}`} />
         <RoomTag x={VP_X + TI + stripW / 2} y={1.8} name="Helyiség" size={`${cm(stripW)} széles`} />
         <RoomTag x={1.75} y={8.4} name="Nappali" />
 
@@ -178,7 +178,7 @@ export default function FloorPlan() {
 
         {/* notes */}
         <g fontFamily={FONT} fontSize={11} fill={C.sub}>
-          <text x={ML} y={svgH - 52}>Ajtómagasság: {cm(DOOR_H)}? · Tető: A-frame, 60°, kb. 10 × 10 m alapterület (3D-ben jön)</text>
+          <text x={ML} y={svgH - 52}>Ajtómagasság: {cm(DOOR_H)} · Tető: A-frame, 60°, kb. 10 × 10 m alapterület (3D-ben jön)</text>
           <text x={ML} y={svgH - 34} fill={C.unsure}>Narancs: a rajzról nem egyértelmű, egyeztetni kell.</text>
         </g>
       </svg>

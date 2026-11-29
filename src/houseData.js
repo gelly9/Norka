@@ -12,8 +12,8 @@ export const L = 10.45           // right side: 1045  (left side: 310 + 13 + 722
 // Upper-left room
 export const ROOM1_W = 5.22      // 522
 export const ROOM1_D = 3.10      // 310
-export const CEILING_H = 2.37    // "237↑" (?)
-export const DOOR_H = 2.10       // "210 ajtó↑" (?)
+export const CEILING_H = 2.37    // "237↑" — confirmed
+export const DOOR_H = 2.10       // "210 ajtó↑" — confirmed
 
 // Upper vertical partition (between room 1 and the right-hand strip)
 export const VP_X = ROOM1_W                       // 5.22 → 5.35
