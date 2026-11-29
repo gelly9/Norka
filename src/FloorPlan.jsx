@@ -166,10 +166,10 @@ export default function FloorPlan() {
         <HDim x1={VP_X + VP_T} x2={W} y={0} off={-(TO * S + 26)} />
         <HDim x1={VP_X} x2={VP_X + VP_T} y={0} off={-(TO * S + 60)} color={C.unsure} label={`fal ${cm(VP_T)}?`} />
         <HDim x1={-TO} x2={W + TO} y={0} off={-(TO * S + 94)} label={`külső ${cm(W + 2 * TO)}`} />
-        <VDim x={W} y1={0} y2={L} off={TO * S + 44} color={C.unsure} label={`${cm(L)} (rajz: 1045)`} />
+        <VDim x={W} y1={0} y2={L} off={TO * S + 44} />
         <VDim x={W + TO} y1={-TO} y2={L + TO} off={TO * S + 165} label={`külső ${cm(L + 2 * TO)}`} />
         <VDim x={0} y1={0} y2={HP_Y} off={-(TO * S + 40)} />
-        <VDim x={0} y1={HP_Y + TI} y2={L} off={-(TO * S + 40)} label="772" />
+        <VDim x={0} y1={HP_Y + TI} y2={L} off={-(TO * S + 40)} color={C.unsure} label={`${cm(L - HP_Y - TI)} (rajz: 772)`} />
 
         {/* ── inner dims ── */}
         <HDim x1={0} x2={ROOM1_W} y={HP_Y} off={-22} />

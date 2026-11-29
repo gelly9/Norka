@@ -8,7 +8,7 @@ export const INNER_WALL = 0.20   // all inner walls 20 cm (user, 2026-11-29; ske
 // Interior clear dimensions
 export const W = 7.75            // bottom: 775
 export const HP_T = 0.32         // horizontal partition over the BATHROOM only: 32 cm (user, 2026-11-29); elsewhere 20
-export const L = 3.10 + INNER_WALL + 7.72  // 11.02 — left side 310 + 20 + 772. Sketch right side says 1045 (?)
+export const L = 10.45           // 1045 inner (user chose the right-side number); left lower = 1045 − 310 − 20 = 715
 
 // Upper-left room
 export const ROOM1_W = 3.25 + 1.32 + 0.69   // 526 = sketch 325 + window 132 + 69 (user: sketch numbers are right; measured 525)
