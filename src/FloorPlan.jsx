@@ -2,7 +2,7 @@ import {
   OUTER_WALL as TO, INNER_WALL as TI, W, L,
   ROOM1_W, ROOM1_D, CEILING_H, DOOR_H,
   VP_X, VP_WALL_TOP, VP_DOOR_W, HP_Y, TOP_WINDOW,
-  BOX, BOX_X1, BOX_X2, BOX_Y1, BOX_Y2, BOX_DOOR_Y1, BOX_DOOR_Y2, ISLAND,
+  BOX, BOX_X1, BOX_X2, BOX_Y1, BOX_Y2, BOX_DOOR_Y1, BOX_DOOR_Y2, LW_X1, LW_X2, LW_Y1, LW_Y2,
 } from './houseData.js'
 
 const S = 62                              // px per meter
@@ -146,10 +146,11 @@ export default function FloorPlan() {
         <VDim x={BOX_X2 + TI} y1={BOX_DOOR_Y1} y2={BOX_DOOR_Y2} off={30} color={C.opening} label="ajtó 92" />
         <VDim x={BOX_X2 + TI} y1={BOX_DOOR_Y2} y2={BOX_Y2} off={30} color={C.unsure} label="99 (rajz: 163)" />
 
-        {/* free-standing element (138) */}
-        <R x1={ISLAND.x1} y1={ISLAND.y - 0.04} x2={ISLAND.x1 + ISLAND.len} y2={ISLAND.y + 0.04}
-           fill={C.unsure} opacity={0.8} />
-        <HDim x1={ISLAND.x1} x2={ISLAND.x1 + ISLAND.len} y={ISLAND.y} off={26} color={C.unsure} label="138 ?" />
+        {/* free-standing wall in the living area */}
+        <R x1={LW_X1} y1={LW_Y1} x2={LW_X2} y2={LW_Y2} fill={C.inner} />
+        <HDim x1={LW_X1} x2={LW_X2} y={LW_Y2} off={26} />
+        <HDim x1={LW_X2} x2={BOX_X2 + TI} y={LW_Y2} off={26} />
+        <VDim x={LW_X2} y1={BOX_Y2 + TI} y2={LW_Y1} off={0} />
 
         {/* rooms */}
         <RoomTag x={ROOM1_W / 2} y={1.35} name="Szoba" size={`522 × 310 · ${area1} m²`} note={`belmagasság ${cm(CEILING_H)}`} />

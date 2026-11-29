@@ -43,7 +43,14 @@ export const BOX_DOOR_Y1 = BOX_Y1 + BOX_DOOR.fromTop
 export const BOX_DOOR_Y2 = BOX_DOOR_Y1 + BOX_DOOR.w
 
 // Free-standing element in the living area (counter/island?), 138 long
-export const ISLAND = { x1: 0.75, y: 6.40, len: 1.38 }     // position estimated (?)
+// Free-standing wall in the living area, 138 long, 13 cm thick (user, 2026-11-29).
+// Its RIGHT end is 98 cm left of the bathroom's outer right face, and its
+// top face is 98 cm below the bathroom's outer bottom face.
+export const LIVING_WALL = { len: 1.38, gapX: 0.98, gapY: 0.98 }
+export const LW_X2 = BOX_X2 + INNER_WALL - LIVING_WALL.gapX
+export const LW_X1 = LW_X2 - LIVING_WALL.len
+export const LW_Y1 = BOX_Y2 + INNER_WALL + LIVING_WALL.gapY
+export const LW_Y2 = LW_Y1 + INNER_WALL
 
 // Roof (for the later 3D view): A-frame, 60° pitch, ~10×10 footprint
 export const ROOF_PITCH_DEG = 60
