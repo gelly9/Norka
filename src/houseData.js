@@ -3,11 +3,11 @@
 // Read from the hand sketch (2026-11-29). Uncertain readings are marked "?".
 
 export const OUTER_WALL = 0.20   // "20 cm külső"
-export const INNER_WALL = 0.13   // "13 cm belső"
+export const INNER_WALL = 0.20   // all inner walls 20 cm (user, 2026-11-29; sketch said 13)
 
 // Interior clear dimensions
 export const W = 7.75            // bottom: 775
-export const L = 3.10 + 0.13 + 7.72  // 10.95 — left side 310 + 13 + 772 (confirmed). Sketch right side says 1045 (?)
+export const L = 3.10 + INNER_WALL + 7.72  // 11.02 — left side 310 + 20 + 772 (confirmed). Sketch right side says 1045 (?)
 
 // Upper-left room
 export const ROOM1_W = 5.22      // 522
@@ -18,8 +18,8 @@ export const DOOR_H = 2.10       // "210 ajtó↑" — confirmed
 // Upper vertical partition (between room 1 and the right-hand strip)
 export const VP_X = ROOM1_W                       // 5.22
 export const CORRIDOR_W = 2.32                    // corridor width (confirmed)
-// 522 + 232 leaves 21 cm of the 775 for this partition (vs. 13 for other inner walls) (?)
-export const VP_T = W - ROOM1_W - CORRIDOR_W
+// Upper partition thickness
+export const VP_T = INNER_WALL   // 522 + 20 + 232 = 774 ≈ 775
 export const VP_WALL_TOP = 2.01                   // 201 solid from the top wall
 export const VP_DOOR_W = 0.81                     // "81 cm" door
 // Horizontal partition under room 1

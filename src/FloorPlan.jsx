@@ -98,7 +98,7 @@ export default function FloorPlan() {
   ]
   const doorY1 = VP_WALL_TOP, doorY2 = VP_WALL_TOP + VP_DOOR_W
   const area1 = (ROOM1_W * ROOM1_D).toFixed(1)
-  const stripW = CORRIDOR_W
+  const stripW = W - VP_X - VP_T
 
   return (
     <div style={{ padding: '24px 16px', display: 'flex', justifyContent: 'center' }}>
@@ -109,7 +109,7 @@ export default function FloorPlan() {
           Norka háza — földszint
         </text>
         <text x={ML} y={68} fontSize={12} fill={C.sub} fontFamily={FONT}>
-          Belső (tiszta) méretek cm-ben · külső fal 20 cm · belső fal 13 cm · narancs = bizonytalan
+          Belső (tiszta) méretek cm-ben · minden fal 20 cm · narancs = bizonytalan
         </text>
 
         {/* outer wall band + floor */}
@@ -162,7 +162,6 @@ export default function FloorPlan() {
         <HDim x1={0} x2={TOP_WINDOW.x1} y={0} off={-(TO * S + 26)} color={C.unsure} label={`${cm(TOP_WINDOW.x1)} (rajz: 325)`} />
         <HDim x1={TOP_WINDOW.x1} x2={TOP_WINDOW.x1 + TOP_WINDOW.w} y={0} off={-(TO * S + 26)} color={C.opening} label="ablak 132" />
         <HDim x1={TOP_WINDOW.x1 + TOP_WINDOW.w} x2={VP_X} y={0} off={-(TO * S + 26)} label="69" />
-        <HDim x1={VP_X} x2={VP_X + VP_T} y={0} off={-(TO * S + 60)} color={C.unsure} label={`fal ${cm(VP_T)}?`} />
         <HDim x1={VP_X + VP_T} x2={W} y={0} off={-(TO * S + 26)} />
         <HDim x1={-TO} x2={W + TO} y={0} off={-(TO * S + 94)} label={`külső ${cm(W + 2 * TO)}`} />
         <VDim x={W} y1={0} y2={L} off={TO * S + 44} color={C.unsure} label={`${cm(L)} (rajz: 1045)`} />
