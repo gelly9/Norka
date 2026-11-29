@@ -11,7 +11,7 @@ export const HP_T = 0.32         // horizontal partition over the BATHROOM only:
 export const L = 3.10 + INNER_WALL + 7.72  // 11.02 — left side 310 + 20 + 772. Sketch right side says 1045 (?)
 
 // Upper-left room
-export const ROOM1_W = 5.25      // 525 inner (user, 2026-11-29)
+export const ROOM1_W = 3.25 + 1.32 + 0.69   // 526 = sketch 325 + window 132 + 69 (user: sketch numbers are right; measured 525)
 export const ROOM1_D = 3.10      // 310
 export const CEILING_H = 2.37    // "237↑" — confirmed
 export const DOOR_H = 2.10       // "210 ajtó↑" — confirmed
@@ -20,7 +20,7 @@ export const DOOR_H = 2.10       // "210 ajtó↑" — confirmed
 export const VP_X = ROOM1_W                       // 5.25
 export const CORRIDOR_W = 2.32                    // corridor width (confirmed)
 // Upper partition thickness
-export const VP_T = INNER_WALL   // 522 + 20 + 232 = 774 ≈ 775
+export const VP_T = W - ROOM1_W - CORRIDOR_W   // 775 − 526 − 232 = 17 (other walls 20) (?)
 export const VP_DOOR_W = 0.91                     // room door 91 (user, 2026-11-29)
 export const VP_STUB = 0.12                       // 12 cm wall between the door and the horizontal partition
 // Horizontal partition under room 1
@@ -28,9 +28,8 @@ export const HP_Y = ROOM1_D                       // 3.10 → 3.23
 export const VP_WALL_TOP = HP_Y - VP_STUB - VP_DOOR_W   // 2.07 solid from the top wall (sketch: 201)
 
 // Room window in the top wall (confirmed): 325 from the left, 132 wide (then 63 to the partition)
-// Anchored from the RIGHT: 69 cm from the partition (user, 2026-11-29), 132 wide.
-// 325 + 132 + 69 = 526 ≠ 522, so the left gap comes out at 321 (?)
-export const TOP_WINDOW = { x1: ROOM1_W - 0.69 - 1.32, w: 1.32 }
+// Room window, sketch numbers: 325 from the left, 132 wide, 69 to the partition
+export const TOP_WINDOW = { x1: 3.25, w: 1.32 }
 
 // Small enclosed room below the partition (bathroom?)
 export const BOX = {
