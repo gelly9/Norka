@@ -90,7 +90,8 @@ export default function FloorPlan() {
   const innerWalls = [
     { x1: VP_X, x2: VP_X + VP_T, y1: 0, y2: VP_WALL_TOP },                         // upper partition, top part
     { x1: VP_X, x2: VP_X + VP_T, y1: VP_WALL_TOP + VP_DOOR_W, y2: vpBottom },      // upper partition, stub
-    { x1: 0, x2: BOX_X2 + TI, y1: HP_Y, y2: HP_Y + HP_T },                       // horizontal partition
+    { x1: 0, x2: BOX.xOuterLeft, y1: HP_Y, y2: HP_Y + TI },                       // horizontal partition (living side, 20)
+    { x1: BOX.xOuterLeft, x2: BOX_X2 + TI, y1: HP_Y, y2: HP_Y + HP_T },  // over the bathroom, 32
     { x1: BOX.xOuterLeft, x2: BOX_X1, y1: HP_Y, y2: BOX_Y2 + TI },               // box left
     { x1: BOX_X2, x2: BOX_X2 + TI, y1: HP_Y, y2: BOX_DOOR_Y1 },                   // box right, above door
     { x1: BOX_X2, x2: BOX_X2 + TI, y1: BOX_DOOR_Y2, y2: BOX_Y2 + TI },            // box right, below door
@@ -167,7 +168,7 @@ export default function FloorPlan() {
         <VDim x={W} y1={0} y2={L} off={TO * S + 44} color={C.unsure} label={`${cm(L)} (rajz: 1045)`} />
         <VDim x={W + TO} y1={-TO} y2={L + TO} off={TO * S + 165} label={`külső ${cm(L + 2 * TO)}`} />
         <VDim x={0} y1={0} y2={HP_Y} off={-(TO * S + 40)} />
-        <VDim x={0} y1={HP_Y + HP_T} y2={L} off={-(TO * S + 40)} label="772" />
+        <VDim x={0} y1={HP_Y + TI} y2={L} off={-(TO * S + 40)} label="772" />
 
         {/* ── inner dims ── */}
         <HDim x1={0} x2={ROOM1_W} y={HP_Y} off={-22} />
