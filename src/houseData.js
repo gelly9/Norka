@@ -29,7 +29,7 @@ export const TOP_WINDOW = { x1: 3.25, w: 1.32 }
 export const BOX = {
   xOuterLeft: 3.53,              // 353 from the left wall to its outer face
   innerW: 1.63,                  // 163
-  innerD: 2.45,                  // 245 (outer ≈ 272)
+  innerD: 2.59,                  // 259 inside (user, 2026-11-29); sketch outer 277 → would mean an 18 cm bottom wall (?)
 }
 export const BOX_X1 = BOX.xOuterLeft + INNER_WALL          // inner left face
 export const BOX_X2 = BOX_X1 + BOX.innerW                  // inner right face

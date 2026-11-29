@@ -144,7 +144,7 @@ export default function FloorPlan() {
               fill="none" stroke={C.opening} strokeWidth={1} strokeDasharray="4 3" />
         <VDim x={BOX_X2 + TI} y1={BOX_Y1} y2={BOX_DOOR_Y1} off={30} />
         <VDim x={BOX_X2 + TI} y1={BOX_DOOR_Y1} y2={BOX_DOOR_Y2} off={30} color={C.opening} label="ajtó 92" />
-        <VDim x={BOX_X2 + TI} y1={BOX_DOOR_Y2} y2={BOX_Y2} off={30} color={C.unsure} label="99 (rajz: 163)" />
+        <VDim x={BOX_X2 + TI} y1={BOX_DOOR_Y2} y2={BOX_Y2} off={30} color={C.unsure} label={`${cm(BOX_Y2 - BOX_DOOR_Y2)} (rajz: 163)`} />
 
         {/* free-standing wall in the living area */}
         <R x1={LW_X1} y1={LW_Y1} x2={LW_X2} y2={LW_Y2} fill={C.inner} />
