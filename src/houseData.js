@@ -22,7 +22,7 @@ export const VP_DOOR_W = 0.81                     // "81 cm" door
 // Horizontal partition under room 1
 export const HP_Y = ROOM1_D                       // 3.10 → 3.23
 
-// Window in the top wall: 325 from the left, 132 wide (then 63 to the partition)
+// Room window in the top wall (confirmed): 325 from the left, 132 wide (then 63 to the partition)
 export const TOP_WINDOW = { x1: 3.25, w: 1.32 }
 
 // Small enclosed room below the partition (bathroom?)

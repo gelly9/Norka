@@ -159,7 +159,7 @@ export default function FloorPlan() {
         {/* ── outer dims ── */}
         <HDim x1={0} x2={W} y={L} off={TO * S + 46} />
         <HDim x1={0} x2={TOP_WINDOW.x1} y={0} off={-(TO * S + 26)} />
-        <HDim x1={TOP_WINDOW.x1} x2={TOP_WINDOW.x1 + TOP_WINDOW.w} y={0} off={-(TO * S + 26)} color={C.opening} />
+        <HDim x1={TOP_WINDOW.x1} x2={TOP_WINDOW.x1 + TOP_WINDOW.w} y={0} off={-(TO * S + 26)} color={C.opening} label="ablak 132" />
         <HDim x1={TOP_WINDOW.x1 + TOP_WINDOW.w} x2={VP_X} y={0} off={-(TO * S + 26)} label="65" />
         <HDim x1={VP_X + TI} x2={W} y={0} off={-(TO * S + 26)} color={C.unsure} label={`${cm(stripW)} (rajz: 232)`} />
         <HDim x1={-TO} x2={W + TO} y={0} off={-(TO * S + 62)} label={`külső ${cm(W + 2 * TO)}`} />
