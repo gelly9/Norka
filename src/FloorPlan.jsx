@@ -1,12 +1,12 @@
 import {
   OUTER_WALL as TO, INNER_WALL as TI, W, L,
   ROOM1_W, ROOM1_D, CEILING_H, DOOR_H,
-  VP_X, VP_WALL_TOP, VP_DOOR_W, HP_Y, TOP_WINDOW,
+  VP_X, VP_T, CORRIDOR_W, VP_WALL_TOP, VP_DOOR_W, HP_Y, TOP_WINDOW,
   BOX, BOX_X1, BOX_X2, BOX_Y1, BOX_Y2, BOX_DOOR_Y1, BOX_DOOR_Y2, LW_X1, LW_X2, LW_Y1, LW_Y2,
 } from './houseData.js'
 
 const S = 62                              // px per meter
-const ML = 150, MT = 185, MR = 250, MB = 170
+const ML = 150, MT = 215, MR = 250, MB = 170
 const svgW = ML + W * S + MR
 const svgH = MT + L * S + MB
 const px = m => ML + m * S
@@ -88,8 +88,8 @@ export default function FloorPlan() {
   // Inner walls (plan rects)
   const vpBottom = HP_Y + TI
   const innerWalls = [
-    { x1: VP_X, x2: VP_X + TI, y1: 0, y2: VP_WALL_TOP },                         // upper partition, top part
-    { x1: VP_X, x2: VP_X + TI, y1: VP_WALL_TOP + VP_DOOR_W, y2: vpBottom },      // upper partition, stub
+    { x1: VP_X, x2: VP_X + VP_T, y1: 0, y2: VP_WALL_TOP },                         // upper partition, top part
+    { x1: VP_X, x2: VP_X + VP_T, y1: VP_WALL_TOP + VP_DOOR_W, y2: vpBottom },      // upper partition, stub
     { x1: 0, x2: BOX_X2 + TI, y1: HP_Y, y2: HP_Y + TI },                         // horizontal partition
     { x1: BOX.xOuterLeft, x2: BOX_X1, y1: HP_Y, y2: BOX_Y2 + TI },               // box left
     { x1: BOX_X2, x2: BOX_X2 + TI, y1: HP_Y, y2: BOX_DOOR_Y1 },                   // box right, above door
@@ -98,7 +98,7 @@ export default function FloorPlan() {
   ]
   const doorY1 = VP_WALL_TOP, doorY2 = VP_WALL_TOP + VP_DOOR_W
   const area1 = (ROOM1_W * ROOM1_D).toFixed(1)
-  const stripW = W - VP_X - TI
+  const stripW = CORRIDOR_W
 
   return (
     <div style={{ padding: '24px 16px', display: 'flex', justifyContent: 'center' }}>
@@ -154,7 +154,7 @@ export default function FloorPlan() {
 
         {/* rooms */}
         <RoomTag x={ROOM1_W / 2} y={1.35} name="Szoba" size={`522 × 310 · ${area1} m²`} note={`belmagasság ${cm(CEILING_H)}`} />
-        <RoomTag x={VP_X + TI + stripW / 2} y={1.8} name="Helyiség" size={`${cm(stripW)} széles`} />
+        <RoomTag x={VP_X + VP_T + stripW / 2} y={1.8} name="Folyosó" size={`${cm(stripW)} széles`} />
         <RoomTag x={1.75} y={8.4} name="Nappali" />
 
         {/* ── outer dims ── */}
@@ -162,8 +162,9 @@ export default function FloorPlan() {
         <HDim x1={0} x2={TOP_WINDOW.x1} y={0} off={-(TO * S + 26)} color={C.unsure} label={`${cm(TOP_WINDOW.x1)} (rajz: 325)`} />
         <HDim x1={TOP_WINDOW.x1} x2={TOP_WINDOW.x1 + TOP_WINDOW.w} y={0} off={-(TO * S + 26)} color={C.opening} label="ablak 132" />
         <HDim x1={TOP_WINDOW.x1 + TOP_WINDOW.w} x2={VP_X} y={0} off={-(TO * S + 26)} label="69" />
-        <HDim x1={VP_X + TI} x2={W} y={0} off={-(TO * S + 26)} color={C.unsure} label={`${cm(stripW)} (rajz: 232)`} />
-        <HDim x1={-TO} x2={W + TO} y={0} off={-(TO * S + 62)} label={`külső ${cm(W + 2 * TO)}`} />
+        <HDim x1={VP_X} x2={VP_X + VP_T} y={0} off={-(TO * S + 60)} color={C.unsure} label={`fal ${cm(VP_T)}?`} />
+        <HDim x1={VP_X + VP_T} x2={W} y={0} off={-(TO * S + 26)} />
+        <HDim x1={-TO} x2={W + TO} y={0} off={-(TO * S + 94)} label={`külső ${cm(W + 2 * TO)}`} />
         <VDim x={W} y1={0} y2={L} off={TO * S + 44} color={C.unsure} label={`${cm(L)} (rajz: 1045)`} />
         <VDim x={W + TO} y1={-TO} y2={L + TO} off={TO * S + 165} label={`külső ${cm(L + 2 * TO)}`} />
         <VDim x={0} y1={0} y2={HP_Y} off={-(TO * S + 40)} />
@@ -172,7 +173,7 @@ export default function FloorPlan() {
         {/* ── inner dims ── */}
         <HDim x1={0} x2={ROOM1_W} y={HP_Y} off={-22} />
         <VDim x={VP_X} y1={0} y2={VP_WALL_TOP} off={-26} />
-        <VDim x={VP_X + TI} y1={doorY1} y2={doorY2} off={26} color={C.opening} label={`ajtó ${cm(VP_DOOR_W)}`} />
+        <VDim x={VP_X + VP_T} y1={doorY1} y2={doorY2} off={26} color={C.opening} label={`ajtó ${cm(VP_DOOR_W)}`} />
         <HDim x1={0} x2={BOX.xOuterLeft} y={HP_Y + TI + 0.45} off={0} />
         <HDim x1={BOX_X1} x2={BOX_X2} y={BOX_Y1 + 0.35} off={0} />
         <VDim x={BOX_X1} y1={BOX_Y1} y2={BOX_Y2} off={20} />

@@ -16,7 +16,10 @@ export const CEILING_H = 2.37    // "237↑" — confirmed
 export const DOOR_H = 2.10       // "210 ajtó↑" — confirmed
 
 // Upper vertical partition (between room 1 and the right-hand strip)
-export const VP_X = ROOM1_W                       // 5.22 → 5.35
+export const VP_X = ROOM1_W                       // 5.22
+export const CORRIDOR_W = 2.32                    // corridor width (confirmed)
+// 522 + 232 leaves 21 cm of the 775 for this partition (vs. 13 for other inner walls) (?)
+export const VP_T = W - ROOM1_W - CORRIDOR_W
 export const VP_WALL_TOP = 2.01                   // 201 solid from the top wall
 export const VP_DOOR_W = 0.81                     // "81 cm" door
 // Horizontal partition under room 1
