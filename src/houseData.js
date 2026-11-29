@@ -23,7 +23,9 @@ export const VP_DOOR_W = 0.81                     // "81 cm" door
 export const HP_Y = ROOM1_D                       // 3.10 → 3.23
 
 // Room window in the top wall (confirmed): 325 from the left, 132 wide (then 63 to the partition)
-export const TOP_WINDOW = { x1: 3.25, w: 1.32 }
+// Anchored from the RIGHT: 69 cm from the partition (user, 2026-11-29), 132 wide.
+// 325 + 132 + 69 = 526 ≠ 522, so the left gap comes out at 321 (?)
+export const TOP_WINDOW = { x1: 5.22 - 0.69 - 1.32, w: 1.32 }
 
 // Small enclosed room below the partition (bathroom?)
 export const BOX = {
