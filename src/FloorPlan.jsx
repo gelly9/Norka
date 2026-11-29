@@ -3,6 +3,7 @@ import {
   ROOM1_W, ROOM1_D, CEILING_H, DOOR_H,
   HP_T, VP_X, VP_T, CORRIDOR_W, VP_WALL_TOP, VP_DOOR_W, HP_Y, TOP_WINDOW,
   BOX, BOX_X1, BOX_X2, BOX_Y1, BOX_Y2, BOX_DOOR_Y1, BOX_DOOR_Y2, LW_X1, LW_X2, LW_Y1, LW_Y2,
+  INNER_WALL_RECTS,
 } from './houseData.js'
 
 const S = 62                              // px per meter
@@ -85,18 +86,7 @@ function RoomTag({ x, y, name, size, note }) {
 }
 
 export default function FloorPlan() {
-  // Inner walls (plan rects)
-  const vpBottom = HP_Y + HP_T
-  const innerWalls = [
-    { x1: VP_X, x2: VP_X + VP_T, y1: 0, y2: VP_WALL_TOP },                         // upper partition, top part
-    { x1: VP_X, x2: VP_X + VP_T, y1: VP_WALL_TOP + VP_DOOR_W, y2: vpBottom },      // upper partition, stub
-    { x1: 0, x2: BOX.xOuterLeft, y1: HP_Y, y2: HP_Y + TI },                       // horizontal partition (living side, 20)
-    { x1: BOX.xOuterLeft, x2: BOX_X2 + TI, y1: HP_Y, y2: HP_Y + HP_T },  // over the bathroom, 32
-    { x1: BOX.xOuterLeft, x2: BOX_X1, y1: HP_Y, y2: BOX_Y2 + TI },               // box left
-    { x1: BOX_X2, x2: BOX_X2 + TI, y1: HP_Y, y2: BOX_DOOR_Y1 },                   // box right, above door
-    { x1: BOX_X2, x2: BOX_X2 + TI, y1: BOX_DOOR_Y2, y2: BOX_Y2 + TI },            // box right, below door
-    { x1: BOX.xOuterLeft, x2: BOX_X2 + TI, y1: BOX_Y2, y2: BOX_Y2 + TI },        // box bottom
-  ]
+  const innerWalls = INNER_WALL_RECTS
   const doorY1 = VP_WALL_TOP, doorY2 = VP_WALL_TOP + VP_DOOR_W
   const area1 = (ROOM1_W * ROOM1_D).toFixed(1)
   const stripW = W - VP_X - VP_T
@@ -131,7 +121,7 @@ export default function FloorPlan() {
         ))}
 
         {/* inner walls */}
-        {innerWalls.map((w, i) => <R key={i} {...w} fill={C.inner} />)}
+        {innerWalls.map(({ id, ...w }) => <R key={id} {...w} fill={C.inner} />)}
 
         {/* door in the upper partition, swings into room 1 */}
         <line x1={px(VP_X)} y1={py(doorY2)} x2={px(VP_X - VP_DOOR_W)} y2={py(doorY2)}
@@ -148,7 +138,6 @@ export default function FloorPlan() {
         <VDim x={BOX_X2 + TI} y1={BOX_DOOR_Y2} y2={BOX_Y2} off={30} color={C.unsure} label={`${cm(BOX_Y2 - BOX_DOOR_Y2)} (rajz: 163)`} />
 
         {/* free-standing wall in the living area */}
-        <R x1={LW_X1} y1={LW_Y1} x2={LW_X2} y2={LW_Y2} fill={C.inner} />
         <HDim x1={LW_X1} x2={LW_X2} y={LW_Y2} off={26} />
         <HDim x1={LW_X2} x2={BOX_X2 + TI} y={LW_Y2} off={26} />
         <VDim x={LW_X2} y1={BOX_Y2 + TI} y2={LW_Y1} off={0} />

@@ -27,7 +27,6 @@ export const VP_STUB = 0.12                       // 12 cm wall between the door
 export const HP_Y = ROOM1_D                       // 3.10 → 3.23
 export const VP_WALL_TOP = HP_Y - VP_STUB - VP_DOOR_W   // 2.07 solid from the top wall (sketch: 201)
 
-// Room window in the top wall (confirmed): 325 from the left, 132 wide (then 63 to the partition)
 // Room window, sketch numbers: 325 from the left, 132 wide, 69 to the partition
 export const TOP_WINDOW = { x1: 3.25, w: 1.32 }
 
@@ -48,8 +47,7 @@ export const BOX_DOOR = { fromTop: 0.08, w: 0.92 }
 export const BOX_DOOR_Y1 = BOX_Y1 + BOX_DOOR.fromTop
 export const BOX_DOOR_Y2 = BOX_DOOR_Y1 + BOX_DOOR.w
 
-// Free-standing element in the living area (counter/island?), 138 long
-// Free-standing wall in the living area, 198 long (sketch looked like 138), 13 cm thick (user, 2026-11-29).
+// Free-standing wall in the living area, 198 long (sketch looked like 138), 20 cm thick (user, 2026-11-29).
 // Its RIGHT end is 98 cm left of the bathroom's outer right face, and its
 // top face is 98 cm below the bathroom's outer bottom face.
 export const LIVING_WALL = { len: 1.98, gapX: 0.98, gapY: 0.98 }
@@ -58,6 +56,40 @@ export const LW_X1 = LW_X2 - LIVING_WALL.len
 export const LW_Y1 = BOX_Y2 + INNER_WALL + LIVING_WALL.gapY
 export const LW_Y2 = LW_Y1 + INNER_WALL
 
-// Roof (for the later 3D view): A-frame, 60° pitch, ~10×10 footprint
+// ── Shared wall geometry (used by BOTH the 2D plan and the 3D model) ──
+// Plan rects { x1, x2, y1, y2 } in plan coords; full ceiling height in 3D.
+export const INNER_WALL_RECTS = [
+  { id: 'vpTop',   x1: VP_X, x2: VP_X + VP_T, y1: 0, y2: VP_WALL_TOP },                 // room/corridor wall above the door
+  { id: 'vpStub',  x1: VP_X, x2: VP_X + VP_T, y1: VP_WALL_TOP + VP_DOOR_W, y2: HP_Y + HP_T }, // 12 cm stub below the door
+  { id: 'hpLiving', x1: 0, x2: BOX.xOuterLeft, y1: HP_Y, y2: HP_Y + INNER_WALL },       // room/living wall (20)
+  { id: 'hpBath',  x1: BOX.xOuterLeft, x2: BOX_X2 + INNER_WALL, y1: HP_Y, y2: HP_Y + HP_T }, // over the bathroom (32)
+  { id: 'bathL',   x1: BOX.xOuterLeft, x2: BOX_X1, y1: HP_Y, y2: BOX_Y2 + INNER_WALL },
+  { id: 'bathR1',  x1: BOX_X2, x2: BOX_X2 + INNER_WALL, y1: HP_Y, y2: BOX_DOOR_Y1 },
+  { id: 'bathR2',  x1: BOX_X2, x2: BOX_X2 + INNER_WALL, y1: BOX_DOOR_Y2, y2: BOX_Y2 + INNER_WALL },
+  { id: 'bathB',   x1: BOX.xOuterLeft, x2: BOX_X2 + INNER_WALL, y1: BOX_Y2, y2: BOX_Y2 + INNER_WALL },
+  { id: 'living',  x1: LW_X1, x2: LW_X2, y1: LW_Y1, y2: LW_Y2 },
+]
+
+// Above-door wall pieces (DOOR_H → CEILING_H)
+export const DOOR_LINTELS = [
+  { id: 'roomDoor', x1: VP_X, x2: VP_X + VP_T, y1: VP_WALL_TOP, y2: VP_WALL_TOP + VP_DOOR_W },
+  { id: 'bathDoor', x1: BOX_X2, x2: BOX_X2 + INNER_WALL, y1: BOX_DOOR_Y1, y2: BOX_DOOR_Y2 },
+]
+
+// Window heights — NOT on the sketch yet, assumed (?)
+export const WINDOW_SILL = 0.90
+export const WINDOW_TOP = DOOR_H   // head in line with the doors
+
+// ── Roof: A-frame, 60° pitch ──────────────────────────────────────
+// Base (foot-to-foot) is 10 m across the house width, centered on it.
+// With 60° the cross-section is an equilateral triangle: rafters 10 m, ridge 8.66 m.
+// Length follows the house (outer length), since the sketch is longer than 10 m.
 export const ROOF_PITCH_DEG = 60
-export const ROOF_FOOTPRINT = { w: 10, l: 10 }
+export const ROOF_BASE = 10
+export const ROOF_RIDGE_H = (ROOF_BASE / 2) * Math.tan((ROOF_PITCH_DEG * Math.PI) / 180)
+export const ROOF_LEN = Math.max(10, L + 2 * OUTER_WALL)
+// Height of the roof's underside at plan x (m), measured on the house centerline.
+export const roofHeightAt = x => {
+  const fromCenter = Math.abs(x - W / 2)
+  return (ROOF_BASE / 2 - fromCenter) * Math.tan((ROOF_PITCH_DEG * Math.PI) / 180)
+}
