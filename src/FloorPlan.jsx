@@ -1,7 +1,7 @@
 import {
   OUTER_WALL as TO, INNER_WALL as TI, W, L,
   ROOM1_W, ROOM1_D, CEILING_H, DOOR_H,
-  VP_X, VP_T, CORRIDOR_W, VP_WALL_TOP, VP_DOOR_W, HP_Y, TOP_WINDOW,
+  HP_T, VP_X, VP_T, CORRIDOR_W, VP_WALL_TOP, VP_DOOR_W, HP_Y, TOP_WINDOW,
   BOX, BOX_X1, BOX_X2, BOX_Y1, BOX_Y2, BOX_DOOR_Y1, BOX_DOOR_Y2, LW_X1, LW_X2, LW_Y1, LW_Y2,
 } from './houseData.js'
 
@@ -86,11 +86,11 @@ function RoomTag({ x, y, name, size, note }) {
 
 export default function FloorPlan() {
   // Inner walls (plan rects)
-  const vpBottom = HP_Y + TI
+  const vpBottom = HP_Y + HP_T
   const innerWalls = [
     { x1: VP_X, x2: VP_X + VP_T, y1: 0, y2: VP_WALL_TOP },                         // upper partition, top part
     { x1: VP_X, x2: VP_X + VP_T, y1: VP_WALL_TOP + VP_DOOR_W, y2: vpBottom },      // upper partition, stub
-    { x1: 0, x2: BOX_X2 + TI, y1: HP_Y, y2: HP_Y + TI },                         // horizontal partition
+    { x1: 0, x2: BOX_X2 + TI, y1: HP_Y, y2: HP_Y + HP_T },                       // horizontal partition
     { x1: BOX.xOuterLeft, x2: BOX_X1, y1: HP_Y, y2: BOX_Y2 + TI },               // box left
     { x1: BOX_X2, x2: BOX_X2 + TI, y1: HP_Y, y2: BOX_DOOR_Y1 },                   // box right, above door
     { x1: BOX_X2, x2: BOX_X2 + TI, y1: BOX_DOOR_Y2, y2: BOX_Y2 + TI },            // box right, below door
@@ -109,7 +109,7 @@ export default function FloorPlan() {
           Norka háza — földszint
         </text>
         <text x={ML} y={68} fontSize={12} fill={C.sub} fontFamily={FONT}>
-          Belső (tiszta) méretek cm-ben · minden fal 20 cm · narancs = bizonytalan
+          Belső (tiszta) méretek cm-ben · falak 20 cm (a fürdő felső fala 32 cm) · narancs = bizonytalan
         </text>
 
         {/* outer wall band + floor */}
@@ -142,7 +142,7 @@ export default function FloorPlan() {
               stroke={C.opening} strokeWidth={2} />
         <path d={`M ${px(BOX_X2 - (BOX_DOOR_Y2 - BOX_DOOR_Y1))} ${py(BOX_DOOR_Y1)} A ${(BOX_DOOR_Y2 - BOX_DOOR_Y1) * S} ${(BOX_DOOR_Y2 - BOX_DOOR_Y1) * S} 0 0 0 ${px(BOX_X2)} ${py(BOX_DOOR_Y2)}`}
               fill="none" stroke={C.opening} strokeWidth={1} strokeDasharray="4 3" />
-        <VDim x={BOX_X2 + TI} y1={HP_Y - 0.12} y2={BOX_DOOR_Y1} off={62} label="12+20+8" />
+        <VDim x={BOX_X2 + TI} y1={HP_Y - 0.12} y2={BOX_DOOR_Y1} off={62} label="12+32+8" />
         <VDim x={BOX_X2 + TI} y1={BOX_DOOR_Y1} y2={BOX_DOOR_Y2} off={30} color={C.opening} label="ajtó 92" />
         <VDim x={BOX_X2 + TI} y1={BOX_DOOR_Y2} y2={BOX_Y2} off={30} color={C.unsure} label={`${cm(BOX_Y2 - BOX_DOOR_Y2)} (rajz: 163)`} />
 
@@ -167,13 +167,13 @@ export default function FloorPlan() {
         <VDim x={W} y1={0} y2={L} off={TO * S + 44} color={C.unsure} label={`${cm(L)} (rajz: 1045)`} />
         <VDim x={W + TO} y1={-TO} y2={L + TO} off={TO * S + 165} label={`külső ${cm(L + 2 * TO)}`} />
         <VDim x={0} y1={0} y2={HP_Y} off={-(TO * S + 40)} />
-        <VDim x={0} y1={HP_Y + TI} y2={L} off={-(TO * S + 40)} label="772" />
+        <VDim x={0} y1={HP_Y + HP_T} y2={L} off={-(TO * S + 40)} label="772" />
 
         {/* ── inner dims ── */}
         <HDim x1={0} x2={ROOM1_W} y={HP_Y} off={-22} />
         <VDim x={VP_X} y1={0} y2={VP_WALL_TOP} off={-26} color={C.unsure} label={`${cm(VP_WALL_TOP)} (rajz: 201)`} />
         <VDim x={VP_X + VP_T} y1={doorY1} y2={doorY2} off={26} color={C.opening} label={`ajtó ${cm(VP_DOOR_W)}`} />
-        <HDim x1={0} x2={BOX_X1} y={HP_Y + TI + 0.45} off={0} color={C.unsure} label={`${cm(BOX_X1)} (rajz: 353)`} />
+        <HDim x1={0} x2={BOX_X1} y={HP_Y + HP_T + 0.45} off={0} color={C.unsure} label={`${cm(BOX_X1)} (rajz: 353)`} />
         <HDim x1={BOX_X1} x2={BOX_X2} y={BOX_Y1 + 0.35} off={0} />
         <VDim x={BOX_X1} y1={BOX_Y1} y2={BOX_Y2} off={20} />
 

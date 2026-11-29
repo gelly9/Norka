@@ -7,7 +7,8 @@ export const INNER_WALL = 0.20   // all inner walls 20 cm (user, 2026-11-29; ske
 
 // Interior clear dimensions
 export const W = 7.75            // bottom: 775
-export const L = 3.10 + INNER_WALL + 7.72  // 11.02 — left side 310 + 20 + 772 (confirmed). Sketch right side says 1045 (?)
+export const HP_T = 0.32         // horizontal partition = bathroom top wall, 32 cm (user, 2026-11-29)
+export const L = 3.10 + HP_T + 7.72  // 11.14 — left side 310 + 32 + 772. Sketch right side says 1045 (?)
 
 // Upper-left room
 export const ROOM1_W = 5.22      // 522
@@ -40,7 +41,7 @@ export const BOX = {
 export const BOX_X2 = VP_X + VP_T - INNER_WALL              // inner right face (5.22)
 export const BOX_X1 = BOX_X2 - BOX.innerW                  // inner left face (3.59; sketch 353)
 BOX.xOuterLeft = BOX_X1 - INNER_WALL
-export const BOX_Y1 = HP_Y + INNER_WALL                    // inner top face
+export const BOX_Y1 = HP_Y + HP_T                          // inner top face
 export const BOX_Y2 = BOX_Y1 + BOX.innerD                  // inner bottom face
 
 // Bathroom door on the box RIGHT wall: starts 8 cm below the inner top
