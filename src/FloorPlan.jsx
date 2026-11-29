@@ -145,8 +145,6 @@ export default function FloorPlan() {
         {/* rooms */}
         <RoomTag x={ROOM1_W / 2} y={1.35} name="Szoba" size={`522 × 310 · ${area1} m²`} note={`belmagasság ${cm(CEILING_H)}?`} />
         <RoomTag x={VP_X + TI + stripW / 2} y={1.8} name="Helyiség" size={`${cm(stripW)} széles`} />
-        <RoomTag x={(BOX_X1 + BOX_X2) / 2 - 0.15} y={(BOX_Y1 + BOX_Y2) / 2 + 0.3} name="Fürdő?"
-                 size="163 × 245" />
         <RoomTag x={1.75} y={8.4} name="Nappali" />
 
         {/* ── outer dims ── */}
