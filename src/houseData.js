@@ -20,10 +20,11 @@ export const VP_X = ROOM1_W                       // 5.22
 export const CORRIDOR_W = 2.32                    // corridor width (confirmed)
 // Upper partition thickness
 export const VP_T = INNER_WALL   // 522 + 20 + 232 = 774 ≈ 775
-export const VP_WALL_TOP = 2.01                   // 201 solid from the top wall
-export const VP_DOOR_W = 0.81                     // "81 cm" door
+export const VP_DOOR_W = 0.91                     // room door 91 (user, 2026-11-29)
+export const VP_STUB = 0.12                       // 12 cm wall between the door and the horizontal partition
 // Horizontal partition under room 1
 export const HP_Y = ROOM1_D                       // 3.10 → 3.23
+export const VP_WALL_TOP = HP_Y - VP_STUB - VP_DOOR_W   // 2.07 solid from the top wall (sketch: 201)
 
 // Room window in the top wall (confirmed): 325 from the left, 132 wide (then 63 to the partition)
 // Anchored from the RIGHT: 69 cm from the partition (user, 2026-11-29), 132 wide.
@@ -32,18 +33,19 @@ export const TOP_WINDOW = { x1: 5.22 - 0.69 - 1.32, w: 1.32 }
 
 // Small enclosed room below the partition (bathroom?)
 export const BOX = {
-  xOuterLeft: 3.53,              // 353 from the left wall to its outer face
+  // Right wall in line with the upper partition (corridor chain: 12 + 20 + 8 to the door)
   innerW: 1.63,                  // 163
   innerD: 2.59,                  // 259 inside (user, 2026-11-29); sketch outer 277 → would mean an 18 cm bottom wall (?)
 }
-export const BOX_X1 = BOX.xOuterLeft + INNER_WALL          // inner left face
-export const BOX_X2 = BOX_X1 + BOX.innerW                  // inner right face
+export const BOX_X2 = VP_X + VP_T - INNER_WALL              // inner right face (5.22)
+export const BOX_X1 = BOX_X2 - BOX.innerW                  // inner left face (3.59; sketch 353)
+BOX.xOuterLeft = BOX_X1 - INNER_WALL
 export const BOX_Y1 = HP_Y + INNER_WALL                    // inner top face
 export const BOX_Y2 = BOX_Y1 + BOX.innerD                  // inner bottom face
 
-// Bathroom door on the box RIGHT wall: starts 54 cm below the inner top
-// corner, 92 cm wide (user, 2026-11-29). Swings into the bathroom.
-export const BOX_DOOR = { fromTop: 0.54, w: 0.92 }
+// Bathroom door on the box RIGHT wall: starts 8 cm below the inner top
+// corner (below the 20 cm partition), 92 cm wide (user, 2026-11-29). Swings into the bathroom.
+export const BOX_DOOR = { fromTop: 0.08, w: 0.92 }
 export const BOX_DOOR_Y1 = BOX_Y1 + BOX_DOOR.fromTop
 export const BOX_DOOR_Y2 = BOX_DOOR_Y1 + BOX_DOOR.w
 

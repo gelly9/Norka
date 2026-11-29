@@ -142,7 +142,7 @@ export default function FloorPlan() {
               stroke={C.opening} strokeWidth={2} />
         <path d={`M ${px(BOX_X2 - (BOX_DOOR_Y2 - BOX_DOOR_Y1))} ${py(BOX_DOOR_Y1)} A ${(BOX_DOOR_Y2 - BOX_DOOR_Y1) * S} ${(BOX_DOOR_Y2 - BOX_DOOR_Y1) * S} 0 0 0 ${px(BOX_X2)} ${py(BOX_DOOR_Y2)}`}
               fill="none" stroke={C.opening} strokeWidth={1} strokeDasharray="4 3" />
-        <VDim x={BOX_X2 + TI} y1={BOX_Y1} y2={BOX_DOOR_Y1} off={30} />
+        <VDim x={BOX_X2 + TI} y1={HP_Y - 0.12} y2={BOX_DOOR_Y1} off={62} label="12+20+8" />
         <VDim x={BOX_X2 + TI} y1={BOX_DOOR_Y1} y2={BOX_DOOR_Y2} off={30} color={C.opening} label="ajtó 92" />
         <VDim x={BOX_X2 + TI} y1={BOX_DOOR_Y2} y2={BOX_Y2} off={30} color={C.unsure} label={`${cm(BOX_Y2 - BOX_DOOR_Y2)} (rajz: 163)`} />
 
@@ -171,9 +171,9 @@ export default function FloorPlan() {
 
         {/* ── inner dims ── */}
         <HDim x1={0} x2={ROOM1_W} y={HP_Y} off={-22} />
-        <VDim x={VP_X} y1={0} y2={VP_WALL_TOP} off={-26} />
+        <VDim x={VP_X} y1={0} y2={VP_WALL_TOP} off={-26} color={C.unsure} label={`${cm(VP_WALL_TOP)} (rajz: 201)`} />
         <VDim x={VP_X + VP_T} y1={doorY1} y2={doorY2} off={26} color={C.opening} label={`ajtó ${cm(VP_DOOR_W)}`} />
-        <HDim x1={0} x2={BOX.xOuterLeft} y={HP_Y + TI + 0.45} off={0} />
+        <HDim x1={0} x2={BOX_X1} y={HP_Y + TI + 0.45} off={0} color={C.unsure} label={`${cm(BOX_X1)} (rajz: 353)`} />
         <HDim x1={BOX_X1} x2={BOX_X2} y={BOX_Y1 + 0.35} off={0} />
         <VDim x={BOX_X1} y1={BOX_Y1} y2={BOX_Y2} off={20} />
 
