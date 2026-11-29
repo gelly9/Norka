@@ -7,7 +7,7 @@ export const INNER_WALL = 0.13   // "13 cm belső"
 
 // Interior clear dimensions
 export const W = 7.75            // bottom: 775
-export const L = 10.45           // right side: 1045  (left side: 310 + 13 + 722)
+export const L = 3.10 + 0.13 + 7.72  // 10.95 — left side 310 + 13 + 772 (confirmed). Sketch right side says 1045 (?)
 
 // Upper-left room
 export const ROOM1_W = 5.22      // 522

@@ -6,7 +6,7 @@ import {
 } from './houseData.js'
 
 const S = 62                              // px per meter
-const ML = 150, MT = 185, MR = 190, MB = 170
+const ML = 150, MT = 185, MR = 250, MB = 170
 const svgW = ML + W * S + MR
 const svgH = MT + L * S + MB
 const px = m => ML + m * S
@@ -163,10 +163,10 @@ export default function FloorPlan() {
         <HDim x1={TOP_WINDOW.x1 + TOP_WINDOW.w} x2={VP_X} y={0} off={-(TO * S + 26)} label="65" />
         <HDim x1={VP_X + TI} x2={W} y={0} off={-(TO * S + 26)} color={C.unsure} label={`${cm(stripW)} (rajz: 232)`} />
         <HDim x1={-TO} x2={W + TO} y={0} off={-(TO * S + 62)} label={`külső ${cm(W + 2 * TO)}`} />
-        <VDim x={W} y1={0} y2={L} off={TO * S + 44} />
-        <VDim x={W + TO} y1={-TO} y2={L + TO} off={TO * S + 100} label={`külső ${cm(L + 2 * TO)}`} />
+        <VDim x={W} y1={0} y2={L} off={TO * S + 44} color={C.unsure} label={`${cm(L)} (rajz: 1045)`} />
+        <VDim x={W + TO} y1={-TO} y2={L + TO} off={TO * S + 165} label={`külső ${cm(L + 2 * TO)}`} />
         <VDim x={0} y1={0} y2={HP_Y} off={-(TO * S + 40)} />
-        <VDim x={0} y1={HP_Y + TI} y2={L} off={-(TO * S + 40)} color={C.unsure} label="722 ?" />
+        <VDim x={0} y1={HP_Y + TI} y2={L} off={-(TO * S + 40)} label="772" />
 
         {/* ── inner dims ── */}
         <HDim x1={0} x2={ROOM1_W} y={HP_Y} off={-22} />
