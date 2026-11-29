@@ -36,6 +36,12 @@ export const BOX_X2 = BOX_X1 + BOX.innerW                  // inner right face
 export const BOX_Y1 = HP_Y + INNER_WALL                    // inner top face
 export const BOX_Y2 = BOX_Y1 + BOX.innerD                  // inner bottom face
 
+// Bathroom door on the box RIGHT wall: starts 54 cm below the inner top
+// corner, 92 cm wide (user, 2026-11-29). Swings into the bathroom.
+export const BOX_DOOR = { fromTop: 0.54, w: 0.92 }
+export const BOX_DOOR_Y1 = BOX_Y1 + BOX_DOOR.fromTop
+export const BOX_DOOR_Y2 = BOX_DOOR_Y1 + BOX_DOOR.w
+
 // Free-standing element in the living area (counter/island?), 138 long
 export const ISLAND = { x1: 0.75, y: 6.40, len: 1.38 }     // position estimated (?)
 

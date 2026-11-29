@@ -2,7 +2,7 @@ import {
   OUTER_WALL as TO, INNER_WALL as TI, W, L,
   ROOM1_W, ROOM1_D, CEILING_H, DOOR_H,
   VP_X, VP_WALL_TOP, VP_DOOR_W, HP_Y, TOP_WINDOW,
-  BOX, BOX_X1, BOX_X2, BOX_Y1, BOX_Y2, ISLAND,
+  BOX, BOX_X1, BOX_X2, BOX_Y1, BOX_Y2, BOX_DOOR_Y1, BOX_DOOR_Y2, ISLAND,
 } from './houseData.js'
 
 const S = 62                              // px per meter
@@ -92,7 +92,8 @@ export default function FloorPlan() {
     { x1: VP_X, x2: VP_X + TI, y1: VP_WALL_TOP + VP_DOOR_W, y2: vpBottom },      // upper partition, stub
     { x1: 0, x2: BOX_X2 + TI, y1: HP_Y, y2: HP_Y + TI },                         // horizontal partition
     { x1: BOX.xOuterLeft, x2: BOX_X1, y1: HP_Y, y2: BOX_Y2 + TI },               // box left
-    { x1: BOX_X2, x2: BOX_X2 + TI, y1: HP_Y, y2: BOX_Y2 + TI },                  // box right
+    { x1: BOX_X2, x2: BOX_X2 + TI, y1: HP_Y, y2: BOX_DOOR_Y1 },                   // box right, above door
+    { x1: BOX_X2, x2: BOX_X2 + TI, y1: BOX_DOOR_Y2, y2: BOX_Y2 + TI },            // box right, below door
     { x1: BOX.xOuterLeft, x2: BOX_X2 + TI, y1: BOX_Y2, y2: BOX_Y2 + TI },        // box bottom
   ]
   const doorY1 = VP_WALL_TOP, doorY2 = VP_WALL_TOP + VP_DOOR_W
@@ -136,6 +137,14 @@ export default function FloorPlan() {
               stroke={C.opening} strokeWidth={2} />
         <path d={`M ${px(VP_X - VP_DOOR_W)} ${py(doorY2)} A ${VP_DOOR_W * S} ${VP_DOOR_W * S} 0 0 1 ${px(VP_X)} ${py(doorY1)}`}
               fill="none" stroke={C.opening} strokeWidth={1} strokeDasharray="4 3" />
+        {/* bathroom door, hinged at the top, swings in */}
+        <line x1={px(BOX_X2)} y1={py(BOX_DOOR_Y1)} x2={px(BOX_X2 - (BOX_DOOR_Y2 - BOX_DOOR_Y1))} y2={py(BOX_DOOR_Y1)}
+              stroke={C.opening} strokeWidth={2} />
+        <path d={`M ${px(BOX_X2 - (BOX_DOOR_Y2 - BOX_DOOR_Y1))} ${py(BOX_DOOR_Y1)} A ${(BOX_DOOR_Y2 - BOX_DOOR_Y1) * S} ${(BOX_DOOR_Y2 - BOX_DOOR_Y1) * S} 0 0 0 ${px(BOX_X2)} ${py(BOX_DOOR_Y2)}`}
+              fill="none" stroke={C.opening} strokeWidth={1} strokeDasharray="4 3" />
+        <VDim x={BOX_X2 + TI} y1={BOX_Y1} y2={BOX_DOOR_Y1} off={30} />
+        <VDim x={BOX_X2 + TI} y1={BOX_DOOR_Y1} y2={BOX_DOOR_Y2} off={30} color={C.opening} label="ajtó 92" />
+        <VDim x={BOX_X2 + TI} y1={BOX_DOOR_Y2} y2={BOX_Y2} off={30} color={C.unsure} label="99 (rajz: 163)" />
 
         {/* free-standing element (138) */}
         <R x1={ISLAND.x1} y1={ISLAND.y - 0.04} x2={ISLAND.x1 + ISLAND.len} y2={ISLAND.y + 0.04}
@@ -165,7 +174,7 @@ export default function FloorPlan() {
         <VDim x={VP_X + TI} y1={doorY1} y2={doorY2} off={26} color={C.opening} label={`ajtó ${cm(VP_DOOR_W)}`} />
         <HDim x1={0} x2={BOX.xOuterLeft} y={HP_Y + TI + 0.45} off={0} />
         <HDim x1={BOX_X1} x2={BOX_X2} y={BOX_Y1 + 0.35} off={0} />
-        <VDim x={BOX_X2} y1={BOX_Y1} y2={BOX_Y2} off={-20} />
+        <VDim x={BOX_X1} y1={BOX_Y1} y2={BOX_Y2} off={20} />
 
         {/* notes */}
         <g fontFamily={FONT} fontSize={11} fill={C.sub}>
