@@ -154,7 +154,7 @@ export default function FloorPlan() {
         <VDim x={LW_X2} y1={BOX_Y2 + TI} y2={LW_Y1} off={0} />
 
         {/* rooms */}
-        <RoomTag x={ROOM1_W / 2} y={1.35} name="Szoba" size={`522 × 310 · ${area1} m²`} note={`belmagasság ${cm(CEILING_H)}`} />
+        <RoomTag x={ROOM1_W / 2} y={1.35} name="Szoba" size={`${cm(ROOM1_W)} × ${cm(ROOM1_D)} · ${area1} m²`} note={`belmagasság ${cm(CEILING_H)}`} />
         <RoomTag x={VP_X + VP_T + stripW / 2} y={1.8} name="Folyosó" size={`${cm(stripW)} széles`} />
         <RoomTag x={1.75} y={8.4} name="Nappali" />
 
