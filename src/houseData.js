@@ -6,7 +6,7 @@ export const OUTER_WALL = 0.20   // "20 cm külső"
 export const INNER_WALL = 0.20   // all inner walls 20 cm (user, 2026-11-29; sketch said 13)
 
 // Interior clear dimensions
-export const W = 7.79            // bottom: 779 (user, 2026-11-29)
+export const W = 7.75            // bottom: 775
 export const HP_T = 0.32         // horizontal partition over the BATHROOM only: 32 cm (user, 2026-11-29); elsewhere 20
 export const L = 3.10 + INNER_WALL + 7.72  // 11.02 — left side 310 + 20 + 772. Sketch right side says 1045 (?)
 
