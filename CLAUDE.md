@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-A design project for Norka, modeled on the sibling project `gelly9/AFrameDesign` (2D SVG floor plan + interactive Three.js 3D model of the same space). Two views of the same house, switchable via tabs: `src/FloorPlan.jsx` (2D SVG, dimensioned) and `src/House3D.jsx` (react-three-fiber, A-frame roof). Both read **only** from `src/houseData.js` (meters; plan origin = top-left interior corner, x right, y down). Shared wall rects live there (`INNER_WALL_RECTS`, `DOOR_LINTELS`) so the views cannot drift. In 3D, `worldX = planX - W/2`, `worldZ = planY - L/2`; walls are clipped to the 60° roof with clipping planes. `#3d` in the URL opens the 3D tab.
+A design project for Norka, modeled on the sibling project `gelly9/AFrameDesign` (2D SVG floor plan + interactive Three.js 3D model of the same space). Two views of the same house, switchable via tabs: `src/FloorPlan.jsx` (2D SVG, dimensioned) and `src/House3D.jsx` (react-three-fiber, A-frame roof). Both read **only** from `src/houseData.js` (meters; plan origin = top-left interior corner, x right, y down). Shared wall rects live there (`INNER_WALL_RECTS`, `DOOR_LINTELS`) so the views cannot drift. In 3D, `worldX = planX - W/2`, `worldZ = planY - L/2`; there are no vertical long side walls — the 60° roof is the side wall; its inner face meets the finished floor at x = ±W/2 and runs down to the bottom of the 10 cm screed (`SCREED`). Walls are clipped to it with clipping planes. `#3d` in the URL opens the 3D tab.
 
 Dimension labels shown in orange mark values that conflict with the sketch — keep them until the user confirms.
 

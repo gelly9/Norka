@@ -81,15 +81,17 @@ export const WINDOW_SILL = 0.90
 export const WINDOW_TOP = DOOR_H   // head in line with the doors
 
 // ── Roof: A-frame, 60° pitch ──────────────────────────────────────
-// Base (foot-to-foot) is 10 m across the house width, centered on it.
-// With 60° the cross-section is an equilateral triangle: rafters 10 m, ridge 8.66 m.
-// Length follows the house (outer length), since the sketch is longer than 10 m.
+// The roof IS the long side wall (no vertical side walls). Its inner face meets
+// the finished floor at the plan's interior width W, and runs on down to the
+// bottom of the 10 cm screed (user, 2026-11-30). CEILING_H is measured from the
+// top of the screed (finished floor = y 0).
+export const SCREED = 0.10
 export const ROOF_PITCH_DEG = 60
-export const ROOF_BASE = 10
-export const ROOF_RIDGE_H = (ROOF_BASE / 2) * Math.tan((ROOF_PITCH_DEG * Math.PI) / 180)
-export const ROOF_LEN = Math.max(10, L + 2 * OUTER_WALL)
-// Height of the roof's underside at plan x (m), measured on the house centerline.
-export const roofHeightAt = x => {
-  const fromCenter = Math.abs(x - W / 2)
-  return (ROOF_BASE / 2 - fromCenter) * Math.tan((ROOF_PITCH_DEG * Math.PI) / 180)
-}
+export const ROOF_THICK = OUTER_WALL                 // slab thickness (assumed = wall 20 cm)
+const TAN = Math.tan((ROOF_PITCH_DEG * Math.PI) / 180)
+// Inner face: height above floor at plan x
+export const roofHeightAt = x => (W / 2 - Math.abs(x - W / 2)) * TAN
+export const ROOF_RIDGE_H = (W / 2) * TAN            // inner ridge above the floor
+// Outer foot-to-foot width at the screed bottom
+export const ROOF_BASE = W + 2 * (SCREED / TAN + ROOF_THICK / Math.sin((ROOF_PITCH_DEG * Math.PI) / 180))
+export const ROOF_LEN = L + 2 * OUTER_WALL           // follows the house (gable to gable)

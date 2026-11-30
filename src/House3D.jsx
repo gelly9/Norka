@@ -7,7 +7,7 @@ import {
   ROOM1_W, ROOM1_D, VP_X, VP_T, BOX_X1, BOX_X2, BOX_Y1, BOX_Y2,
   TOP_WINDOW, WINDOW_SILL, WINDOW_TOP,
   INNER_WALL_RECTS, DOOR_LINTELS,
-  ROOF_BASE, ROOF_RIDGE_H, ROOF_LEN, ROOF_PITCH_DEG,
+  ROOF_BASE, ROOF_RIDGE_H, ROOF_LEN, ROOF_PITCH_DEG, ROOF_THICK, SCREED,
 } from './houseData.js'
 
 // Plan (x right, y down, origin = top-left interior corner) → world (x, z), y up.
@@ -16,14 +16,18 @@ const wx = x => x - W / 2
 const wz = y => y - L / 2
 
 const PITCH = (ROOF_PITCH_DEG * Math.PI) / 180
-const ROOF_THICK = 0.15
 
-// Clip everything (walls) to the inside of the A-frame roof.
+// Clip everything (walls, screed) to the inside face of the A-frame roof,
+// which meets the finished floor (y 0) at x = ±W/2.
 const TAN = Math.tan(PITCH)
 const CLIP = [
-  new THREE.Plane(new THREE.Vector3(TAN, -1, 0).normalize(), (TAN * ROOF_BASE) / 2 / Math.hypot(TAN, 1)),
-  new THREE.Plane(new THREE.Vector3(-TAN, -1, 0).normalize(), (TAN * ROOF_BASE) / 2 / Math.hypot(TAN, 1)),
+  new THREE.Plane(new THREE.Vector3(TAN, -1, 0).normalize(), (TAN * W) / 2 / Math.hypot(TAN, 1)),
+  new THREE.Plane(new THREE.Vector3(-TAN, -1, 0).normalize(), (TAN * W) / 2 / Math.hypot(TAN, 1)),
 ]
+// Roof cross-section points (world x, y)
+const IN_FOOT = W / 2 + SCREED / TAN                         // inner face at the screed bottom
+const OUT_FOOT = ROOF_BASE / 2                               // outer face at the screed bottom
+const OUT_RIDGE = ROOF_RIDGE_H + ROOF_THICK / Math.cos(PITCH)
 
 function Block({ x1, x2, y1, y2, h0 = 0, h1 = CEILING_H, color = '#e9e4da', opacity = 1 }) {
   const w = x2 - x1, d = y2 - y1, h = h1 - h0
@@ -37,51 +41,46 @@ function Block({ x1, x2, y1, y2, h0 = 0, h1 = CEILING_H, color = '#e9e4da', opac
   )
 }
 
-function OuterWalls() {
-  const c = '#d8d2c6'
+function GableWalls() {
+  // Only the two short ends have walls; the long sides are the roof itself.
+  // Drawn wide and clipped to the roof's inner face; they stand on the screed bottom.
+  const c = '#d8d2c6', X0 = -1, X1 = W + 1, h0 = -SCREED
   const wx1 = TOP_WINDOW.x1, wx2 = TOP_WINDOW.x1 + TOP_WINDOW.w
   return (
     <group>
-      {/* long sides (clipped by the roof slope) */}
-      <Block x1={-TO} x2={0} y1={-TO} y2={L + TO} color={c} />
-      <Block x1={W} x2={W + TO} y1={-TO} y2={L + TO} color={c} />
       {/* top wall with the room window */}
-      <Block x1={0} x2={wx1} y1={-TO} y2={0} color={c} />
-      <Block x1={wx2} x2={W} y1={-TO} y2={0} color={c} />
-      <Block x1={wx1} x2={wx2} y1={-TO} y2={0} h1={WINDOW_SILL} color={c} />
+      <Block x1={X0} x2={wx1} y1={-TO} y2={0} h0={h0} color={c} />
+      <Block x1={wx2} x2={X1} y1={-TO} y2={0} h0={h0} color={c} />
+      <Block x1={wx1} x2={wx2} y1={-TO} y2={0} h0={h0} h1={WINDOW_SILL} color={c} />
       <Block x1={wx1} x2={wx2} y1={-TO} y2={0} h0={WINDOW_TOP} color={c} />
       <Block x1={wx1} x2={wx2} y1={-TO / 2 - 0.01} y2={-TO / 2 + 0.01} h0={WINDOW_SILL} h1={WINDOW_TOP}
              color="#9cc7e0" opacity={0.35} />
       {/* bottom wall */}
-      <Block x1={0} x2={W} y1={L} y2={L + TO} color={c} />
+      <Block x1={X0} x2={X1} y1={L} y2={L + TO} h0={h0} color={c} />
     </group>
   )
 }
 
-function RoofSlab({ side }) {
-  // side = -1 (left, rises to the right) or +1 (right)
-  const nx = side * Math.sin(PITCH), ny = Math.cos(PITCH)            // outward normal
-  const cx = side * (ROOF_BASE / 4) + nx * ROOF_THICK / 2
-  const cy = ROOF_RIDGE_H / 2 + ny * ROOF_THICK / 2
-  return { cx, cy, rot: -side * PITCH }
-}
-
 function Roof({ see }) {
-  const slabs = [-1, 1].map(s => RoofSlab({ side: s }))
-  const gable = useMemo(() => {
-    const s = new THREE.Shape()
-    s.moveTo(-ROOF_BASE / 2, 0); s.lineTo(ROOF_BASE / 2, 0); s.lineTo(0, ROOF_RIDGE_H); s.closePath()
-    return new THREE.ShapeGeometry(s)
+  const { slab, gable } = useMemo(() => {
+    const side = s => {
+      const sh = new THREE.Shape()
+      sh.moveTo(s * IN_FOOT, -SCREED); sh.lineTo(0, ROOF_RIDGE_H)
+      sh.lineTo(0, OUT_RIDGE); sh.lineTo(s * OUT_FOOT, -SCREED); sh.closePath()
+      return sh
+    }
+    const slab = new THREE.ExtrudeGeometry([side(-1), side(1)], { depth: ROOF_LEN, bevelEnabled: false })
+    slab.translate(0, 0, -ROOF_LEN / 2)
+    const g = new THREE.Shape()
+    g.moveTo(-IN_FOOT, -SCREED); g.lineTo(IN_FOOT, -SCREED); g.lineTo(0, ROOF_RIDGE_H); g.closePath()
+    return { slab, gable: new THREE.ShapeGeometry(g) }
   }, [])
   return (
     <group>
-      {slabs.map((sl, i) => (
-        <mesh key={i} position={[sl.cx, sl.cy, 0]} rotation={[0, 0, sl.rot]} castShadow={!see}>
-          <boxGeometry args={[ROOF_BASE, ROOF_THICK, ROOF_LEN]} />
-          <meshStandardMaterial color={see ? "#8d8178" : "#3f3a36"} transparent={see} opacity={see ? 0.18 : 1}
-                                depthWrite={!see} side={THREE.DoubleSide} />
-        </mesh>
-      ))}
+      <mesh geometry={slab} castShadow={!see} receiveShadow>
+        <meshStandardMaterial color={see ? '#8d8178' : '#3f3a36'} transparent={see} opacity={see ? 0.18 : 1}
+                              depthWrite={!see} side={THREE.DoubleSide} />
+      </mesh>
       {[-1, 1].map(s => (
         <mesh key={s} geometry={gable} position={[0, 0, s * (ROOF_LEN / 2 + 0.01)]}>
           <meshStandardMaterial color="#9cc7e0" transparent opacity={0.18} depthWrite={false}
@@ -109,17 +108,14 @@ function Scene({ roof, see }) {
       <directionalLight position={[8, 14, 6]} intensity={1.4} castShadow
                         shadow-mapSize={[2048, 2048]} shadow-bias={-0.0005} shadow-camera-left={-12} shadow-camera-right={12}
                         shadow-camera-top={12} shadow-camera-bottom={-12} />
-      {/* ground + floor */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, 0]} receiveShadow>
+      {/* ground; 10 cm screed (finished floor = y 0) */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -SCREED - 0.005, 0]} receiveShadow>
         <planeGeometry args={[40, 40]} />
         <meshStandardMaterial color="#c9d3b5" />
       </mesh>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.001, 0]} receiveShadow>
-        <planeGeometry args={[W, L]} />
-        <meshStandardMaterial color="#d9c3a0" />
-      </mesh>
+      <Block x1={-1} x2={W + 1} y1={0} y2={L} h0={-SCREED} h1={0} color="#d9c3a0" />
 
-      <OuterWalls />
+      <GableWalls />
       {INNER_WALL_RECTS.map(({ id, ...r }) => <Block key={id} {...r} />)}
       {DOOR_LINTELS.map(({ id, ...r }) => <Block key={id} {...r} h0={DOOR_H} />)}
 
@@ -157,7 +153,8 @@ export default function House3D() {
       </div>
       <div style={{ position: 'absolute', bottom: 10, left: 12, right: 12, fontSize: 12, color: '#6b7280',
                     fontFamily: "'Helvetica Neue', Arial, sans-serif" }}>
-        A-frame tető 60° · talp {ROOF_BASE} m · gerinc {ROOF_RIDGE_H.toFixed(2)} m · belmagasság {Math.round(CEILING_H * 100)} cm ·
+        A-frame 60°, a tető egyben az oldalfal · külső talp {ROOF_BASE.toFixed(2)} m (esztrich alján) ·
+        gerinc belül {ROOF_RIDGE_H.toFixed(2)} m · belmagasság {Math.round(CEILING_H * 100)} cm (10 cm esztrich felett) ·
         forgatás: húzás, zoom: görgő / csípés
       </div>
     </div>
