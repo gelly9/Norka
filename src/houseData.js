@@ -12,7 +12,7 @@ export const L = 10.45           // 1045 inner (user chose the right-side number
 
 // Upper-left room
 export const ROOM1_W = 3.23 + 1.32 + 0.71   // 526 = 323 + window 132 + 71 (re-measured, 2026-11-30)
-export const ROOM1_D = 3.10      // 310
+export const ROOM1_D = 3.11      // 311 (re-measured, 2026-11-30)
 export const CEILING_H = 2.37    // "237↑" — confirmed
 export const DOOR_H = 2.10       // "210 ajtó↑" — confirmed
 
@@ -23,10 +23,10 @@ export const CORRIDOR_W = 2.35                    // corridor width (re-measured
 export const VP_T = 0.15                          // room/corridor wall 15 cm (re-measured, 2026-11-30)
 export const W = ROOM1_W + VP_T + CORRIDOR_W     // 776
 export const VP_DOOR_W = 0.91                     // room door 91 (user, 2026-11-29)
-export const VP_STUB = 0.12                       // 12 cm wall between the door and the horizontal partition
+export const VP_STUB = 0.16                       // 16 cm wall between the door and the horizontal partition (re-measured, 2026-11-30)
 // Horizontal partition under room 1
 export const HP_Y = ROOM1_D                       // 3.10 → 3.23
-export const VP_WALL_TOP = HP_Y - VP_STUB - VP_DOOR_W   // 2.07 solid from the top wall (sketch: 201)
+export const VP_WALL_TOP = HP_Y - VP_STUB - VP_DOOR_W   // 311 − 16 − 91 = 204 solid from the top wall (re-measured)
 
 // Room window: 323 from the left, 132 wide, 71 to the partition (re-measured, 2026-11-30)
 export const TOP_WINDOW = { x1: 3.23, w: 1.32 }
