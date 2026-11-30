@@ -134,10 +134,10 @@ function Dims() {
       <Dim a={P(0, yEnd)} b={P(W, yEnd)} tick={xz} text={`belső ${cm(W)}`} />
       <Dim a={P(W - 0.45, 0)} b={P(W - 0.45, L)} tick={zx} text={`belső ${cm(L)}`} />
       {/* heights at the far gable */}
-      <Dim a={P(W / 2, yEnd, 0)} b={P(W / 2, yEnd, CEILING_H)} tick={[0.12, 0, 0]} text={`belmagasság ${cm(CEILING_H)}`} />
+      <Dim a={P(W / 2 - 1.2, yEnd, 0)} b={P(W / 2 - 1.2, yEnd, CEILING_H)} tick={[0.12, 0, 0]} text={`belmagasság ${cm(CEILING_H)}`} />
       <Dim a={P(W / 2 - ceilHalf, yEnd, CEILING_H)} b={P(W / 2 + ceilHalf, yEnd, CEILING_H)} tick={[0, 0.12, 0]}
            text={`${cm(2 * ceilHalf)} széles ${cm(CEILING_H)}-en`} />
-      <Dim a={P(W / 2 + 0.6, yEnd, 0)} b={P(W / 2 + 0.6, yEnd, ROOF_RIDGE_H)} tick={[0.12, 0, 0]} text={`gerinc ${cm(ROOF_RIDGE_H)}`} />
+      <Dim a={P(W / 2, yEnd, 0)} b={P(W / 2, yEnd, ROOF_RIDGE_H)} tick={[0.12, 0, 0]} text={`gerinc ${cm(ROOF_RIDGE_H)}`} />
     </group>
   )
 }
