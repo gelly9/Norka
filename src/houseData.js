@@ -32,6 +32,9 @@ export const VP_WALL_TOP = HP_Y - VP_STUB - VP_DOOR_W   // 311 − 16 − 91 = 2
 
 // Room window: 322 from the left, 132 wide, 71 to the partition (re-measured, 2026-11-30)
 export const TOP_WINDOW = { x1: 3.22, w: 1.32 }
+// Corridor-end window on the 235 wall: 55 | window 53 | 127; 20 cm above the floor,
+// 16 cm below the ceiling (user, 2026-11-30). x1 is plan x.
+export const CORRIDOR_WINDOW = { x1: ROOM1_W + VP_T + 0.55, w: 0.53, sill: 0.20, top: CEILING_H - 0.16 }
 
 // Small enclosed room below the partition (bathroom?)
 export const BOX = {
@@ -85,13 +88,13 @@ export const DOOR_LINTELS = [
 export const GABLE_BEAM = 0.12
 export const GABLE_WIN_H = 2.50   // windows 250 high incl. frame, from the screed top (user, 2026-11-30)
 const gableSpec = [
-  ['wall', 1.315], ['beam', GABLE_BEAM], ['window', 1.41], ['beam', GABLE_BEAM], ['window', 1.82],
+  ['window', 1.315], ['beam', GABLE_BEAM], ['window', 1.41], ['beam', GABLE_BEAM], ['window', 1.82],
   ['beam', GABLE_BEAM], ['window', 1.41], ['beam', GABLE_BEAM],
 ]
 export const GABLE_SEGMENTS = (() => {
   let x = 0
   const out = gableSpec.map(([type, w]) => { const seg = { type, x1: x, x2: x + w }; x += w; return seg })
-  out.push({ type: 'wall', x1: x, x2: W })
+  out.push({ type: 'window', x1: x, x2: W })   // end pieces glazed too, cut by the roof slope (user, 2026-11-30)
   return out
 })()
 

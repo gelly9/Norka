@@ -1,13 +1,13 @@
 import {
   OUTER_WALL as TO, INNER_WALL as TI, W, L,
   ROOM1_W, ROOM1_D, CEILING_H, DOOR_H,
-  HP_T, HP_LIVING_T, BATH_WALL, VP_X, VP_T, VP_STUB, CORRIDOR_W, VP_WALL_TOP, VP_DOOR_W, HP_Y, TOP_WINDOW,
+  HP_T, HP_LIVING_T, BATH_WALL, VP_X, VP_T, VP_STUB, CORRIDOR_W, VP_WALL_TOP, VP_DOOR_W, HP_Y, TOP_WINDOW, CORRIDOR_WINDOW,
   BOX, BOX_X1, BOX_X2, BOX_Y1, BOX_Y2, BOX_DOOR_Y1, BOX_DOOR_Y2, LW_X1, LW_X2, LW_Y1, LW_Y2,
   INNER_WALL_RECTS, GABLE_SEGMENTS, GABLE_BEAM, GABLE_WIN_H,
 } from './houseData.js'
 
 const S = 62                              // px per meter
-const ML = 150, MT = 215, MR = 250, MB = 190
+const ML = 150, MT = 215, MR = 250, MB = 208
 const svgW = ML + W * S + MR
 const svgH = MT + L * S + MB
 const px = m => ML + m * S
@@ -132,6 +132,13 @@ export default function FloorPlan() {
           </g>
         ) : g.type === 'beam' ? <R key={i} x1={g.x1} y1={L} x2={g.x2} y2={L + TO} fill="#8b6b4a" /> : null)}
 
+        {/* corridor-end window */}
+        <R x1={CORRIDOR_WINDOW.x1} y1={-TO} x2={CORRIDOR_WINDOW.x1 + CORRIDOR_WINDOW.w} y2={0} fill="#fff" />
+        {[0.33, 0.66].map(f => (
+          <line key={f} x1={px(CORRIDOR_WINDOW.x1)} x2={px(CORRIDOR_WINDOW.x1 + CORRIDOR_WINDOW.w)}
+                y1={py(-TO * f)} y2={py(-TO * f)} stroke={C.opening} strokeWidth={1.5} />
+        ))}
+
         {/* inner walls */}
         {innerWalls.map(({ id, ...w }) => <R key={id} {...w} fill={C.inner} />)}
 
@@ -164,12 +171,15 @@ export default function FloorPlan() {
         {GABLE_SEGMENTS.map((g, i) => (
           <HDim key={i} x1={g.x1} x2={g.x2} y={L} off={TO * S + 28}
                 color={g.type === 'window' ? C.opening : C.dim}
-                label={g.type === 'beam' ? '' : g.type === 'window' ? `ablak ${cm(g.x2 - g.x1)}` : undefined} />
+                label={g.type === 'beam' ? '' : undefined} />
         ))}
         <HDim x1={0} x2={TOP_WINDOW.x1} y={0} off={-(TO * S + 26)} />
         <HDim x1={TOP_WINDOW.x1} x2={TOP_WINDOW.x1 + TOP_WINDOW.w} y={0} off={-(TO * S + 26)} color={C.opening} label={`ablak ${cm(TOP_WINDOW.w)}`} />
         <HDim x1={TOP_WINDOW.x1 + TOP_WINDOW.w} x2={VP_X} y={0} off={-(TO * S + 26)} />
-        <HDim x1={VP_X + VP_T} x2={W} y={0} off={-(TO * S + 26)} />
+        <HDim x1={VP_X + VP_T} x2={CORRIDOR_WINDOW.x1} y={0} off={-(TO * S + 26)} />
+        <HDim x1={CORRIDOR_WINDOW.x1} x2={CORRIDOR_WINDOW.x1 + CORRIDOR_WINDOW.w} y={0} off={-(TO * S + 26)} color={C.opening} label={cm(CORRIDOR_WINDOW.w)} />
+        <HDim x1={CORRIDOR_WINDOW.x1 + CORRIDOR_WINDOW.w} x2={W} y={0} off={-(TO * S + 26)} />
+        <HDim x1={VP_X + VP_T} x2={W} y={0} off={-(TO * S + 60)} />
         <HDim x1={VP_X} x2={VP_X + VP_T} y={0} off={-(TO * S + 60)} label={`fal ${cm(VP_T)}`} />
         <HDim x1={-TO} x2={W + TO} y={0} off={-(TO * S + 94)} label={`külső ${cm(W + 2 * TO)}`} />
         <VDim x={W} y1={0} y2={L} off={TO * S + 44} />
@@ -187,7 +197,8 @@ export default function FloorPlan() {
 
         {/* notes */}
         <g fontFamily={FONT} fontSize={11} fill={C.sub}>
-          <text x={ML} y={svgH - 88}>Alsó (775-ös) fal: ablakok {cm(GABLE_BEAM)} cm-es gerendák (barna) között. Az ablakok a padlótól {cm(GABLE_WIN_H)} magasak, tokkal együtt.</text>
+          <text x={ML} y={svgH - 106}>Folyosó ablaka (kék 53): a padlótól {cm(CORRIDOR_WINDOW.sill)}, a plafontól {cm(CEILING_H - CORRIDOR_WINDOW.top)} cm (ablak {cm(CORRIDOR_WINDOW.top - CORRIDOR_WINDOW.sill)} magas).</text>
+          <text x={ML} y={svgH - 88}>Alsó fal: végig ablak, {cm(GABLE_BEAM)} cm-es gerendák (barna) között, {cm(GABLE_WIN_H)} magas tokkal; a két szélső ferdén vágva a tető alatt.</text>
           <text x={ML} y={svgH - 70}>Belmagasság {cm(CEILING_H)} és ajtómagasság {cm(DOOR_H)} a 10 cm-es esztrich tetejétől mérve.</text>
           <text x={ML} y={svgH - 52}>Tető: A-frame, 60° — a hosszanti oldalfalak maga a tető, az esztrich aljáig fut le.</text>
           <text x={ML} y={svgH - 34} fill={C.unsure}>Narancs: a rajzról nem egyértelmű, egyeztetni kell.</text>

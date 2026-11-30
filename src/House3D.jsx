@@ -5,7 +5,7 @@ import * as THREE from 'three'
 import {
   OUTER_WALL as TO, W, L, CEILING_H, DOOR_H,
   ROOM1_W, ROOM1_D, VP_X, VP_T, VP_WALL_TOP, VP_DOOR_W, BOX_X1, BOX_X2, BOX_Y1, BOX_Y2,
-  TOP_WINDOW, WINDOW_SILL, WINDOW_TOP,
+  TOP_WINDOW, CORRIDOR_WINDOW, WINDOW_SILL, WINDOW_TOP,
   INNER_WALL_RECTS, DOOR_LINTELS, GABLE_SEGMENTS, GABLE_WIN_H,
   ROOF_BASE, ROOF_RIDGE_H, ROOF_LEN, ROOF_PITCH_DEG, ROOF_THICK, SCREED,
 } from './houseData.js'
@@ -48,13 +48,25 @@ function GableWalls() {
   const wx1 = TOP_WINDOW.x1, wx2 = TOP_WINDOW.x1 + TOP_WINDOW.w
   return (
     <group>
-      {/* top wall with the room window */}
-      <Block x1={X0} x2={wx1} y1={-TO} y2={0} h0={h0} color={c} />
-      <Block x1={wx2} x2={X1} y1={-TO} y2={0} h0={h0} color={c} />
-      <Block x1={wx1} x2={wx2} y1={-TO} y2={0} h0={h0} h1={WINDOW_SILL} color={c} />
-      <Block x1={wx1} x2={wx2} y1={-TO} y2={0} h0={WINDOW_TOP} color={c} />
-      <Block x1={wx1} x2={wx2} y1={-TO / 2 - 0.01} y2={-TO / 2 + 0.01} h0={WINDOW_SILL} h1={WINDOW_TOP}
-             color="#9cc7e0" opacity={0.35} />
+      {/* top wall: room window + corridor window */}
+      {(() => {
+        const ops = [
+          { x1: wx1, x2: wx2, sill: WINDOW_SILL, top: WINDOW_TOP },
+          { x1: CORRIDOR_WINDOW.x1, x2: CORRIDOR_WINDOW.x1 + CORRIDOR_WINDOW.w, sill: CORRIDOR_WINDOW.sill, top: CORRIDOR_WINDOW.top },
+        ]
+        const parts = []
+        let x = X0
+        ops.forEach((o, i) => {
+          parts.push(<Block key={`w${i}`} x1={x} x2={o.x1} y1={-TO} y2={0} h0={h0} color={c} />)
+          parts.push(<Block key={`s${i}`} x1={o.x1} x2={o.x2} y1={-TO} y2={0} h0={h0} h1={o.sill} color={c} />)
+          parts.push(<Block key={`h${i}`} x1={o.x1} x2={o.x2} y1={-TO} y2={0} h0={o.top} color={c} />)
+          parts.push(<Block key={`g${i}`} x1={o.x1} x2={o.x2} y1={-TO / 2 - 0.01} y2={-TO / 2 + 0.01} h0={o.sill} h1={o.top}
+                            color="#9cc7e0" opacity={0.35} />)
+          x = o.x2
+        })
+        parts.push(<Block key="end" x1={x} x2={X1} y1={-TO} y2={0} h0={h0} color={c} />)
+        return parts
+      })()}
       {/* far gable: wall | beam | window | beam | window | beam | window | beam | wall */}
       {GABLE_SEGMENTS.map((g, i) => {
         const x1 = i === 0 ? X0 : g.x1, x2 = i === GABLE_SEGMENTS.length - 1 ? X1 : g.x2
