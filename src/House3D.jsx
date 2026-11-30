@@ -200,7 +200,7 @@ function Scene({ roof, see, dims }) {
       {roof && <Roof see={see} />}
       {dims && <Dims />}
 
-      <Label x={ROOM1_W / 2} y={ROOM1_D / 2} text="Szoba" />
+      <Label x={ROOM1_W / 2} y={ROOM1_D / 2} text="Hálószoba" />
       <Label x={VP_X + VP_T + (W - VP_X - VP_T) / 2} y={1.6} text="Folyosó" />
       <Label x={1.8} y={L - 3.4} text="Nappali" />
 

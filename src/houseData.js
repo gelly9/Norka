@@ -98,9 +98,9 @@ export const GABLE_SEGMENTS = (() => {
   return out
 })()
 
-// Window heights — NOT on the sketch yet, assumed (?)
-export const WINDOW_SILL = 0.90
-export const WINDOW_TOP = DOOR_H   // head in line with the doors
+// Bedroom window: same height as the corridor window — 20 above the floor, 16 below the ceiling (user, 2026-11-30)
+export const WINDOW_SILL = CORRIDOR_WINDOW.sill
+export const WINDOW_TOP = CORRIDOR_WINDOW.top
 
 // ── Roof: A-frame, 60° pitch ──────────────────────────────────────
 // The roof IS the long side wall (no vertical side walls). Its inner face meets
