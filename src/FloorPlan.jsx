@@ -1,7 +1,7 @@
 import {
   OUTER_WALL as TO, INNER_WALL as TI, W, L,
   ROOM1_W, ROOM1_D, CEILING_H, DOOR_H,
-  HP_T, BATH_WALL, VP_X, VP_T, VP_STUB, CORRIDOR_W, VP_WALL_TOP, VP_DOOR_W, HP_Y, TOP_WINDOW,
+  HP_T, HP_LIVING_T, BATH_WALL, VP_X, VP_T, VP_STUB, CORRIDOR_W, VP_WALL_TOP, VP_DOOR_W, HP_Y, TOP_WINDOW,
   BOX, BOX_X1, BOX_X2, BOX_Y1, BOX_Y2, BOX_DOOR_Y1, BOX_DOOR_Y2, LW_X1, LW_X2, LW_Y1, LW_Y2,
   INNER_WALL_RECTS,
 } from './houseData.js'
@@ -100,7 +100,7 @@ export default function FloorPlan() {
           Norka háza — földszint
         </text>
         <text x={ML} y={68} fontSize={12} fill={C.sub} fontFamily={FONT}>
-          Belső (tiszta) méretek cm-ben · falak 20 cm (szoba–folyosó fal 15, fürdő 15, felső fala 30) · narancs = bizonytalan
+          Belső (tiszta) méretek cm-ben · falak 20 cm (szoba–folyosó és szoba–nappali fal 15, fürdő 15, felső fala 30) · narancs = bizonytalan
         </text>
 
         {/* outer wall band + floor */}
@@ -158,7 +158,7 @@ export default function FloorPlan() {
         <VDim x={W} y1={0} y2={L} off={TO * S + 44} />
         <VDim x={W + TO} y1={-TO} y2={L + TO} off={TO * S + 165} label={`külső ${cm(L + 2 * TO)}`} />
         <VDim x={0} y1={0} y2={HP_Y} off={-(TO * S + 40)} />
-        <VDim x={0} y1={HP_Y + TI} y2={L} off={-(TO * S + 40)} color={C.unsure} label={`${cm(L - HP_Y - TI)} (rajz: 772)`} />
+        <VDim x={0} y1={HP_Y + HP_LIVING_T} y2={L} off={-(TO * S + 40)} />
 
         {/* ── inner dims ── */}
         <HDim x1={0} x2={ROOM1_W} y={HP_Y} off={-22} />

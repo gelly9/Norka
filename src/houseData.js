@@ -8,8 +8,9 @@ export const INNER_WALL = 0.20   // all inner walls 20 cm (user, 2026-11-29; ske
 // Interior clear dimensions
 // W (interior width) is derived below from the re-measured top row: 322 + 132 + 71 + 15 + 235 = 775
 export const HP_T = 0.30         // horizontal partition over the BATHROOM only: 30 cm (re-measured, 2026-11-30); elsewhere 20
+export const HP_LIVING_T = 0.15  // room/living wall: 1098 − 311 − 772 = 15 cm (derived from measurements, 2026-11-30)
 export const BATH_WALL = 0.15    // bathroom left/right/bottom walls 15 cm (re-measured, 2026-11-30)
-export const L = 10.98           // 1098 inner length (re-measured, 2026-11-30); left lower = 1098 − 311 − 20 = 767
+export const L = 10.98           // 1098 inner length (re-measured, 2026-11-30); left lower = 772 (measured) → room/living wall 15
 
 // Upper-left room
 export const ROOM1_W = 3.22 + 1.32 + 0.71   // 525 = 322 + window 132 + 71 (re-measured, 2026-11-30)
@@ -63,7 +64,7 @@ export const LW_Y2 = LW_Y1 + INNER_WALL
 export const INNER_WALL_RECTS = [
   { id: 'vpTop',   x1: VP_X, x2: VP_X + VP_T, y1: 0, y2: VP_WALL_TOP },                 // room/corridor wall above the door
   { id: 'vpStub',  x1: VP_X, x2: VP_X + VP_T, y1: VP_WALL_TOP + VP_DOOR_W, y2: HP_Y + HP_T }, // 12 cm stub below the door
-  { id: 'hpLiving', x1: 0, x2: BOX.xOuterLeft, y1: HP_Y, y2: HP_Y + INNER_WALL },       // room/living wall (20)
+  { id: 'hpLiving', x1: 0, x2: BOX.xOuterLeft, y1: HP_Y, y2: HP_Y + HP_LIVING_T },      // room/living wall (15)
   { id: 'hpBath',  x1: BOX.xOuterLeft, x2: BOX_X2 + BATH_WALL, y1: HP_Y, y2: HP_Y + HP_T }, // over the bathroom (30)
   { id: 'bathL',   x1: BOX.xOuterLeft, x2: BOX_X1, y1: HP_Y, y2: BOX_Y2 + BATH_WALL },
   { id: 'bathR1',  x1: BOX_X2, x2: BOX_X2 + BATH_WALL, y1: HP_Y, y2: BOX_DOOR_Y1 },
