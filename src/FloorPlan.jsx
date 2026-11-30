@@ -100,7 +100,7 @@ export default function FloorPlan() {
           Norka háza — földszint
         </text>
         <text x={ML} y={68} fontSize={12} fill={C.sub} fontFamily={FONT}>
-          Belső (tiszta) méretek cm-ben · falak 20 cm (a fürdő felső fala 32 cm) · narancs = bizonytalan
+          Belső (tiszta) méretek cm-ben · falak 20 cm (szoba–folyosó fal 15, fürdő felső fala 32) · narancs = bizonytalan
         </text>
 
         {/* outer wall band + floor */}
@@ -150,10 +150,10 @@ export default function FloorPlan() {
         {/* ── outer dims ── */}
         <HDim x1={0} x2={W} y={L} off={TO * S + 46} />
         <HDim x1={0} x2={TOP_WINDOW.x1} y={0} off={-(TO * S + 26)} />
-        <HDim x1={TOP_WINDOW.x1} x2={TOP_WINDOW.x1 + TOP_WINDOW.w} y={0} off={-(TO * S + 26)} color={C.opening} label="ablak 132" />
-        <HDim x1={TOP_WINDOW.x1 + TOP_WINDOW.w} x2={VP_X} y={0} off={-(TO * S + 26)} label="69" />
+        <HDim x1={TOP_WINDOW.x1} x2={TOP_WINDOW.x1 + TOP_WINDOW.w} y={0} off={-(TO * S + 26)} color={C.opening} label={`ablak ${cm(TOP_WINDOW.w)}`} />
+        <HDim x1={TOP_WINDOW.x1 + TOP_WINDOW.w} x2={VP_X} y={0} off={-(TO * S + 26)} />
         <HDim x1={VP_X + VP_T} x2={W} y={0} off={-(TO * S + 26)} />
-        <HDim x1={VP_X} x2={VP_X + VP_T} y={0} off={-(TO * S + 60)} color={C.unsure} label={`fal ${cm(VP_T)}?`} />
+        <HDim x1={VP_X} x2={VP_X + VP_T} y={0} off={-(TO * S + 60)} label={`fal ${cm(VP_T)}`} />
         <HDim x1={-TO} x2={W + TO} y={0} off={-(TO * S + 94)} label={`külső ${cm(W + 2 * TO)}`} />
         <VDim x={W} y1={0} y2={L} off={TO * S + 44} />
         <VDim x={W + TO} y1={-TO} y2={L + TO} off={TO * S + 165} label={`külső ${cm(L + 2 * TO)}`} />

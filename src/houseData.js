@@ -6,29 +6,30 @@ export const OUTER_WALL = 0.20   // "20 cm külső"
 export const INNER_WALL = 0.20   // all inner walls 20 cm (user, 2026-11-29; sketch said 13)
 
 // Interior clear dimensions
-export const W = 7.75            // bottom: 775
+// W (interior width) is derived below from the re-measured top row: 323 + 132 + 71 + 15 + 235 = 776
 export const HP_T = 0.32         // horizontal partition over the BATHROOM only: 32 cm (user, 2026-11-29); elsewhere 20
 export const L = 10.45           // 1045 inner (user chose the right-side number); left lower = 1045 − 310 − 20 = 715
 
 // Upper-left room
-export const ROOM1_W = 3.25 + 1.32 + 0.69   // 526 = sketch 325 + window 132 + 69 (user: sketch numbers are right; measured 525)
+export const ROOM1_W = 3.23 + 1.32 + 0.71   // 526 = 323 + window 132 + 71 (re-measured, 2026-11-30)
 export const ROOM1_D = 3.10      // 310
 export const CEILING_H = 2.37    // "237↑" — confirmed
 export const DOOR_H = 2.10       // "210 ajtó↑" — confirmed
 
 // Upper vertical partition (between room 1 and the right-hand strip)
 export const VP_X = ROOM1_W                       // 5.25
-export const CORRIDOR_W = 2.32                    // corridor width (confirmed)
+export const CORRIDOR_W = 2.35                    // corridor width (re-measured, 2026-11-30)
 // Upper partition thickness
-export const VP_T = W - ROOM1_W - CORRIDOR_W   // 775 − 526 − 232 = 17 (other walls 20) (?)
+export const VP_T = 0.15                          // room/corridor wall 15 cm (re-measured, 2026-11-30)
+export const W = ROOM1_W + VP_T + CORRIDOR_W     // 776
 export const VP_DOOR_W = 0.91                     // room door 91 (user, 2026-11-29)
 export const VP_STUB = 0.12                       // 12 cm wall between the door and the horizontal partition
 // Horizontal partition under room 1
 export const HP_Y = ROOM1_D                       // 3.10 → 3.23
 export const VP_WALL_TOP = HP_Y - VP_STUB - VP_DOOR_W   // 2.07 solid from the top wall (sketch: 201)
 
-// Room window, sketch numbers: 325 from the left, 132 wide, 69 to the partition
-export const TOP_WINDOW = { x1: 3.25, w: 1.32 }
+// Room window: 323 from the left, 132 wide, 71 to the partition (re-measured, 2026-11-30)
+export const TOP_WINDOW = { x1: 3.23, w: 1.32 }
 
 // Small enclosed room below the partition (bathroom?)
 export const BOX = {
