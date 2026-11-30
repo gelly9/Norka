@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
-import { OrbitControls, Html } from '@react-three/drei'
+import { OrbitControls, Html, Line } from '@react-three/drei'
 import * as THREE from 'three'
 import {
   OUTER_WALL as TO, W, L, CEILING_H, DOOR_H,
@@ -91,6 +91,57 @@ function Roof({ see }) {
   )
 }
 
+// ── Interior dimensions (toggleable) ──
+const cm = m => Math.round(m * 100)
+const DIM_C = '#c2410c'
+// a, b = world [x, y, z]; tick = direction of the end ticks
+function Dim({ a, b, tick = [0, 0.12, 0], text }) {
+  const t = (p, k) => [p[0] + tick[0] * k, p[1] + tick[1] * k, p[2] + tick[2] * k]
+  const mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2]
+  const mat = { color: DIM_C, lineWidth: 2, depthTest: false, transparent: true }
+  return (
+    <group renderOrder={10}>
+      <Line points={[a, b]} {...mat} />
+      <Line points={[t(a, -1), t(a, 1)]} {...mat} />
+      <Line points={[t(b, -1), t(b, 1)]} {...mat} />
+      <Html position={mid} center style={{ pointerEvents: 'none' }}>
+        <div style={{ background: '#fff', border: `1px solid ${DIM_C}`, color: DIM_C, padding: '1px 6px',
+                      borderRadius: 3, fontSize: 11, fontWeight: 700, whiteSpace: 'nowrap',
+                      fontFamily: "'Helvetica Neue', Arial, sans-serif" }}>{text}</div>
+      </Html>
+    </group>
+  )
+}
+
+function Dims() {
+  const f = 0.05                                    // just above the floor
+  const P = (x, y, h = f) => [wx(x), h, wz(y)]       // plan → world
+  const xz = [0, 0, 0.12], zx = [0.12, 0, 0]          // tick directions on the floor
+  const cx = VP_X + VP_T                             // corridor left face
+  const ceilHalf = W / 2 - CEILING_H / TAN           // half-width of the 237 level
+  const yEnd = L - 0.25
+  return (
+    <group>
+      {/* room */}
+      <Dim a={P(0, 0.45)} b={P(ROOM1_W, 0.45)} tick={xz} text={cm(ROOM1_W)} />
+      <Dim a={P(1.2, 0)} b={P(1.2, ROOM1_D)} tick={zx} text={cm(ROOM1_D)} />
+      {/* corridor */}
+      <Dim a={P(cx, 1.0)} b={P(W, 1.0)} tick={xz} text={cm(W - cx)} />
+      {/* bathroom */}
+      <Dim a={P(BOX_X1, BOX_Y1 + 0.6)} b={P(BOX_X2, BOX_Y1 + 0.6)} tick={xz} text={cm(BOX_X2 - BOX_X1)} />
+      <Dim a={P(BOX_X1 + 0.45, BOX_Y1)} b={P(BOX_X1 + 0.45, BOX_Y2)} tick={zx} text={cm(BOX_Y2 - BOX_Y1)} />
+      {/* whole interior */}
+      <Dim a={P(0, yEnd)} b={P(W, yEnd)} tick={xz} text={`belső ${cm(W)}`} />
+      <Dim a={P(W - 0.45, 0)} b={P(W - 0.45, L)} tick={zx} text={`belső ${cm(L)}`} />
+      {/* heights at the far gable */}
+      <Dim a={P(W / 2, yEnd, 0)} b={P(W / 2, yEnd, CEILING_H)} tick={[0.12, 0, 0]} text={`belmagasság ${cm(CEILING_H)}`} />
+      <Dim a={P(W / 2 - ceilHalf, yEnd, CEILING_H)} b={P(W / 2 + ceilHalf, yEnd, CEILING_H)} tick={[0, 0.12, 0]}
+           text={`${cm(2 * ceilHalf)} széles ${cm(CEILING_H)}-en`} />
+      <Dim a={P(W / 2 + 0.6, yEnd, 0)} b={P(W / 2 + 0.6, yEnd, ROOF_RIDGE_H)} tick={[0.12, 0, 0]} text={`gerinc ${cm(ROOF_RIDGE_H)}`} />
+    </group>
+  )
+}
+
 function Label({ x, y, text }) {
   return (
     <Html position={[wx(x), 1.2, wz(y)]} center style={{ pointerEvents: 'none' }}>
@@ -101,7 +152,7 @@ function Label({ x, y, text }) {
   )
 }
 
-function Scene({ roof, see }) {
+function Scene({ roof, see, dims }) {
   return (
     <>
       <hemisphereLight args={['#ffffff', '#b9b2a4', 0.9]} />
@@ -120,10 +171,11 @@ function Scene({ roof, see }) {
       {DOOR_LINTELS.map(({ id, ...r }) => <Block key={id} {...r} h0={DOOR_H} />)}
 
       {roof && <Roof see={see} />}
+      {dims && <Dims />}
 
       <Label x={ROOM1_W / 2} y={ROOM1_D / 2} text="Szoba" />
       <Label x={VP_X + VP_T + (W - VP_X - VP_T) / 2} y={1.6} text="Folyosó" />
-      <Label x={1.8} y={L - 2} text="Nappali" />
+      <Label x={1.8} y={L - 3.4} text="Nappali" />
 
       <OrbitControls target={[0, 1.5, 0]} maxPolarAngle={Math.PI / 2 - 0.02} />
     </>
@@ -139,17 +191,19 @@ const btn = on => ({
 export default function House3D() {
   const [roof, setRoof] = useState(true)
   const [see, setSee] = useState(true)
+  const [dims, setDims] = useState(true)
   return (
     <div style={{ position: 'relative', height: 'calc(100vh - 110px)', minHeight: 420,
                   background: '#f4f1ea', borderRadius: 8, overflow: 'hidden' }}>
       <Canvas shadows camera={{ position: [13, 9, 15], fov: 45 }}
               onCreated={({ gl }) => { gl.localClippingEnabled = true }}>
         <color attach="background" args={['#eef1f4']} />
-        <Scene roof={roof} see={see} />
+        <Scene roof={roof} see={see} dims={dims} />
       </Canvas>
       <div style={{ position: 'absolute', top: 12, left: 12, display: 'flex', gap: 6, flexWrap: 'wrap' }}>
         <button style={btn(roof)} onClick={() => setRoof(r => !r)}>Tető</button>
         <button style={btn(see)} onClick={() => setSee(s => !s)} disabled={!roof}>Átlátszó tető</button>
+        <button style={btn(dims)} onClick={() => setDims(d => !d)}>Belső méretek</button>
       </div>
       <div style={{ position: 'absolute', bottom: 10, left: 12, right: 12, fontSize: 12, color: '#6b7280',
                     fontFamily: "'Helvetica Neue', Arial, sans-serif" }}>
