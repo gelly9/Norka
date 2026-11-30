@@ -118,7 +118,7 @@ function Dims() {
   const P = (x, y, h = f) => [wx(x), h, wz(y)]       // plan → world
   const xz = [0, 0, 0.12], zx = [0.12, 0, 0]          // tick directions on the floor
   const cx = VP_X + VP_T                             // corridor left face
-  const ceilHalf = W / 2 - CEILING_H / TAN           // half-width of the 237 level
+  const ceilHalf = W / 2 - CEILING_H / TAN           // half-width at ceiling height
   const yEnd = L - 0.25
   return (
     <group>

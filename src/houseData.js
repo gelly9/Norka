@@ -13,7 +13,7 @@ export const L = 10.45           // 1045 inner (user chose the right-side number
 // Upper-left room
 export const ROOM1_W = 3.23 + 1.32 + 0.71   // 526 = 323 + window 132 + 71 (re-measured, 2026-11-30)
 export const ROOM1_D = 3.11      // 311 (re-measured, 2026-11-30)
-export const CEILING_H = 2.37    // "237↑" — confirmed
+export const CEILING_H = 2.50    // 250 from the screed top (re-measured, 2026-11-30)
 export const DOOR_H = 2.10       // "210 ajtó↑" — confirmed
 
 // Upper vertical partition (between room 1 and the right-hand strip)
