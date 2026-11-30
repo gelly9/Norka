@@ -9,7 +9,7 @@ export const INNER_WALL = 0.20   // all inner walls 20 cm (user, 2026-11-29; ske
 // W (interior width) is derived below from the re-measured top row: 323 + 132 + 71 + 15 + 235 = 776
 export const HP_T = 0.30         // horizontal partition over the BATHROOM only: 30 cm (re-measured, 2026-11-30); elsewhere 20
 export const BATH_WALL = 0.15    // bathroom left/right/bottom walls 15 cm (re-measured, 2026-11-30)
-export const L = 10.45           // 1045 inner (user chose the right-side number); left lower = 1045 − 310 − 20 = 715
+export const L = 10.98           // 1098 inner length (re-measured, 2026-11-30); left lower = 1098 − 311 − 20 = 767
 
 // Upper-left room
 export const ROOM1_W = 3.23 + 1.32 + 0.71   // 526 = 323 + window 132 + 71 (re-measured, 2026-11-30)
