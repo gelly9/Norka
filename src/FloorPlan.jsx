@@ -1,7 +1,7 @@
 import {
   OUTER_WALL as TO, INNER_WALL as TI, W, L,
   ROOM1_W, ROOM1_D, CEILING_H, DOOR_H,
-  HP_T, VP_X, VP_T, VP_STUB, CORRIDOR_W, VP_WALL_TOP, VP_DOOR_W, HP_Y, TOP_WINDOW,
+  HP_T, BATH_WALL, VP_X, VP_T, VP_STUB, CORRIDOR_W, VP_WALL_TOP, VP_DOOR_W, HP_Y, TOP_WINDOW,
   BOX, BOX_X1, BOX_X2, BOX_Y1, BOX_Y2, BOX_DOOR_Y1, BOX_DOOR_Y2, LW_X1, LW_X2, LW_Y1, LW_Y2,
   INNER_WALL_RECTS,
 } from './houseData.js'
@@ -100,7 +100,7 @@ export default function FloorPlan() {
           Norka háza — földszint
         </text>
         <text x={ML} y={68} fontSize={12} fill={C.sub} fontFamily={FONT}>
-          Belső (tiszta) méretek cm-ben · falak 20 cm (szoba–folyosó fal 15, fürdő felső fala 32) · narancs = bizonytalan
+          Belső (tiszta) méretek cm-ben · falak 20 cm (szoba–folyosó fal 15, fürdő 15, felső fala 30) · narancs = bizonytalan
         </text>
 
         {/* outer wall band + floor */}
@@ -133,14 +133,14 @@ export default function FloorPlan() {
               stroke={C.opening} strokeWidth={2} />
         <path d={`M ${px(BOX_X2 - (BOX_DOOR_Y2 - BOX_DOOR_Y1))} ${py(BOX_DOOR_Y1)} A ${(BOX_DOOR_Y2 - BOX_DOOR_Y1) * S} ${(BOX_DOOR_Y2 - BOX_DOOR_Y1) * S} 0 0 0 ${px(BOX_X2)} ${py(BOX_DOOR_Y2)}`}
               fill="none" stroke={C.opening} strokeWidth={1} strokeDasharray="4 3" />
-        <VDim x={BOX_X2 + TI} y1={HP_Y - VP_STUB} y2={BOX_DOOR_Y1} off={62} label={`${cm(VP_STUB)}+${cm(HP_T)}+${cm(BOX_DOOR_Y1 - BOX_Y1)}`} />
-        <VDim x={BOX_X2 + TI} y1={BOX_DOOR_Y1} y2={BOX_DOOR_Y2} off={30} color={C.opening} label="ajtó 92" />
-        <VDim x={BOX_X2 + TI} y1={BOX_DOOR_Y2} y2={BOX_Y2} off={30} color={C.unsure} label={`${cm(BOX_Y2 - BOX_DOOR_Y2)} (rajz: 163)`} />
+        <VDim x={BOX_X2 + BATH_WALL} y1={HP_Y - VP_STUB} y2={BOX_DOOR_Y1} off={62} label={`${cm(VP_STUB)}+${cm(HP_T)}+${cm(BOX_DOOR_Y1 - BOX_Y1)}`} />
+        <VDim x={BOX_X2 + BATH_WALL} y1={BOX_DOOR_Y1} y2={BOX_DOOR_Y2} off={30} color={C.opening} label="ajtó 92" />
+        <VDim x={BOX_X2 + BATH_WALL} y1={BOX_DOOR_Y2} y2={BOX_Y2} off={30} />
 
         {/* free-standing wall in the living area */}
         <HDim x1={LW_X1} x2={LW_X2} y={LW_Y2} off={26} />
-        <HDim x1={LW_X2} x2={BOX_X2 + TI} y={LW_Y2} off={26} />
-        <VDim x={LW_X2} y1={BOX_Y2 + TI} y2={LW_Y1} off={0} />
+        <HDim x1={LW_X2} x2={BOX_X2 + BATH_WALL} y={LW_Y2} off={26} />
+        <VDim x={LW_X2} y1={BOX_Y2 + BATH_WALL} y2={LW_Y1} off={0} />
 
         {/* rooms */}
         <RoomTag x={ROOM1_W / 2} y={1.35} name="Szoba" size={`${cm(ROOM1_W)} × ${cm(ROOM1_D)} · ${area1} m²`} note={`belmagasság ${cm(CEILING_H)}`} />

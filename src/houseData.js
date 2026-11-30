@@ -7,7 +7,8 @@ export const INNER_WALL = 0.20   // all inner walls 20 cm (user, 2026-11-29; ske
 
 // Interior clear dimensions
 // W (interior width) is derived below from the re-measured top row: 323 + 132 + 71 + 15 + 235 = 776
-export const HP_T = 0.32         // horizontal partition over the BATHROOM only: 32 cm (user, 2026-11-29); elsewhere 20
+export const HP_T = 0.30         // horizontal partition over the BATHROOM only: 30 cm (re-measured, 2026-11-30); elsewhere 20
+export const BATH_WALL = 0.15    // bathroom left/right/bottom walls 15 cm (re-measured, 2026-11-30)
 export const L = 10.45           // 1045 inner (user chose the right-side number); left lower = 1045 − 310 − 20 = 715
 
 // Upper-left room
@@ -37,13 +38,13 @@ export const BOX = {
   innerW: 1.63,                  // 163
   innerD: 2.59,                  // 259 inside (user, 2026-11-29); sketch outer 277 → would mean an 18 cm bottom wall (?)
 }
-export const BOX_X1 = BOX.xOuterLeft + INNER_WALL          // inner left face (3.73)
-export const BOX_X2 = BOX_X1 + BOX.innerW                  // inner right face (5.36) — outer 5.56 sticks 14 cm past the upper partition (5.42) (?)
+export const BOX_X1 = BOX.xOuterLeft + BATH_WALL           // inner left face (3.68)
+export const BOX_X2 = BOX_X1 + BOX.innerW                  // inner right face (5.31) — outer 5.46 sticks 5 cm past the upper partition (5.41) (?)
 export const BOX_Y1 = HP_Y + HP_T                          // inner top face
 export const BOX_Y2 = BOX_Y1 + BOX.innerD                  // inner bottom face
 
-// Bathroom door on the box RIGHT wall: starts 8 cm below the inner top
-// corner (below the 20 cm partition), 92 cm wide (user, 2026-11-29). Swings into the bathroom.
+// Bathroom door on the box RIGHT wall: 8 cm below the inner top corner, 92 wide,
+// 159 to the inner bottom corner (8 + 92 + 159 = 259, re-measured 2026-11-30). Swings into the bathroom.
 export const BOX_DOOR = { fromTop: 0.08, w: 0.92 }
 export const BOX_DOOR_Y1 = BOX_Y1 + BOX_DOOR.fromTop
 export const BOX_DOOR_Y2 = BOX_DOOR_Y1 + BOX_DOOR.w
@@ -52,9 +53,9 @@ export const BOX_DOOR_Y2 = BOX_DOOR_Y1 + BOX_DOOR.w
 // Its RIGHT end is 98 cm left of the bathroom's outer right face, and its
 // top face is 98 cm below the bathroom's outer bottom face.
 export const LIVING_WALL = { len: 1.98, gapX: 0.98, gapY: 0.98 }
-export const LW_X2 = BOX_X2 + INNER_WALL - LIVING_WALL.gapX
+export const LW_X2 = BOX_X2 + BATH_WALL - LIVING_WALL.gapX
 export const LW_X1 = LW_X2 - LIVING_WALL.len
-export const LW_Y1 = BOX_Y2 + INNER_WALL + LIVING_WALL.gapY
+export const LW_Y1 = BOX_Y2 + BATH_WALL + LIVING_WALL.gapY
 export const LW_Y2 = LW_Y1 + INNER_WALL
 
 // ── Shared wall geometry (used by BOTH the 2D plan and the 3D model) ──
@@ -63,18 +64,18 @@ export const INNER_WALL_RECTS = [
   { id: 'vpTop',   x1: VP_X, x2: VP_X + VP_T, y1: 0, y2: VP_WALL_TOP },                 // room/corridor wall above the door
   { id: 'vpStub',  x1: VP_X, x2: VP_X + VP_T, y1: VP_WALL_TOP + VP_DOOR_W, y2: HP_Y + HP_T }, // 12 cm stub below the door
   { id: 'hpLiving', x1: 0, x2: BOX.xOuterLeft, y1: HP_Y, y2: HP_Y + INNER_WALL },       // room/living wall (20)
-  { id: 'hpBath',  x1: BOX.xOuterLeft, x2: BOX_X2 + INNER_WALL, y1: HP_Y, y2: HP_Y + HP_T }, // over the bathroom (32)
-  { id: 'bathL',   x1: BOX.xOuterLeft, x2: BOX_X1, y1: HP_Y, y2: BOX_Y2 + INNER_WALL },
-  { id: 'bathR1',  x1: BOX_X2, x2: BOX_X2 + INNER_WALL, y1: HP_Y, y2: BOX_DOOR_Y1 },
-  { id: 'bathR2',  x1: BOX_X2, x2: BOX_X2 + INNER_WALL, y1: BOX_DOOR_Y2, y2: BOX_Y2 + INNER_WALL },
-  { id: 'bathB',   x1: BOX.xOuterLeft, x2: BOX_X2 + INNER_WALL, y1: BOX_Y2, y2: BOX_Y2 + INNER_WALL },
+  { id: 'hpBath',  x1: BOX.xOuterLeft, x2: BOX_X2 + BATH_WALL, y1: HP_Y, y2: HP_Y + HP_T }, // over the bathroom (30)
+  { id: 'bathL',   x1: BOX.xOuterLeft, x2: BOX_X1, y1: HP_Y, y2: BOX_Y2 + BATH_WALL },
+  { id: 'bathR1',  x1: BOX_X2, x2: BOX_X2 + BATH_WALL, y1: HP_Y, y2: BOX_DOOR_Y1 },
+  { id: 'bathR2',  x1: BOX_X2, x2: BOX_X2 + BATH_WALL, y1: BOX_DOOR_Y2, y2: BOX_Y2 + BATH_WALL },
+  { id: 'bathB',   x1: BOX.xOuterLeft, x2: BOX_X2 + BATH_WALL, y1: BOX_Y2, y2: BOX_Y2 + BATH_WALL },
   { id: 'living',  x1: LW_X1, x2: LW_X2, y1: LW_Y1, y2: LW_Y2 },
 ]
 
 // Above-door wall pieces (DOOR_H → CEILING_H)
 export const DOOR_LINTELS = [
   { id: 'roomDoor', x1: VP_X, x2: VP_X + VP_T, y1: VP_WALL_TOP, y2: VP_WALL_TOP + VP_DOOR_W },
-  { id: 'bathDoor', x1: BOX_X2, x2: BOX_X2 + INNER_WALL, y1: BOX_DOOR_Y1, y2: BOX_DOOR_Y2 },
+  { id: 'bathDoor', x1: BOX_X2, x2: BOX_X2 + BATH_WALL, y1: BOX_DOOR_Y1, y2: BOX_DOOR_Y2 },
 ]
 
 // Window heights — NOT on the sketch yet, assumed (?)
