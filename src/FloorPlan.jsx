@@ -170,7 +170,8 @@ export default function FloorPlan() {
 
         {/* notes */}
         <g fontFamily={FONT} fontSize={11} fill={C.sub}>
-          <text x={ML} y={svgH - 52}>Ajtómagasság: {cm(DOOR_H)} · Tető: A-frame, 60° — a hosszanti oldalfalak maga a tető, az esztrich (10 cm) aljáig fut le</text>
+          <text x={ML} y={svgH - 70}>Belmagasság {cm(CEILING_H)} és ajtómagasság {cm(DOOR_H)} a 10 cm-es esztrich tetejétől mérve.</text>
+          <text x={ML} y={svgH - 52}>Tető: A-frame, 60° — a hosszanti oldalfalak maga a tető, az esztrich aljáig fut le.</text>
           <text x={ML} y={svgH - 34} fill={C.unsure}>Narancs: a rajzról nem egyértelmű, egyeztetni kell.</text>
         </g>
       </svg>

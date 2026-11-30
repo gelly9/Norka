@@ -4,7 +4,7 @@ import { OrbitControls, Html, Line } from '@react-three/drei'
 import * as THREE from 'three'
 import {
   OUTER_WALL as TO, W, L, CEILING_H, DOOR_H,
-  ROOM1_W, ROOM1_D, VP_X, VP_T, BOX_X1, BOX_X2, BOX_Y1, BOX_Y2,
+  ROOM1_W, ROOM1_D, VP_X, VP_T, VP_WALL_TOP, VP_DOOR_W, BOX_X1, BOX_X2, BOX_Y1, BOX_Y2,
   TOP_WINDOW, WINDOW_SILL, WINDOW_TOP,
   INNER_WALL_RECTS, DOOR_LINTELS,
   ROOF_BASE, ROOF_RIDGE_H, ROOF_LEN, ROOF_PITCH_DEG, ROOF_THICK, SCREED,
@@ -133,6 +133,9 @@ function Dims() {
       {/* whole interior */}
       <Dim a={P(0, yEnd)} b={P(W, yEnd)} tick={xz} text={`belső ${cm(W)}`} />
       <Dim a={P(W - 0.45, 0)} b={P(W - 0.45, L)} tick={zx} text={`belső ${cm(L)}`} />
+      {/* room door height, on the corridor side */}
+      <Dim a={P(VP_X + VP_T + 0.08, VP_WALL_TOP + VP_DOOR_W / 2, 0)} b={P(VP_X + VP_T + 0.08, VP_WALL_TOP + VP_DOOR_W / 2, DOOR_H)}
+           tick={[0, 0, 0.12]} text={`ajtó ${cm(DOOR_H)}`} />
       {/* heights at the far gable */}
       <Dim a={P(W / 2 - 1.2, yEnd, 0)} b={P(W / 2 - 1.2, yEnd, CEILING_H)} tick={[0.12, 0, 0]} text={`belmagasság ${cm(CEILING_H)}`} />
       <Dim a={P(W / 2 - ceilHalf, yEnd, CEILING_H)} b={P(W / 2 + ceilHalf, yEnd, CEILING_H)} tick={[0, 0.12, 0]}
