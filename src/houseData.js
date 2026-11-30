@@ -79,6 +79,22 @@ export const DOOR_LINTELS = [
   { id: 'bathDoor', x1: BOX_X2, x2: BOX_X2 + BATH_WALL, y1: BOX_DOOR_Y1, y2: BOX_DOOR_Y2 },
 ]
 
+// ── Far gable (the 775 wall at the bottom of the plan): windows between 12 cm beams ──
+// 131.5 | beam 12 | 141 | beam 12 | 182 | beam 12 | 141 | beam 12 | 131.5  = 775 (user, 2026-11-30)
+// The last wall piece is derived so the row always closes on W.
+export const GABLE_BEAM = 0.12
+export const GABLE_WIN_H = 2.50   // windows 250 high incl. frame, from the screed top (user, 2026-11-30)
+const gableSpec = [
+  ['wall', 1.315], ['beam', GABLE_BEAM], ['window', 1.41], ['beam', GABLE_BEAM], ['window', 1.82],
+  ['beam', GABLE_BEAM], ['window', 1.41], ['beam', GABLE_BEAM],
+]
+export const GABLE_SEGMENTS = (() => {
+  let x = 0
+  const out = gableSpec.map(([type, w]) => { const seg = { type, x1: x, x2: x + w }; x += w; return seg })
+  out.push({ type: 'wall', x1: x, x2: W })
+  return out
+})()
+
 // Window heights — NOT on the sketch yet, assumed (?)
 export const WINDOW_SILL = 0.90
 export const WINDOW_TOP = DOOR_H   // head in line with the doors

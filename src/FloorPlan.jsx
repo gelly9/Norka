@@ -3,11 +3,11 @@ import {
   ROOM1_W, ROOM1_D, CEILING_H, DOOR_H,
   HP_T, HP_LIVING_T, BATH_WALL, VP_X, VP_T, VP_STUB, CORRIDOR_W, VP_WALL_TOP, VP_DOOR_W, HP_Y, TOP_WINDOW,
   BOX, BOX_X1, BOX_X2, BOX_Y1, BOX_Y2, BOX_DOOR_Y1, BOX_DOOR_Y2, LW_X1, LW_X2, LW_Y1, LW_Y2,
-  INNER_WALL_RECTS,
+  INNER_WALL_RECTS, GABLE_SEGMENTS, GABLE_BEAM, GABLE_WIN_H,
 } from './houseData.js'
 
 const S = 62                              // px per meter
-const ML = 150, MT = 215, MR = 250, MB = 170
+const ML = 150, MT = 215, MR = 250, MB = 190
 const svgW = ML + W * S + MR
 const svgH = MT + L * S + MB
 const px = m => ML + m * S
@@ -18,7 +18,7 @@ const C = {
   opening: '#3a7ca5', helper: '#b0b8c4', ink: '#1a1a2e', sub: '#6b7280',
   unsure: '#c2410c', grid: '#e6dfd2',
 }
-const cm = m => `${Math.round(m * 100)}`
+const cm = m => `${Math.round(m * 200) / 2}`   // cm, to the half
 
 // Rect in plan meters
 const R = ({ x1, y1, x2, y2, ...p }) =>
@@ -39,6 +39,7 @@ function Arrows() {
 const mk = c => c === C.opening ? 'b' : c === C.unsure ? 'o' : 'g'
 
 function Label({ x, y, text, color }) {
+  if (!text) return null
   const w = text.length * 7 + 10
   return (
     <g>
@@ -120,6 +121,17 @@ export default function FloorPlan() {
                 y1={py(-TO * f)} y2={py(-TO * f)} stroke={C.opening} strokeWidth={1.5} />
         ))}
 
+        {/* far gable: windows between 12 cm beams */}
+        {GABLE_SEGMENTS.map((g, i) => g.type === 'window' ? (
+          <g key={i}>
+            <R x1={g.x1} y1={L} x2={g.x2} y2={L + TO} fill="#fff" />
+            {[0.33, 0.66].map(f => (
+              <line key={f} x1={px(g.x1)} x2={px(g.x2)} y1={py(L + TO * f)} y2={py(L + TO * f)}
+                    stroke={C.opening} strokeWidth={1.5} />
+            ))}
+          </g>
+        ) : g.type === 'beam' ? <R key={i} x1={g.x1} y1={L} x2={g.x2} y2={L + TO} fill="#8b6b4a" /> : null)}
+
         {/* inner walls */}
         {innerWalls.map(({ id, ...w }) => <R key={id} {...w} fill={C.inner} />)}
 
@@ -148,7 +160,12 @@ export default function FloorPlan() {
         <RoomTag x={1.75} y={8.4} name="Nappali" />
 
         {/* ── outer dims ── */}
-        <HDim x1={0} x2={W} y={L} off={TO * S + 46} />
+        <HDim x1={0} x2={W} y={L} off={TO * S + 64} />
+        {GABLE_SEGMENTS.map((g, i) => (
+          <HDim key={i} x1={g.x1} x2={g.x2} y={L} off={TO * S + 28}
+                color={g.type === 'window' ? C.opening : C.dim}
+                label={g.type === 'beam' ? '' : g.type === 'window' ? `ablak ${cm(g.x2 - g.x1)}` : undefined} />
+        ))}
         <HDim x1={0} x2={TOP_WINDOW.x1} y={0} off={-(TO * S + 26)} />
         <HDim x1={TOP_WINDOW.x1} x2={TOP_WINDOW.x1 + TOP_WINDOW.w} y={0} off={-(TO * S + 26)} color={C.opening} label={`ablak ${cm(TOP_WINDOW.w)}`} />
         <HDim x1={TOP_WINDOW.x1 + TOP_WINDOW.w} x2={VP_X} y={0} off={-(TO * S + 26)} />
@@ -170,6 +187,7 @@ export default function FloorPlan() {
 
         {/* notes */}
         <g fontFamily={FONT} fontSize={11} fill={C.sub}>
+          <text x={ML} y={svgH - 88}>Alsó (775-ös) fal: ablakok {cm(GABLE_BEAM)} cm-es gerendák (barna) között. Az ablakok a padlótól {cm(GABLE_WIN_H)} magasak, tokkal együtt.</text>
           <text x={ML} y={svgH - 70}>Belmagasság {cm(CEILING_H)} és ajtómagasság {cm(DOOR_H)} a 10 cm-es esztrich tetejétől mérve.</text>
           <text x={ML} y={svgH - 52}>Tető: A-frame, 60° — a hosszanti oldalfalak maga a tető, az esztrich aljáig fut le.</text>
           <text x={ML} y={svgH - 34} fill={C.unsure}>Narancs: a rajzról nem egyértelmű, egyeztetni kell.</text>

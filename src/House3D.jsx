@@ -6,7 +6,7 @@ import {
   OUTER_WALL as TO, W, L, CEILING_H, DOOR_H,
   ROOM1_W, ROOM1_D, VP_X, VP_T, VP_WALL_TOP, VP_DOOR_W, BOX_X1, BOX_X2, BOX_Y1, BOX_Y2,
   TOP_WINDOW, WINDOW_SILL, WINDOW_TOP,
-  INNER_WALL_RECTS, DOOR_LINTELS,
+  INNER_WALL_RECTS, DOOR_LINTELS, GABLE_SEGMENTS, GABLE_WIN_H,
   ROOF_BASE, ROOF_RIDGE_H, ROOF_LEN, ROOF_PITCH_DEG, ROOF_THICK, SCREED,
 } from './houseData.js'
 
@@ -55,8 +55,20 @@ function GableWalls() {
       <Block x1={wx1} x2={wx2} y1={-TO} y2={0} h0={WINDOW_TOP} color={c} />
       <Block x1={wx1} x2={wx2} y1={-TO / 2 - 0.01} y2={-TO / 2 + 0.01} h0={WINDOW_SILL} h1={WINDOW_TOP}
              color="#9cc7e0" opacity={0.35} />
-      {/* bottom wall */}
-      <Block x1={X0} x2={X1} y1={L} y2={L + TO} h0={h0} color={c} />
+      {/* far gable: wall | beam | window | beam | window | beam | window | beam | wall */}
+      {GABLE_SEGMENTS.map((g, i) => {
+        const x1 = i === 0 ? X0 : g.x1, x2 = i === GABLE_SEGMENTS.length - 1 ? X1 : g.x2
+        if (g.type === 'wall') return <Block key={i} x1={x1} x2={x2} y1={L} y2={L + TO} h0={h0} color={c} />
+        if (g.type === 'beam') return <Block key={i} x1={x1} x2={x2} y1={L} y2={L + TO} h0={h0} color="#8b6b4a" />
+        return (
+          <group key={i}>
+            <Block x1={x1} x2={x2} y1={L} y2={L + TO} h0={h0} h1={0} color={c} />
+            <Block x1={x1} x2={x2} y1={L} y2={L + TO} h0={GABLE_WIN_H} color={c} />
+            <Block x1={x1} x2={x2} y1={L + TO / 2 - 0.01} y2={L + TO / 2 + 0.01} h0={0} h1={GABLE_WIN_H}
+                   color="#9cc7e0" opacity={0.35} />
+          </group>
+        )
+      })}
     </group>
   )
 }
