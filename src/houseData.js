@@ -90,6 +90,13 @@ export const NIGHTSTANDS = [
   { x1: BED_X1, x2: BED_X1 + NS_D, y1: (BED.y2 + ROOM1_D) / 2 - NS_W / 2, y2: (BED.y2 + ROOM1_D) / 2 + NS_W / 2 },
 ]
 
+// Bedroom, along the solid 204 part of the bedroom/corridor wall (user, 2026-12-01):
+// built-in oak wardrobe in the corner (120 wide, 60 deep — clears the window, which ends
+// 71 cm from the wall), then a wall-mounted coat rack (70 wide, ~30 deep with coats),
+// which stays outside the 91 cm door swing.
+export const WARDROBE = { x1: VP_X - 0.60, x2: VP_X, y1: 0, y2: 1.20, h: 2.40 }
+export const COAT_RACK = { x1: VP_X - 0.30, x2: VP_X, y1: 1.28, y2: 1.98 }
+
 export const DOOR_LINTELS = [
   { id: 'roomDoor', x1: VP_X, x2: VP_X + VP_T, y1: VP_WALL_TOP, y2: VP_WALL_TOP + VP_DOOR_W },
   { id: 'bathDoor', x1: BOX_X2, x2: BOX_X2 + BATH_WALL, y1: BOX_DOOR_Y1, y2: BOX_DOOR_Y2 },

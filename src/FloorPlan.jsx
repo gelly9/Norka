@@ -3,7 +3,7 @@ import {
   ROOM1_W, ROOM1_D, CEILING_H, DOOR_H,
   HP_T, HP_LIVING_T, BATH_WALL, VP_X, VP_T, VP_STUB, CORRIDOR_W, VP_WALL_TOP, VP_DOOR_W, HP_Y, TOP_WINDOW, CORRIDOR_WINDOW,
   BOX, BOX_X1, BOX_X2, BOX_Y1, BOX_Y2, BOX_DOOR_Y1, BOX_DOOR_Y2, LW_X1, LW_X2, LW_Y1, LW_Y2,
-  INNER_WALL_RECTS, BED, NIGHTSTANDS, GABLE_SEGMENTS, GABLE_BEAM, GABLE_WIN_H,
+  INNER_WALL_RECTS, BED, NIGHTSTANDS, WARDROBE, COAT_RACK, GABLE_SEGMENTS, GABLE_BEAM, GABLE_WIN_H,
 } from './houseData.js'
 
 const S = 62                              // px per meter
@@ -175,8 +175,20 @@ export default function FloorPlan() {
         </g>
         <text x={px(BED.x2 - 0.75)} y={py((BED.y1 + BED.y2) / 2) + 4} textAnchor="middle" fontSize={11} fill={C.sub} fontFamily={FONT}>ágy 200×200</text>
 
+        {/* wardrobe + coat rack along the 204 wall */}
+        <g stroke="#a07a4f" strokeWidth={1.2}>
+          <rect x={px(WARDROBE.x1)} y={py(WARDROBE.y1)} width={(WARDROBE.x2 - WARDROBE.x1) * S} height={(WARDROBE.y2 - WARDROBE.y1) * S} fill="#e6d2b5" />
+          <line x1={px(WARDROBE.x1)} y1={py((WARDROBE.y1 + WARDROBE.y2) / 2)} x2={px(WARDROBE.x1 + 0.1)} y2={py((WARDROBE.y1 + WARDROBE.y2) / 2)} />
+          <rect x={px(COAT_RACK.x2 - 0.06)} y={py(COAT_RACK.y1)} width={0.06 * S} height={(COAT_RACK.y2 - COAT_RACK.y1) * S} fill="#c9a074" />
+          <rect x={px(COAT_RACK.x1)} y={py(COAT_RACK.y1)} width={(COAT_RACK.x2 - COAT_RACK.x1) * S} height={(COAT_RACK.y2 - COAT_RACK.y1) * S} fill="none" strokeDasharray="3 3" strokeWidth={0.8} />
+        </g>
+        <text transform={`translate(${px((WARDROBE.x1 + WARDROBE.x2) / 2) + 4} ${py((WARDROBE.y1 + WARDROBE.y2) / 2)}) rotate(-90)`}
+              textAnchor="middle" fontSize={10} fill={C.sub} fontFamily={FONT}>szekrény 120×60</text>
+        <text transform={`translate(${px(COAT_RACK.x1) + 9} ${py((COAT_RACK.y1 + COAT_RACK.y2) / 2)}) rotate(-90)`}
+              textAnchor="middle" fontSize={10} fill={C.sub} fontFamily={FONT}>fogas</text>
+
         {/* rooms */}
-        <RoomTag x={3.85} y={1.0} name="Hálószoba" size={`${cm(ROOM1_W)} × ${cm(ROOM1_D)} · ${area1} m²`} note={`belmagasság ${cm(CEILING_H)}`} />
+        <RoomTag x={3.55} y={1.2} name="Hálószoba" size={`${cm(ROOM1_W)} × ${cm(ROOM1_D)} · ${area1} m²`} note={`belmagasság ${cm(CEILING_H)}`} />
         <RoomTag x={VP_X + VP_T + stripW / 2} y={1.8} name="Folyosó" size={`${cm(stripW)} széles`} />
         <RoomTag x={1.75} y={8.4} name="Nappali" />
 

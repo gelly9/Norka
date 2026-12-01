@@ -6,7 +6,7 @@ import {
   OUTER_WALL as TO, W, L, CEILING_H, DOOR_H,
   ROOM1_W, ROOM1_D, VP_X, VP_T, VP_WALL_TOP, VP_DOOR_W, BOX_X1, BOX_X2, BOX_Y1, BOX_Y2,
   TOP_WINDOW, CORRIDOR_WINDOW, WINDOW_SILL, WINDOW_TOP,
-  INNER_WALL_RECTS, DOOR_LINTELS, BED, BED_HEAD_H, NIGHTSTANDS, GABLE_SEGMENTS, GABLE_WIN_H,
+  INNER_WALL_RECTS, DOOR_LINTELS, BED, BED_HEAD_H, NIGHTSTANDS, WARDROBE, COAT_RACK, GABLE_SEGMENTS, GABLE_WIN_H,
   ROOF_BASE, ROOF_RIDGE_H, ROOF_LEN, ROOF_PITCH_DEG, ROOF_THICK, SCREED,
 } from './houseData.js'
 
@@ -164,6 +164,57 @@ function Bed() {
   )
 }
 
+// ── Wardrobe + coat rack along the 204 wall (fronts face −x, into the bedroom) ──
+function Wardrobe() {
+  const { x1, x2, y1, y2, h } = WARDROBE
+  const oak = '#c9a074', oakDark = '#a57d52', groove = '#7a5c3c'
+  const B = (a, b, c, d, h0, h1, color, k) => (
+    <mesh key={k} position={[wx((a + b) / 2), (h0 + h1) / 2, wz((c + d) / 2)]} castShadow receiveShadow>
+      <boxGeometry args={[b - a, h1 - h0, d - c]} />
+      <meshStandardMaterial color={color} roughness={0.75} />
+    </mesh>
+  )
+  const ym = (y1 + y2) / 2
+  return (
+    <group>
+      {B(x1 + 0.06, x2, y1, y2, 0, 0.08, oakDark)}                         {/* recessed plinth */}
+      {B(x1, x2, y1, y2, 0.08, h, oak)}                                    {/* body + flush doors */}
+      {B(x1 - 0.004, x1, ym - 0.004, ym + 0.004, 0.1, h - 0.02, groove)}   {/* door joint */}
+      {/* handleless: vertical finger grooves by the joint */}
+      {B(x1 - 0.006, x1, ym - 0.05, ym - 0.03, 0.9, 1.3, groove)}
+      {B(x1 - 0.006, x1, ym + 0.03, ym + 0.05, 0.9, 1.3, groove)}
+    </group>
+  )
+}
+
+function CoatRack() {
+  const { x1, x2, y1, y2 } = COAT_RACK
+  const oak = '#c9a074', metal = '#2b2b2b'
+  const hooks = [0.12, 0.29, 0.46, 0.58].map(o => y1 + o)
+  return (
+    <group>
+      {/* oak back board with hooks, shelf above */}
+      <mesh position={[wx(x2 - 0.012), 1.7, wz((y1 + y2) / 2)]} castShadow>
+        <boxGeometry args={[0.024, 0.14, y2 - y1]} /><meshStandardMaterial color={oak} />
+      </mesh>
+      <mesh position={[wx(x2 - 0.14), 1.9, wz((y1 + y2) / 2)]} castShadow>
+        <boxGeometry args={[0.28, 0.03, y2 - y1]} /><meshStandardMaterial color={oak} />
+      </mesh>
+      {hooks.map(y => (
+        <mesh key={y} position={[wx(x2 - 0.06), 1.72, wz(y)]} rotation={[0, 0, Math.PI / 2]}>
+          <cylinderGeometry args={[0.009, 0.009, 0.08, 8]} /><meshStandardMaterial color={metal} />
+        </mesh>
+      ))}
+      {/* a couple of coats */}
+      {[[hooks[0], '#556270'], [hooks[2], '#8a6d52']].map(([y, c]) => (
+        <mesh key={y} position={[wx(x2 - 0.14), 1.25, wz(y)]} castShadow>
+          <boxGeometry args={[0.2, 0.9, 0.3]} /><meshStandardMaterial color={c} roughness={0.95} />
+        </mesh>
+      ))}
+    </group>
+  )
+}
+
 function Label({ x, y, text }) {
   return (
     <Html position={[wx(x), 1.2, wz(y)]} center style={{ pointerEvents: 'none' }}>
@@ -201,6 +252,8 @@ function Scene({ roof, walk, walkInput, isTouch }) {
 
       {roof && <Roof inside={walk} />}
       <Bed />
+      <Wardrobe />
+      <CoatRack />
 
       {!walk && <>
         <Label x={ROOM1_W / 2} y={ROOM1_D / 2} text="Hálószoba" />
@@ -225,7 +278,7 @@ function walkClear(x, y) {
   const M = 0.18
   if (x < M || x > W - M || y < M || y > L - M) return false
   if ((W / 2 - Math.abs(x - W / 2)) * TAN < EYE + 0.12) return false
-  for (const r of [...INNER_WALL_RECTS, BED, ...NIGHTSTANDS]) {
+  for (const r of [...INNER_WALL_RECTS, BED, ...NIGHTSTANDS, WARDROBE, COAT_RACK]) {
     const nx = Math.max(r.x1, Math.min(x, r.x2)), ny = Math.max(r.y1, Math.min(y, r.y2))
     if ((x - nx) ** 2 + (y - ny) ** 2 < M * M) return false
   }
