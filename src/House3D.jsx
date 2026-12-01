@@ -288,7 +288,7 @@ function Kitchen() {
   const fxA = cx - D + 0.02, fyB = cy + D - 0.02            // front planes (behind the 2 cm fronts)
   const baseEndA = endY - tallW                              // leg A base run ends at the tall unit
   const uxA = cx - UD, uyB = cy + UD                         // upper front planes
-  const UB0 = 1.35                                           // leg B uppers start (roof clearance)
+  const SH_H = 1.55, SH0 = 0.95                               // leg B open shelf: height, start (roof ≥ 1.65 there)
   return (
     <group>
       {/* carcasses + recessed plinths */}
@@ -313,7 +313,7 @@ function Kitchen() {
       <KBox x1={endX + 1.48} x2={endX + 1.52} y1={cy + 0.05} y2={cy + 0.25} h0={TOP + 0.3} h1={TOP + 0.33} color="#1d1d1d" rough={0.3} />
       {/* white subway-tile backsplash (tile courses as fine grooves) */}
       <KBox x1={cx - 0.006} x2={cx} y1={cy} y2={baseEndA} h0={TOP} h1={U0} color="#f4f2ee" rough={0.35} />
-      <KBox x1={endX} x2={cx} y1={cy} y2={cy + 0.006} h0={TOP} h1={U0} color="#f4f2ee" rough={0.35} />
+      <KBox x1={endX} x2={cx} y1={cy} y2={cy + 0.006} h0={TOP} h1={SH_H} color="#f4f2ee" rough={0.35} />
       {[1, 2, 3, 4, 5, 6, 7].map(k => {
         const h = TOP + (U0 - TOP) * k / 8
         return <group key={k}>
@@ -323,17 +323,39 @@ function Kitchen() {
       })}
       {/* uppers + crown + under-cabinet light */}
       <KBox x1={uxA + 0.02} x2={cx} y1={cy} y2={baseEndA} h0={U0} h1={U1} color={SAGE} />
-      <KBox x1={UB0} x2={uxA + 0.02} y1={cy} y2={uyB - 0.02} h0={U0} h1={U1} color={SAGE} />
       <KBox x1={uxA - 0.03} x2={cx} y1={cy} y2={baseEndA} h0={U1 - 0.04} h1={U1} color={SAGE} />
-      <KBox x1={UB0} x2={uxA - 0.03} y1={cy} y2={uyB + 0.03} h0={U1 - 0.04} h1={U1} color={SAGE} />
       <KBox x1={uxA + 0.03} x2={uxA + 0.06} y1={cy + 0.4} y2={baseEndA - 0.05} h0={U0 - 0.01} h1={U0} color="#fff3d6" emissive="#ffd9a0" />
-      <KBox x1={UB0 + 0.05} x2={uxA} y1={uyB - 0.06} y2={uyB - 0.03} h0={U0 - 0.01} h1={U0} color="#fff3d6" emissive="#ffd9a0" />
       <Front axis="x" p={uxA + 0.02} dir={-1} a={cy + UD} b={cy + UD + 0.5} h0={U0} h1={U1 - 0.04} kind="glass" />
       <Front axis="x" p={uxA + 0.02} dir={-1} a={cy + UD + 0.5} b={cy + UD + 1.05} h0={U0} h1={U1 - 0.04} handleTop={false} />
       <Front axis="x" p={uxA + 0.02} dir={-1} a={cy + UD + 1.05} b={baseEndA} h0={U0} h1={U1 - 0.04} handleTop={false} />
-      <Front axis="y" p={uyB - 0.02} dir={1} a={UB0} b={UB0 + 0.5} h0={U0} h1={U1 - 0.04} handleTop={false} />
-      <Front axis="y" p={uyB - 0.02} dir={1} a={UB0 + 0.5} b={UB0 + 1.0} h0={U0} h1={U1 - 0.04} kind="glass" />
-      <Front axis="y" p={uyB - 0.02} dir={1} a={UB0 + 1.0} b={uxA} h0={U0} h1={U1 - 0.04} handleTop={false} />
+      {/* leg B (525 wall): open oak shelf on black brackets instead of upper cabinets (photo 2) */}
+      <KBox x1={SH0} x2={uxA} y1={cy + 0.006} y2={cy + 0.26} h0={SH_H} h1={SH_H + 0.035} color="#c9a074" rough={0.6} />
+      {[SH0 + 0.25, (SH0 + uxA) / 2, uxA - 0.25].map(x => <group key={x}>
+        <KBox x1={x - 0.015} x2={x + 0.015} y1={cy + 0.006} y2={cy + 0.03} h0={SH_H - 0.2} h1={SH_H} color="#1d1d1d" />
+        <KBox x1={x - 0.015} x2={x + 0.015} y1={cy + 0.006} y2={cy + 0.2} h0={SH_H - 0.03} h1={SH_H} color="#1d1d1d" />
+      </group>)}
+      {/* shelf props: jars, a woven plate */}
+      {[0.35, 0.47, 0.56].map((o, i) => (
+        <mesh key={o} position={[wx(SH0 + o), SH_H + 0.035 + 0.06 + i * 0.01, wz(cy + 0.12)]}>
+          <cylinderGeometry args={[0.035, 0.035, 0.12 + i * 0.02, 14]} /><meshStandardMaterial color={['#b58a5a', '#d8cfc0', '#8c6a46'][i]} />
+        </mesh>
+      ))}
+      <mesh position={[wx(SH0 + 0.15), SH_H + 0.035 + 0.13, wz(cy + 0.04)]} rotation={[Math.PI / 2 - 0.15, 0, 0]}>
+        <cylinderGeometry args={[0.13, 0.13, 0.015, 24]} /><meshStandardMaterial color="#9b7b55" roughness={1} />
+      </mesh>
+      {/* stepped open shelves under the slope at the end of leg B (cut by the roof) */}
+      <KBox x1={endX - 0.02} x2={endX} y1={cy} y2={fyB} h0={0} h1={TOP - 0.04} color={SAGE} />
+      {[0.02, 0.32, 0.6].map(h => (
+        <KBox key={h} x1={0} x2={endX - 0.02} y1={cy} y2={fyB} h0={h} h1={h + 0.025} color="#c9a074" rough={0.6} />
+      ))}
+      {[0.08, 0.16].map(o => (
+        <mesh key={o} position={[wx(endX - 0.12), 0.345 + 0.05, wz(cy + 0.2 + o * 2)]}>
+          <cylinderGeometry args={[0.04, 0.035, 0.1, 14]} /><meshStandardMaterial color="#f2efe8" />
+        </mesh>
+      ))}
+      <mesh position={[wx(endX - 0.2), 0.62 + 0.03, wz(cy + 0.32)]}>
+        <cylinderGeometry args={[0.12, 0.12, 0.06, 24]} /><meshStandardMaterial color="#e9e4da" />
+      </mesh>
       {/* tall unit at the end of leg A, with a built-in oven */}
       <KBox x1={fxA} x2={cx} y1={baseEndA} y2={endY} h0={0} h1={tallH} color={SAGE} />
       <Front axis="x" p={fxA} dir={-1} a={baseEndA} b={endY} h0={0.1} h1={0.88} />

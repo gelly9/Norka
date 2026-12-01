@@ -204,7 +204,9 @@ export default function FloorPlan() {
               <rect x={px(K.endX + 1.25)} y={py(K.cornerY + 0.1)} width={0.5 * S} height={0.4 * S} rx={4} fill="#fff" />
               {/* uppers (dashed) */}
               <rect x={px(K.cornerX - K.upperD)} y={py(K.cornerY)} width={K.upperD * S} height={(te - K.cornerY) * S} fill="none" strokeDasharray="4 3" strokeWidth={0.8} />
-              <rect x={px(1.35)} y={py(K.cornerY)} width={(K.cornerX - K.upperD - 1.35) * S} height={K.upperD * S} fill="none" strokeDasharray="4 3" strokeWidth={0.8} />
+              {/* open wall shelf (dashed) + stepped open shelves under the slope */}
+              <rect x={px(0.95)} y={py(K.cornerY)} width={(K.cornerX - K.upperD - 0.95) * S} height={0.25 * S} fill="none" strokeDasharray="2 3" strokeWidth={0.8} />
+              <rect x={px(0)} y={py(K.cornerY)} width={K.endX * S} height={K.depth * S} fill="#efe3cf" />
             </g>
           )
         })()}
