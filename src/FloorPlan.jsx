@@ -3,7 +3,7 @@ import {
   ROOM1_W, ROOM1_D, CEILING_H, DOOR_H,
   HP_T, HP_LIVING_T, BATH_WALL, VP_X, VP_T, VP_STUB, CORRIDOR_W, VP_WALL_TOP, VP_DOOR_W, HP_Y, TOP_WINDOW, CORRIDOR_WINDOW,
   BOX, BOX_X1, BOX_X2, BOX_Y1, BOX_Y2, BOX_DOOR_Y1, BOX_DOOR_Y2, LW_X1, LW_X2, LW_Y1, LW_Y2,
-  INNER_WALL_RECTS, BED, GABLE_SEGMENTS, GABLE_BEAM, GABLE_WIN_H,
+  INNER_WALL_RECTS, BED, NIGHTSTANDS, GABLE_SEGMENTS, GABLE_BEAM, GABLE_WIN_H,
 } from './houseData.js'
 
 const S = 62                              // px per meter
@@ -161,19 +161,22 @@ export default function FloorPlan() {
         <HDim x1={LW_X2} x2={BOX_X2 + BATH_WALL} y={LW_Y2} off={26} />
         <VDim x={LW_X2} y1={BOX_Y2 + BATH_WALL} y2={LW_Y1} off={0} />
 
-        {/* bed (200 × 200), headboard at the right */}
+        {/* bed (200 × 200), headboard at the left (sloped side), nightstands each side */}
         <g stroke="#a07a4f" strokeWidth={1.2}>
           <rect x={px(BED.x1)} y={py(BED.y1)} width={(BED.x2 - BED.x1) * S} height={(BED.y2 - BED.y1) * S} fill="#f1e6d6" />
-          <rect x={px(BED.x1 + 0.1)} y={py(BED.y1 + 0.1)} width={(BED.x2 - BED.x1 - 0.18) * S} height={(BED.y2 - BED.y1 - 0.2) * S} fill="#e3e5ea" stroke="#8b93a1" />
-          <rect x={px(BED.x2 - 0.08)} y={py(BED.y1)} width={0.08 * S} height={(BED.y2 - BED.y1) * S} fill="#c9a074" />
+          <rect x={px(BED.x1 + 0.08)} y={py(BED.y1 + 0.1)} width={(BED.x2 - BED.x1 - 0.18) * S} height={(BED.y2 - BED.y1 - 0.2) * S} fill="#e3e5ea" stroke="#8b93a1" />
+          <rect x={px(BED.x1)} y={py(BED.y1)} width={0.08 * S} height={(BED.y2 - BED.y1) * S} fill="#c9a074" />
           {[0.25, 1.05].map(o => (
-            <rect key={o} x={px(BED.x2 - 0.5)} y={py(BED.y1 + o)} width={0.36 * S} height={0.7 * S} rx={5} fill="#fff" stroke="#8b93a1" />
+            <rect key={o} x={px(BED.x1 + 0.14)} y={py(BED.y1 + o)} width={0.36 * S} height={0.7 * S} rx={5} fill="#fff" stroke="#8b93a1" />
+          ))}
+          {NIGHTSTANDS.map((n, i) => (
+            <rect key={i} x={px(n.x1)} y={py(n.y1)} width={(n.x2 - n.x1) * S} height={(n.y2 - n.y1) * S} fill="#e6d2b5" />
           ))}
         </g>
-        <text x={px(BED.x1 + 0.8)} y={py((BED.y1 + BED.y2) / 2) + 4} textAnchor="middle" fontSize={11} fill={C.sub} fontFamily={FONT}>ágy 200×200</text>
+        <text x={px(BED.x2 - 0.75)} y={py((BED.y1 + BED.y2) / 2) + 4} textAnchor="middle" fontSize={11} fill={C.sub} fontFamily={FONT}>ágy 200×200</text>
 
         {/* rooms */}
-        <RoomTag x={1.5} y={1.2} name="Hálószoba" size={`${cm(ROOM1_W)} × ${cm(ROOM1_D)} · ${area1} m²`} note={`belmagasság ${cm(CEILING_H)}`} />
+        <RoomTag x={3.85} y={1.0} name="Hálószoba" size={`${cm(ROOM1_W)} × ${cm(ROOM1_D)} · ${area1} m²`} note={`belmagasság ${cm(CEILING_H)}`} />
         <RoomTag x={VP_X + VP_T + stripW / 2} y={1.8} name="Folyosó" size={`${cm(stripW)} széles`} />
         <RoomTag x={1.75} y={8.4} name="Nappali" />
 
@@ -199,7 +202,7 @@ export default function FloorPlan() {
         <VDim x={0} y1={HP_Y + HP_LIVING_T} y2={L} off={-(TO * S + 40)} />
 
         {/* ── inner dims ── */}
-        <HDim x1={0} x2={ROOM1_W} y={HP_Y} off={-22} />
+        <HDim x1={0} x2={ROOM1_W} y={HP_Y} off={-8} />
         <VDim x={VP_X + VP_T} y1={0} y2={VP_WALL_TOP} off={26} />
         <VDim x={VP_X + VP_T} y1={doorY1} y2={doorY2} off={26} color={C.opening} label={`ajtó ${cm(VP_DOOR_W)}`} />
         <HDim x1={0} x2={BOX.xOuterLeft} y={HP_Y + HP_T + 0.45} off={0} />

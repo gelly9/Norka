@@ -78,9 +78,17 @@ export const INNER_WALL_RECTS = [
 
 // Above-door wall pieces (DOOR_H → CEILING_H)
 // ── Furniture ──
-// Bedroom: low oak platform bed, 200 × 200, headboard against the 311 bedroom/corridor
-// wall (its solid 204 part), side against the window wall (user, 2026-12-01).
-export const BED = { x1: VP_X - 2.0, x2: VP_X, y1: 0, y2: 2.0 }
+// Bedroom: low oak platform bed, 200 × 200, on the sloped (roof) side opposite the
+// 311 wall, centered on the room's 311 depth, a floating nightstand each side (user, 2026-12-01).
+// The headboard (90 high) stands where the roof's inner face is ~95 cm high.
+export const BED_HEAD_H = 0.90
+export const BED_X1 = Math.ceil(((BED_HEAD_H + 0.05) / Math.tan(Math.PI / 3)) * 100) / 100   // 0.55
+export const BED = { x1: BED_X1, x2: BED_X1 + 2.0, y1: ROOM1_D / 2 - 1.0, y2: ROOM1_D / 2 + 1.0 }
+const NS_W = 0.48, NS_D = 0.40
+export const NIGHTSTANDS = [
+  { x1: BED_X1, x2: BED_X1 + NS_D, y1: BED.y1 / 2 - NS_W / 2, y2: BED.y1 / 2 + NS_W / 2 },
+  { x1: BED_X1, x2: BED_X1 + NS_D, y1: (BED.y2 + ROOM1_D) / 2 - NS_W / 2, y2: (BED.y2 + ROOM1_D) / 2 + NS_W / 2 },
+]
 
 export const DOOR_LINTELS = [
   { id: 'roomDoor', x1: VP_X, x2: VP_X + VP_T, y1: VP_WALL_TOP, y2: VP_WALL_TOP + VP_DOOR_W },

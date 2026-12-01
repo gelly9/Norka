@@ -6,7 +6,7 @@ import {
   OUTER_WALL as TO, W, L, CEILING_H, DOOR_H,
   ROOM1_W, ROOM1_D, VP_X, VP_T, VP_WALL_TOP, VP_DOOR_W, BOX_X1, BOX_X2, BOX_Y1, BOX_Y2,
   TOP_WINDOW, CORRIDOR_WINDOW, WINDOW_SILL, WINDOW_TOP,
-  INNER_WALL_RECTS, DOOR_LINTELS, BED, GABLE_SEGMENTS, GABLE_WIN_H,
+  INNER_WALL_RECTS, DOOR_LINTELS, BED, BED_HEAD_H, NIGHTSTANDS, GABLE_SEGMENTS, GABLE_WIN_H,
   ROOF_BASE, ROOF_RIDGE_H, ROOF_LEN, ROOF_PITCH_DEG, ROOF_THICK, SCREED,
 } from './houseData.js'
 
@@ -117,29 +117,49 @@ function Roof({ inside }) {
 }
 
 // ── Bedroom bed: low oak platform (like the reference photo), 200 × 200 ──
-// Head at BED.x2 (against the 311 wall), width along plan y.
+// Head at BED.x1 (sloped roof side), width along plan y; floating nightstands each side.
 function Bed() {
   const { x1, x2, y1, y2 } = BED
   const oak = '#c9a074', oakDark = '#a57d52', linen = '#4b5160', sheet = '#d9d6cf'
-  const B = (a, b, c, d, h0, h1, color) => (
-    <mesh position={[wx((a + b) / 2), (h0 + h1) / 2, wz((c + d) / 2)]} castShadow receiveShadow>
+  const B = (a, b, c, d, h0, h1, color, k) => (
+    <mesh key={k} position={[wx((a + b) / 2), (h0 + h1) / 2, wz((c + d) / 2)]} castShadow receiveShadow>
       <boxGeometry args={[b - a, h1 - h0, d - c]} />
       <meshStandardMaterial color={color} roughness={0.8} />
     </mesh>
   )
   return (
     <group>
-      {B(x1 + 0.12, x2 - 0.12, y1 + 0.12, y2 - 0.12, 0, 0.12, oakDark)}          {/* recessed plinth */}
-      {B(x1, x2, y1, y2, 0.12, 0.2, oak)}                                          {/* platform */}
-      {B(x2 - 0.07, x2, y1 + 0.05, y2 - 0.05, 0.2, 0.9, oak)}                      {/* headboard */}
-      {B(x1 + 0.12, x2 - 0.09, y1 + 0.1, y2 - 0.1, 0.2, 0.42, sheet)}             {/* mattress */}
-      {B(x1 + 0.08, x2 - 0.75, y1 + 0.06, y2 - 0.06, 0.24, 0.45, linen)}          {/* duvet */}
+      {B(x1 + 0.12, x2 - 0.12, y1 + 0.12, y2 - 0.12, 0, 0.12, oakDark)}            {/* recessed plinth */}
+      {B(x1, x2, y1, y2, 0.12, 0.2, oak)}                                            {/* platform */}
+      {B(x1, x1 + 0.07, y1 + 0.05, y2 - 0.05, 0.2, BED_HEAD_H, oak)}                 {/* headboard */}
+      {B(x1 + 0.09, x2 - 0.12, y1 + 0.1, y2 - 0.1, 0.2, 0.42, sheet)}               {/* mattress */}
+      {B(x1 + 0.75, x2 - 0.08, y1 + 0.06, y2 - 0.06, 0.24, 0.45, linen)}            {/* duvet */}
       {[0.2, 1.05].map(o => (
-        <mesh key={o} position={[wx(x2 - 0.38), 0.5, wz(y1 + o + 0.375)]} rotation={[0, 0, 0.25]} castShadow>
+        <mesh key={o} position={[wx(x1 + 0.38), 0.5, wz(y1 + o + 0.375)]} rotation={[0, 0, -0.25]} castShadow>
           <boxGeometry args={[0.16, 0.14, 0.72]} />
           <meshStandardMaterial color={linen} roughness={0.9} />
         </mesh>
       ))}
+      {/* nightstands like the photo: chunky oak box on a recessed dark plinth, drawer reveal in front */}
+      {NIGHTSTANDS.map((n, i) => (
+        <group key={`ns${i}`}>
+          {B(n.x1 + 0.04, n.x2 - 0.06, n.y1 + 0.06, n.y2 - 0.06, 0, 0.1, oakDark)}
+          {B(n.x1, n.x2, n.y1, n.y2, 0.1, 0.46, oak)}
+          {B(n.x2, n.x2 + 0.004, n.y1 + 0.03, n.y2 - 0.03, 0.335, 0.341, '#6b5238')}
+        </group>
+      ))}
+      {/* lamp on one, plant on the other (as in the photo) */}
+      {(() => { const n = NIGHTSTANDS[0], cy = (n.y1 + n.y2) / 2, cx = (n.x1 + n.x2) / 2; return (
+        <group position={[wx(cx), 0.46, wz(cy)]}>
+          <mesh position={[0, 0.01, 0]}><cylinderGeometry args={[0.06, 0.06, 0.02, 20]} /><meshStandardMaterial color="#eee" /></mesh>
+          <mesh position={[0, 0.17, 0]}><cylinderGeometry args={[0.008, 0.008, 0.32, 8]} /><meshStandardMaterial color="#eee" /></mesh>
+          <mesh position={[0.05, 0.33, 0]} rotation={[0, 0, Math.PI / 2.5]}><cylinderGeometry args={[0.035, 0.045, 0.11, 16]} /><meshStandardMaterial color="#f4f4f4" emissive="#ffd9a0" emissiveIntensity={0.25} /></mesh>
+        </group>) })()}
+      {(() => { const n = NIGHTSTANDS[1], cy = (n.y1 + n.y2) / 2, cx = (n.x1 + n.x2) / 2; return (
+        <group position={[wx(cx), 0.46, wz(cy)]}>
+          <mesh position={[0, 0.07, 0]}><cylinderGeometry args={[0.06, 0.055, 0.14, 20]} /><meshStandardMaterial color="#1f1f1f" /></mesh>
+          <mesh position={[0, 0.22, 0]}><sphereGeometry args={[0.1, 14, 10]} /><meshStandardMaterial color="#3f6b35" roughness={0.9} /></mesh>
+        </group>) })()}
     </group>
   )
 }
@@ -205,7 +225,7 @@ function walkClear(x, y) {
   const M = 0.18
   if (x < M || x > W - M || y < M || y > L - M) return false
   if ((W / 2 - Math.abs(x - W / 2)) * TAN < EYE + 0.12) return false
-  for (const r of [...INNER_WALL_RECTS, BED]) {
+  for (const r of [...INNER_WALL_RECTS, BED, ...NIGHTSTANDS]) {
     const nx = Math.max(r.x1, Math.min(x, r.x2)), ny = Math.max(r.y1, Math.min(y, r.y2))
     if ((x - nx) ** 2 + (y - ny) ** 2 < M * M) return false
   }
