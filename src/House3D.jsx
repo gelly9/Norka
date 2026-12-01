@@ -6,7 +6,7 @@ import {
   OUTER_WALL as TO, W, L, CEILING_H, DOOR_H,
   ROOM1_W, ROOM1_D, VP_X, VP_T, VP_WALL_TOP, VP_DOOR_W, BOX_X1, BOX_X2, BOX_Y1, BOX_Y2,
   TOP_WINDOW, CORRIDOR_WINDOW, WINDOW_SILL, WINDOW_TOP,
-  INNER_WALL_RECTS, DOOR_LINTELS, BED, BED_HEAD_H, NIGHTSTANDS, WARDROBE, COAT_RACK, GABLE_SEGMENTS, GABLE_WIN_H,
+  INNER_WALL_RECTS, DOOR_LINTELS, BED, BED_HEAD_H, NIGHTSTANDS, MUDROOM, GABLE_SEGMENTS, GABLE_WIN_H,
   ROOF_BASE, ROOF_RIDGE_H, ROOF_LEN, ROOF_PITCH_DEG, ROOF_THICK, SCREED,
 } from './houseData.js'
 
@@ -164,55 +164,62 @@ function Bed() {
   )
 }
 
-// ── Wardrobe + coat rack along the 204 wall (fronts face −x, into the bedroom) ──
-function Wardrobe() {
-  const { x1, x2, y1, y2, h } = WARDROBE
-  const oak = '#c9a074', oakDark = '#a57d52', groove = '#7a5c3c'
-  const B = (a, b, c, d, h0, h1, color, k) => (
+// ── Built-in mudroom unit along the 204 wall (like the reference photo) ──
+// Front faces −x (into the bedroom); bays run along plan y.
+function Mudroom() {
+  const { x1, x2, y1, y2, h, bays } = MUDROOM
+  const green = '#5f6a4e', greenDark = '#525c43', walnut = '#7a5a3f', wicker = '#a7844f', brass = '#b8913f'
+  const B = (a, b, c, d, h0, h1, color, k, rough = 0.7) => (
     <mesh key={k} position={[wx((a + b) / 2), (h0 + h1) / 2, wz((c + d) / 2)]} castShadow receiveShadow>
       <boxGeometry args={[b - a, h1 - h0, d - c]} />
-      <meshStandardMaterial color={color} roughness={0.75} />
+      <meshStandardMaterial color={color} roughness={rough} />
     </mesh>
   )
-  const ym = (y1 + y2) / 2
-  return (
-    <group>
-      {B(x1 + 0.06, x2, y1, y2, 0, 0.08, oakDark)}                         {/* recessed plinth */}
-      {B(x1, x2, y1, y2, 0.08, h, oak)}                                    {/* body + flush doors */}
-      {B(x1 - 0.004, x1, ym - 0.004, ym + 0.004, 0.1, h - 0.02, groove)}   {/* door joint */}
-      {/* handleless: vertical finger grooves by the joint */}
-      {B(x1 - 0.006, x1, ym - 0.05, ym - 0.03, 0.9, 1.3, groove)}
-      {B(x1 - 0.006, x1, ym + 0.03, ym + 0.05, 0.9, 1.3, groove)}
-    </group>
+  const T = 0.03, BENCH = 0.45, TOP0 = 1.55
+  const bayW = (y2 - y1 - 2 * T - (bays - 1) * T) / bays
+  const bay = i => { const a = y1 + T + i * (bayW + T); return [a, a + bayW] }
+  const parts = []
+  // carcass: sides, back, kick, crown
+  parts.push(B(x1, x2, y1, y1 + T, 0, h, green, 'sL'), B(x1, x2, y2 - T, y2, 0, h, green, 'sR'))
+  parts.push(B(x2 - 0.02, x2, y1, y2, 0, h, greenDark, 'back'))
+  parts.push(B(x1 + 0.03, x2, y1, y2, 0, 0.06, greenDark, 'kick'))
+  parts.push(B(x1 - 0.015, x2, y1 - 0.01, y2 + 0.01, h - 0.03, h, green, 'crown'))
+  for (let i = 0; i < bays; i++) {
+    const [a, b] = bay(i)
+    // lower cubby: basket
+    parts.push(B(x1 + 0.05, x1 + 0.37, a + 0.04, b - 0.04, 0.07, 0.38, wicker, `bk${i}`, 1))
+    parts.push(B(x1 + 0.049, x1 + 0.051, (a + b) / 2 - 0.05, (a + b) / 2 + 0.05, 0.31, 0.34, '#5a4528', `bh${i}`))
+    // hooks on the back of each open bay
+    ;[0.3, 0.7].forEach((f, k) => parts.push(B(x2 - 0.09, x2 - 0.02, a + bayW * f - 0.01, a + bayW * f + 0.01, 1.36, 1.38, '#2b2b2b', `hk${i}${k}`)))
+    // upper shaker door: slab + raised frame + brass knob
+    parts.push(B(x1, x1 + 0.02, a + 0.003, b - 0.003, TOP0 + 0.03, h - 0.035, greenDark, `dr${i}`))
+    ;[[a + 0.003, a + 0.06], [b - 0.06, b - 0.003]].forEach(([c, d], k) => parts.push(B(x1 - 0.006, x1, c, d, TOP0 + 0.03, h - 0.035, green, `fv${i}${k}`)))
+    ;[[TOP0 + 0.03, TOP0 + 0.09], [h - 0.095, h - 0.035]].forEach(([p, q], k) => parts.push(B(x1 - 0.006, x1, a + 0.003, b - 0.003, p, q, green, `fh${i}${k}`)))
+    parts.push(
+      <mesh key={`kn${i}`} position={[wx(x1 - 0.02), TOP0 + 0.13, wz(i % 2 ? a + 0.09 : b - 0.09)]}>
+        <sphereGeometry args={[0.014, 12, 10]} /><meshStandardMaterial color={brass} metalness={0.7} roughness={0.35} />
+      </mesh>)
+  }
+  // dividers between bays (cubbies + open lockers)
+  for (let i = 1; i < bays; i++) {
+    const a = bay(i)[0] - T
+    parts.push(B(x1, x2, a, a + T, 0.06, BENCH, green, `dl${i}`))
+    parts.push(B(x1 + 0.05, x2, a, a + T, BENCH + 0.04, TOP0, green, `du${i}`))
+  }
+  // walnut bench top, shelf under the upper cabinets, upper cabinet body
+  parts.push(B(x1 - 0.02, x2, y1 + T, y2 - T, BENCH, BENCH + 0.04, walnut, 'bench', 0.6))
+  parts.push(B(x1, x2, y1, y2, TOP0, TOP0 + 0.03, green, 'shelf'))
+  parts.push(B(x1 + 0.02, x2, y1 + T, y2 - T, TOP0 + 0.03, h - 0.03, greenDark, 'upper'))
+  // decor: vase with greenery (first bay), leather backpack on a hook (last bay)
+  const [a0, b0] = bay(0), [aN, bN] = bay(bays - 1)
+  parts.push(
+    <group key="vase" position={[wx(x1 + 0.2), BENCH + 0.04, wz((a0 + b0) / 2 - 0.08)]}>
+      <mesh position={[0, 0.12, 0]}><cylinderGeometry args={[0.07, 0.08, 0.24, 18]} /><meshStandardMaterial color="#b9b3a6" roughness={1} /></mesh>
+      <mesh position={[0, 0.38, 0]}><sphereGeometry args={[0.15, 12, 10]} /><meshStandardMaterial color="#6f7f55" roughness={1} /></mesh>
+    </group>,
+    B(x2 - 0.2, x2 - 0.04, aN + bayW * 0.7 - 0.15, aN + bayW * 0.7 + 0.15, 0.95, 1.38, '#7b4f2c', 'pack', 0.9),
   )
-}
-
-function CoatRack() {
-  const { x1, x2, y1, y2 } = COAT_RACK
-  const oak = '#c9a074', metal = '#2b2b2b'
-  const hooks = [0.12, 0.29, 0.46, 0.58].map(o => y1 + o)
-  return (
-    <group>
-      {/* oak back board with hooks, shelf above */}
-      <mesh position={[wx(x2 - 0.012), 1.7, wz((y1 + y2) / 2)]} castShadow>
-        <boxGeometry args={[0.024, 0.14, y2 - y1]} /><meshStandardMaterial color={oak} />
-      </mesh>
-      <mesh position={[wx(x2 - 0.14), 1.9, wz((y1 + y2) / 2)]} castShadow>
-        <boxGeometry args={[0.28, 0.03, y2 - y1]} /><meshStandardMaterial color={oak} />
-      </mesh>
-      {hooks.map(y => (
-        <mesh key={y} position={[wx(x2 - 0.06), 1.72, wz(y)]} rotation={[0, 0, Math.PI / 2]}>
-          <cylinderGeometry args={[0.009, 0.009, 0.08, 8]} /><meshStandardMaterial color={metal} />
-        </mesh>
-      ))}
-      {/* a couple of coats */}
-      {[[hooks[0], '#556270'], [hooks[2], '#8a6d52']].map(([y, c]) => (
-        <mesh key={y} position={[wx(x2 - 0.14), 1.25, wz(y)]} castShadow>
-          <boxGeometry args={[0.2, 0.9, 0.3]} /><meshStandardMaterial color={c} roughness={0.95} />
-        </mesh>
-      ))}
-    </group>
-  )
+  return <group>{parts}</group>
 }
 
 function Label({ x, y, text }) {
@@ -252,8 +259,7 @@ function Scene({ roof, walk, walkInput, isTouch }) {
 
       {roof && <Roof inside={walk} />}
       <Bed />
-      <Wardrobe />
-      <CoatRack />
+      <Mudroom />
 
       {!walk && <>
         <Label x={ROOM1_W / 2} y={ROOM1_D / 2} text="Hálószoba" />
@@ -278,7 +284,7 @@ function walkClear(x, y) {
   const M = 0.18
   if (x < M || x > W - M || y < M || y > L - M) return false
   if ((W / 2 - Math.abs(x - W / 2)) * TAN < EYE + 0.12) return false
-  for (const r of [...INNER_WALL_RECTS, BED, ...NIGHTSTANDS, WARDROBE, COAT_RACK]) {
+  for (const r of [...INNER_WALL_RECTS, BED, ...NIGHTSTANDS, MUDROOM]) {
     const nx = Math.max(r.x1, Math.min(x, r.x2)), ny = Math.max(r.y1, Math.min(y, r.y2))
     if ((x - nx) ** 2 + (y - ny) ** 2 < M * M) return false
   }
