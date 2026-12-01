@@ -3,7 +3,7 @@ import {
   ROOM1_W, ROOM1_D, CEILING_H, DOOR_H,
   HP_T, HP_LIVING_T, BATH_WALL, VP_X, VP_T, VP_STUB, CORRIDOR_W, VP_WALL_TOP, VP_DOOR_W, HP_Y, TOP_WINDOW, CORRIDOR_WINDOW,
   BOX, BOX_X1, BOX_X2, BOX_Y1, BOX_Y2, BOX_DOOR_Y1, BOX_DOOR_Y2, LW_X1, LW_X2, LW_Y1, LW_Y2,
-  INNER_WALL_RECTS, BED, NIGHTSTANDS, MUDROOM, KITCHEN, KITCHEN_RECTS, GABLE_SEGMENTS, GABLE_BEAM, GABLE_WIN_H,
+  INNER_WALL_RECTS, BED, NIGHTSTANDS, MUDROOM, KITCHEN, KITCHEN_RECTS, CORNER_SHELF, GABLE_SEGMENTS, GABLE_BEAM, GABLE_WIN_H,
 } from './houseData.js'
 
 const S = 62                              // px per meter
@@ -211,6 +211,13 @@ export default function FloorPlan() {
           )
         })()}
         <text x={px(KITCHEN.cornerX - 1.1)} y={py(KITCHEN.cornerY + 1.05)} textAnchor="middle" fontSize={12} fontWeight={600} fill={C.text ?? '#1a1a2e'} fontFamily={FONT}>Konyha</text>
+
+        {/* corridor corner shelves (L) */}
+        {(() => { const c = CORNER_SHELF; return (
+          <g stroke="#8a5a32" strokeWidth={1.2} fill="#ecd9c2">
+            <path d={`M ${px(c.x0)} ${py(c.y0)} H ${px(c.x0 + c.armX)} V ${py(c.y0 + c.depth)} H ${px(c.x0 + c.depth)} V ${py(c.y0 + c.armY)} H ${px(c.x0)} Z`} />
+          </g>) })()}
+        <text x={px(CORNER_SHELF.x0 + CORNER_SHELF.depth + 0.08)} y={py(CORNER_SHELF.y0 + CORNER_SHELF.depth + 0.25)} fontSize={10} fill={C.sub} fontFamily={FONT}>polc</text>
 
         {/* rooms */}
         <RoomTag x={3.55} y={1.2} name="Hálószoba" size={`${cm(ROOM1_W)} × ${cm(ROOM1_D)} · ${area1} m²`} note={`belmagasság ${cm(CEILING_H)}`} />

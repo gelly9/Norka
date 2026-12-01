@@ -6,7 +6,7 @@ import {
   OUTER_WALL as TO, W, L, CEILING_H, DOOR_H,
   ROOM1_W, ROOM1_D, VP_X, VP_T, VP_WALL_TOP, VP_DOOR_W, BOX_X1, BOX_X2, BOX_Y1, BOX_Y2,
   TOP_WINDOW, CORRIDOR_WINDOW, WINDOW_SILL, WINDOW_TOP,
-  INNER_WALL_RECTS, DOOR_LINTELS, BED, BED_HEAD_H, NIGHTSTANDS, MUDROOM, KITCHEN, KITCHEN_RECTS, GABLE_SEGMENTS, GABLE_WIN_H,
+  INNER_WALL_RECTS, DOOR_LINTELS, BED, BED_HEAD_H, NIGHTSTANDS, MUDROOM, KITCHEN, KITCHEN_RECTS, CORNER_SHELF, CORNER_SHELF_RECT, GABLE_SEGMENTS, GABLE_WIN_H,
   ROOF_BASE, ROOF_RIDGE_H, ROOF_LEN, ROOF_PITCH_DEG, ROOF_THICK, SCREED,
 } from './houseData.js'
 
@@ -370,6 +370,79 @@ function Kitchen() {
   )
 }
 
+// ── Corridor corner: floating walnut L-shelves with LED glow, slat panel, decor ──
+function CornerShelf() {
+  const { x0, y0, armX, armY, depth: d, t, levels } = CORNER_SHELF
+  const wood = '#8a5a32', slat = '#9a6a3e'
+  const box = (x1, x2, y1, y2, h0, h1, mat, k) => (
+    <mesh key={k} position={[wx((x1 + x2) / 2), (h0 + h1) / 2, wz((y1 + y2) / 2)]} castShadow receiveShadow>
+      <boxGeometry args={[x2 - x1, h1 - h0, y2 - y1]} />{mat}
+    </mesh>
+  )
+  const woodM = <meshStandardMaterial color={wood} roughness={0.55} />
+  const glow = <meshStandardMaterial color="#ffe2b0" emissive="#ffb35c" emissiveIntensity={1.6} />
+  const white = <meshStandardMaterial color="#f1ede6" roughness={0.6} />
+  const green = <meshStandardMaterial color="#3f6e35" roughness={0.9} />
+  const parts = []
+  // vertical slat panel on the 204 wall (corridor face), lit gaps
+  parts.push(box(x0, x0 + 0.006, y0, y0 + armY + 0.1, 0, 2.45, <meshStandardMaterial color="#5a3a20" />, 'slback'))
+  for (let y = y0 + 0.01; y < y0 + armY + 0.08; y += 0.05)
+    parts.push(box(x0 + 0.006, x0 + 0.026, y, y + 0.03, 0, 2.45, <meshStandardMaterial color={slat} roughness={0.6} />, `sl${y.toFixed(2)}`))
+  levels.forEach((h, i) => {
+    const long = i % 2 === 0           // alternate which arm is longer, like the photo
+    const ax = long ? armX : armX - 0.08, ay = long ? armY - 0.1 : armY
+    parts.push(box(x0 + 0.026, x0 + 0.026 + d, y0, y0 + ay, h - t, h, woodM, `a${i}`))   // arm along the 204 wall
+    parts.push(box(x0 + 0.026, x0 + ax, y0, y0 + d, h - t, h, woodM, `b${i}`))           // arm along the end wall
+    parts.push(box(x0 + 0.05, x0 + 0.03 + d, y0 + 0.02, y0 + ay - 0.02, h - t - 0.006, h - t, glow, `la${i}`))
+    parts.push(box(x0 + 0.05, x0 + ax - 0.02, y0 + 0.02, y0 + d - 0.02, h - t - 0.006, h - t, glow, `lb${i}`))
+  })
+  // decor (per shelf): plant, donut vase, lantern, books, vase, flowers
+  const at = (i, dx, dy) => [wx(x0 + 0.026 + dx), levels[i], wz(y0 + dy)]
+  parts.push(<group key="p0" position={at(5, 0.13, 0.15)}>
+    <mesh position={[0, 0.07, 0]}><cylinderGeometry args={[0.06, 0.05, 0.14, 16]} />{white}</mesh>
+    <mesh position={[0, 0.2, 0]}><sphereGeometry args={[0.12, 12, 10]} />{green}</mesh>
+    {[0, 1, 2, 3, 4, 5, 6].map(k => <mesh key={k} position={[0.1 + (k % 2) * 0.02, 0.1 - k * 0.09, 0.08]}><sphereGeometry args={[0.04 - k * 0.003, 8, 6]} />{green}</mesh>)}
+  </group>)
+  parts.push(<group key="l0" position={at(5, 0.12, 0.42)}>
+    <mesh position={[0, 0.1, 0]}><boxGeometry args={[0.1, 0.2, 0.1]} /><meshStandardMaterial color="#d9a45c" emissive="#ffb35c" emissiveIntensity={1.2} /></mesh>
+  </group>)
+  parts.push(<group key="v1" position={at(4, 0.12, 0.3)}>
+    <mesh position={[0, 0.1, 0]} rotation={[0, Math.PI / 2, 0]}><torusGeometry args={[0.065, 0.035, 12, 24]} />{white}</mesh>
+  </group>)
+  parts.push(<group key="p1" position={at(4, 0.12, 0.08)}>
+    <mesh position={[0, 0.05, 0]}><cylinderGeometry args={[0.05, 0.045, 0.1, 14]} />{white}</mesh>
+    <mesh position={[0, 0.15, 0]}><sphereGeometry args={[0.08, 10, 8]} />{green}</mesh>
+  </group>)
+  parts.push(<group key="bk" position={at(3, 0.12, 0.42)}>
+    {[0, 1, 2, 3, 4].map(k => <mesh key={k} position={[0, 0.02 + k * 0.035, 0]}><boxGeometry args={[0.17, 0.03, 0.24]} />
+      <meshStandardMaterial color={k % 2 ? '#3b2a1e' : '#5a4030'} /></mesh>)}
+  </group>)
+  parts.push(<group key="l1" position={at(3, 0.12, 0.12)}>
+    <mesh position={[0, 0.09, 0]}><boxGeometry args={[0.09, 0.18, 0.09]} /><meshStandardMaterial color="#d9a45c" emissive="#ffb35c" emissiveIntensity={1.2} /></mesh>
+  </group>)
+  parts.push(<group key="v2" position={at(2, 0.12, 0.25)}>
+    <mesh position={[0, 0.09, 0]}><sphereGeometry args={[0.07, 14, 12]} />{white}</mesh>
+  </group>)
+  parts.push(<group key="hp" position={at(2, 0.18, 0.5)}>
+    <mesh position={[0, 0.05, 0]}><cylinderGeometry args={[0.06, 0.05, 0.1, 14]} /><meshStandardMaterial color="#6b6b6b" /></mesh>
+    {[0, 1, 2, 3, 4, 5, 6, 7].map(k => <mesh key={k} position={[(k % 2 ? 0.03 : -0.03), 0.08 - k * 0.08, (k % 3) * 0.02]}><sphereGeometry args={[0.045 - k * 0.003, 8, 6]} />{green}</mesh>)}
+  </group>)
+  parts.push(<group key="p2" position={at(1, 0.12, 0.15)}>
+    <mesh position={[0, 0.06, 0]}><cylinderGeometry args={[0.055, 0.05, 0.12, 14]} />{white}</mesh>
+    <mesh position={[0, 0.18, 0]}><sphereGeometry args={[0.09, 10, 8]} />{green}</mesh>
+  </group>)
+  parts.push(<group key="v3" position={at(0, 0.12, 0.25)}>
+    <mesh position={[0, 0.09, 0]} rotation={[0, Math.PI / 2, 0]}><torusGeometry args={[0.07, 0.04, 12, 24]} />{white}</mesh>
+    <mesh position={[0, 0.22, 0]}><sphereGeometry args={[0.07, 10, 8]} /><meshStandardMaterial color="#f5efe2" roughness={1} /></mesh>
+  </group>)
+  return (
+    <group>
+      {parts}
+      <pointLight position={[wx(x0 + 0.25), 1.3, wz(y0 + 0.3)]} color="#ffb35c" intensity={1.5} distance={2.5} decay={1.5} />
+    </group>
+  )
+}
+
 function Label({ x, y, text }) {
   return (
     <Html position={[wx(x), 1.2, wz(y)]} center style={{ pointerEvents: 'none' }}>
@@ -409,6 +482,7 @@ function Scene({ roof, walk, walkInput, isTouch }) {
       <Bed />
       <Mudroom />
       <Kitchen />
+      <CornerShelf />
 
       {!walk && <>
         <Label x={ROOM1_W / 2} y={ROOM1_D / 2} text="Hálószoba" />
@@ -433,7 +507,7 @@ function walkClear(x, y) {
   const M = 0.18
   if (x < M || x > W - M || y < M || y > L - M) return false
   if ((W / 2 - Math.abs(x - W / 2)) * TAN < EYE + 0.12) return false
-  for (const r of [...INNER_WALL_RECTS, BED, ...NIGHTSTANDS, MUDROOM, ...KITCHEN_RECTS]) {
+  for (const r of [...INNER_WALL_RECTS, BED, ...NIGHTSTANDS, MUDROOM, ...KITCHEN_RECTS, CORNER_SHELF_RECT]) {
     const nx = Math.max(r.x1, Math.min(x, r.x2)), ny = Math.max(r.y1, Math.min(y, r.y2))
     if ((x - nx) ** 2 + (y - ny) ** 2 < M * M) return false
   }

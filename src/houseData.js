@@ -113,6 +113,18 @@ export const KITCHEN_RECTS = [
   { id: 'legB', x1: K.endX, x2: K.cornerX - K.depth, y1: K.cornerY, y2: K.cornerY + K.depth },
 ]
 
+// Corridor: floating L-shaped corner shelves (reference photo) in the corner of the 204 wall
+// (corridor side) and the corridor-end wall. The arm along the end wall stays clear of the
+// corridor window, which starts 55 cm from the corner (user, 2026-12-01).
+export const CORNER_SHELF = {
+  x0: VP_X + VP_T, y0: 0, armX: 0.50, armY: 0.60, depth: 0.25, t: 0.05,
+  levels: [0.35, 0.72, 1.09, 1.46, 1.83, 2.2],
+}
+export const CORNER_SHELF_RECT = {
+  x1: CORNER_SHELF.x0, x2: CORNER_SHELF.x0 + CORNER_SHELF.armX,
+  y1: CORNER_SHELF.y0, y2: CORNER_SHELF.y0 + CORNER_SHELF.armY,
+}
+
 export const DOOR_LINTELS = [
   { id: 'roomDoor', x1: VP_X, x2: VP_X + VP_T, y1: VP_WALL_TOP, y2: VP_WALL_TOP + VP_DOOR_W },
   { id: 'bathDoor', x1: BOX_X2, x2: BOX_X2 + BATH_WALL, y1: BOX_DOOR_Y1, y2: BOX_DOOR_Y2 },
