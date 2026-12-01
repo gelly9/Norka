@@ -86,7 +86,7 @@ function GableWalls() {
 }
 
 function Roof({ inside }) {
-  const see = !inside   // outside: always see-through; inside the walk: solid wood underside
+  const see = !inside   // outside: always see-through; inside the walk: solid, painted white inside
   const { slab, gable } = useMemo(() => {
     const side = s => {
       const sh = new THREE.Shape()
@@ -103,7 +103,7 @@ function Roof({ inside }) {
   return (
     <group>
       <mesh geometry={slab} castShadow={!see} receiveShadow>
-        <meshStandardMaterial color={see ? '#8d8178' : '#c9a47a'} transparent={see} opacity={see ? 0.18 : 1}
+        <meshStandardMaterial color={see ? '#8d8178' : '#f2f0ec'} transparent={see} opacity={see ? 0.18 : 1}
                               depthWrite={!see} side={THREE.DoubleSide} />
       </mesh>
       {[-1, 1].map(s => (
