@@ -6,7 +6,7 @@ import {
   OUTER_WALL as TO, W, L, CEILING_H, DOOR_H,
   ROOM1_W, ROOM1_D, VP_X, VP_T, VP_WALL_TOP, VP_DOOR_W, BOX_X1, BOX_X2, BOX_Y1, BOX_Y2,
   TOP_WINDOW, CORRIDOR_WINDOW, WINDOW_SILL, WINDOW_TOP,
-  INNER_WALL_RECTS, DOOR_LINTELS, BED, BED_HEAD_H, NIGHTSTANDS, MUDROOM, GABLE_SEGMENTS, GABLE_WIN_H,
+  INNER_WALL_RECTS, DOOR_LINTELS, BED, BED_HEAD_H, NIGHTSTANDS, MUDROOM, KITCHEN, KITCHEN_RECTS, GABLE_SEGMENTS, GABLE_WIN_H,
   ROOF_BASE, ROOF_RIDGE_H, ROOF_LEN, ROOF_PITCH_DEG, ROOF_THICK, SCREED,
 } from './houseData.js'
 
@@ -222,6 +222,132 @@ function Mudroom() {
   return <group>{parts}</group>
 }
 
+// ── Kitchen: L-shape like the reference photo (sage raised-panel fronts, oak top,
+// white subway backsplash, brass handles, glass-front uppers, under-cabinet light) ──
+const SAGE = '#9aa97f', SAGE_D = '#8c9b72', OAK_TOP = '#c8975e', BRASS = '#a9813f'
+function KBox({ x1, x2, y1, y2, h0, h1, color, emissive, opacity = 1, rough = 0.7 }) {
+  return (
+    <mesh position={[wx((x1 + x2) / 2), (h0 + h1) / 2, wz((y1 + y2) / 2)]} castShadow={opacity === 1} receiveShadow>
+      <boxGeometry args={[Math.abs(x2 - x1), h1 - h0, Math.abs(y2 - y1)]} />
+      <meshStandardMaterial color={color} roughness={rough} clippingPlanes={CLIP} clipShadows
+        transparent={opacity < 1} opacity={opacity} emissive={emissive || '#000'} emissiveIntensity={emissive ? 0.8 : 0} />
+    </mesh>
+  )
+}
+// A box on a front plane: axis 'x' → plane is x = p, run along y; dir = side it faces (±1).
+const onPlane = (axis, p, dir, n0, n1, a, b, h0, h1, props) => {
+  const q0 = p + dir * n0, q1 = p + dir * n1
+  const [m0, m1] = [Math.min(q0, q1), Math.max(q0, q1)]
+  return axis === 'x'
+    ? <KBox x1={m0} x2={m1} y1={a} y2={b} h0={h0} h1={h1} {...props} />
+    : <KBox x1={a} x2={b} y1={m0} y2={m1} h0={h0} h1={h1} {...props} />
+}
+// One front: 'door' | 'drawers' | 'glass' | 'oven'; handleTop = handle near the top edge.
+function Front({ axis, p, dir, a, b, h0, h1, kind = 'door', handleTop = true }) {
+  const g = 0.003, F = 0.055, parts = []
+  const panel = (c, d, e, f, key, handle) => {
+    parts.push(<group key={key}>
+      {onPlane(axis, p, dir, 0, 0.02, c + g, d - g, e + g, f - g, { color: SAGE_D })}
+      {onPlane(axis, p, dir, 0.02, 0.027, c + g, c + g + F, e + g, f - g, { color: SAGE })}
+      {onPlane(axis, p, dir, 0.02, 0.027, d - g - F, d - g, e + g, f - g, { color: SAGE })}
+      {onPlane(axis, p, dir, 0.02, 0.027, c + g, d - g, e + g, e + g + F, { color: SAGE })}
+      {onPlane(axis, p, dir, 0.02, 0.027, c + g, d - g, f - g - F, f - g, { color: SAGE })}
+      {handle && onPlane(axis, p, dir, 0.027, 0.045, (c + d) / 2 - 0.05, (c + d) / 2 + 0.05, handle - 0.012, handle + 0.012, { color: BRASS, rough: 0.35 })}
+    </group>)
+  }
+  if (kind === 'door') panel(a, b, h0, h1, 'd', handleTop ? h1 - 0.09 : h0 + 0.09)
+  if (kind === 'drawers') {
+    const hs = [h0, h0 + (h1 - h0) * 0.42, h0 + (h1 - h0) * 0.74, h1]
+    for (let i = 0; i < 3; i++) panel(a, b, hs[i], hs[i + 1], `dr${i}`, (hs[i] + hs[i + 1]) / 2 + 0.03)
+  }
+  if (kind === 'glass') {
+    parts.push(<group key="gl">
+      {onPlane(axis, p, dir, 0.005, 0.01, a + g, b - g, h0 + g, h1 - g, { color: '#e8c48f', emissive: '#a0703a', opacity: 0.55 })}
+      {onPlane(axis, p, dir, 0, 0.022, a + g, a + g + F, h0 + g, h1 - g, { color: SAGE })}
+      {onPlane(axis, p, dir, 0, 0.022, b - g - F, b - g, h0 + g, h1 - g, { color: SAGE })}
+      {onPlane(axis, p, dir, 0, 0.022, a + g, b - g, h0 + g, h0 + g + F, { color: SAGE })}
+      {onPlane(axis, p, dir, 0, 0.022, a + g, b - g, h1 - g - F, h1 - g, { color: SAGE })}
+      {onPlane(axis, p, dir, 0, 0.02, (a + b) / 2 - 0.012, (a + b) / 2 + 0.012, h0, h1, { color: SAGE })}
+      {[1, 2].map(k => onPlane(axis, p, dir, 0, 0.02, a, b, h0 + (h1 - h0) * k / 3 - 0.012, h0 + (h1 - h0) * k / 3 + 0.012, { color: SAGE }))}
+      {onPlane(axis, p, dir, 0.022, 0.04, (a + b) / 2 + 0.03, (a + b) / 2 + 0.05, h0 + 0.06, h0 + 0.09, { color: BRASS, rough: 0.35 })}
+    </group>)
+  }
+  if (kind === 'oven') {
+    parts.push(<group key="ov">
+      {onPlane(axis, p, dir, 0, 0.02, a + g, b - g, h0 + g, h1 - g, { color: '#1e1f22', rough: 0.3 })}
+      {onPlane(axis, p, dir, 0.02, 0.023, a + 0.05, b - 0.05, h0 + 0.06, h1 - 0.14, { color: '#2d3036', rough: 0.15 })}
+      {onPlane(axis, p, dir, 0, 0.022, a + g, b - g, h1 - 0.1, h1 - g, { color: '#b9bcc0', rough: 0.3 })}
+      {onPlane(axis, p, dir, 0.03, 0.045, a + 0.06, b - 0.06, h1 - 0.135, h1 - 0.115, { color: '#c9ccd0', rough: 0.3 })}
+    </group>)
+  }
+  return <group>{parts}</group>
+}
+
+function Kitchen() {
+  const { cornerX: cx, cornerY: cy, endY, endX, depth: D, upperD: UD, top: TOP, upper0: U0, upper1: U1, tallW, tallH } = KITCHEN
+  const fxA = cx - D + 0.02, fyB = cy + D - 0.02            // front planes (behind the 2 cm fronts)
+  const baseEndA = endY - tallW                              // leg A base run ends at the tall unit
+  const uxA = cx - UD, uyB = cy + UD                         // upper front planes
+  const UB0 = 1.35                                           // leg B uppers start (roof clearance)
+  return (
+    <group>
+      {/* carcasses + recessed plinths */}
+      <KBox x1={fxA} x2={cx} y1={cy} y2={baseEndA} h0={0.1} h1={TOP - 0.04} color={SAGE} />
+      <KBox x1={fxA + 0.06} x2={cx} y1={cy} y2={baseEndA} h0={0} h1={0.1} color="#6f7a5a" />
+      <KBox x1={endX} x2={fxA} y1={cy} y2={fyB} h0={0.1} h1={TOP - 0.04} color={SAGE} />
+      <KBox x1={endX} x2={fxA} y1={cy} y2={fyB - 0.06} h0={0} h1={0.1} color="#6f7a5a" />
+      {/* oak worktops (2 cm overhang) */}
+      <KBox x1={fxA - 0.04} x2={cx} y1={cy} y2={baseEndA} h0={TOP - 0.04} h1={TOP} color={OAK_TOP} rough={0.55} />
+      <KBox x1={endX} x2={fxA - 0.04} y1={cy} y2={fyB + 0.04} h0={TOP - 0.04} h1={TOP} color={OAK_TOP} rough={0.55} />
+      {/* base fronts — leg A (faces −x), leg B (faces +y) */}
+      <Front axis="x" p={fxA} dir={-1} a={cy + D} b={cy + D + 0.5} h0={0.1} h1={TOP - 0.04} />
+      <Front axis="x" p={fxA} dir={-1} a={cy + D + 0.5} b={cy + D + 1.1} h0={0.1} h1={TOP - 0.04} kind="oven" />
+      <Front axis="x" p={fxA} dir={-1} a={cy + D + 1.1} b={baseEndA} h0={0.1} h1={TOP - 0.04} kind="drawers" />
+      {[[endX, endX + 0.6], [endX + 0.6, endX + 1.2], [endX + 1.2, endX + 1.8]].map(([a, b]) =>
+        <Front key={a} axis="y" p={fyB} dir={1} a={a} b={b} h0={0.1} h1={TOP - 0.04} />)}
+      <Front axis="y" p={fyB} dir={1} a={endX + 1.8} b={fxA} h0={0.1} h1={TOP - 0.04} kind="drawers" />
+      {/* hob over the oven, sink + tap on leg B */}
+      <KBox x1={fxA + 0.03} x2={cx - 0.05} y1={cy + D + 0.52} y2={cy + D + 1.08} h0={TOP} h1={TOP + 0.006} color="#111" rough={0.15} />
+      <KBox x1={endX + 1.25} x2={endX + 1.75} y1={cy + 0.1} y2={fyB - 0.04} h0={TOP} h1={TOP + 0.004} color="#2a2b2e" rough={0.4} />
+      <KBox x1={endX + 1.48} x2={endX + 1.52} y1={cy + 0.05} y2={cy + 0.09} h0={TOP} h1={TOP + 0.32} color="#1d1d1d" rough={0.3} />
+      <KBox x1={endX + 1.48} x2={endX + 1.52} y1={cy + 0.05} y2={cy + 0.25} h0={TOP + 0.3} h1={TOP + 0.33} color="#1d1d1d" rough={0.3} />
+      {/* white subway-tile backsplash (tile courses as fine grooves) */}
+      <KBox x1={cx - 0.006} x2={cx} y1={cy} y2={baseEndA} h0={TOP} h1={U0} color="#f4f2ee" rough={0.35} />
+      <KBox x1={endX} x2={cx} y1={cy} y2={cy + 0.006} h0={TOP} h1={U0} color="#f4f2ee" rough={0.35} />
+      {[1, 2, 3, 4, 5, 6, 7].map(k => {
+        const h = TOP + (U0 - TOP) * k / 8
+        return <group key={k}>
+          <KBox x1={cx - 0.008} x2={cx - 0.006} y1={cy} y2={baseEndA} h0={h - 0.002} h1={h + 0.002} color="#d9d6cf" />
+          <KBox x1={endX} x2={cx} y1={cy + 0.006} y2={cy + 0.008} h0={h - 0.002} h1={h + 0.002} color="#d9d6cf" />
+        </group>
+      })}
+      {/* uppers + crown + under-cabinet light */}
+      <KBox x1={uxA + 0.02} x2={cx} y1={cy} y2={baseEndA} h0={U0} h1={U1} color={SAGE} />
+      <KBox x1={UB0} x2={uxA + 0.02} y1={cy} y2={uyB - 0.02} h0={U0} h1={U1} color={SAGE} />
+      <KBox x1={uxA - 0.03} x2={cx} y1={cy} y2={baseEndA} h0={U1 - 0.04} h1={U1} color={SAGE} />
+      <KBox x1={UB0} x2={uxA - 0.03} y1={cy} y2={uyB + 0.03} h0={U1 - 0.04} h1={U1} color={SAGE} />
+      <KBox x1={uxA + 0.03} x2={uxA + 0.06} y1={cy + 0.4} y2={baseEndA - 0.05} h0={U0 - 0.01} h1={U0} color="#fff3d6" emissive="#ffd9a0" />
+      <KBox x1={UB0 + 0.05} x2={uxA} y1={uyB - 0.06} y2={uyB - 0.03} h0={U0 - 0.01} h1={U0} color="#fff3d6" emissive="#ffd9a0" />
+      <Front axis="x" p={uxA + 0.02} dir={-1} a={cy + UD} b={cy + UD + 0.5} h0={U0} h1={U1 - 0.04} kind="glass" />
+      <Front axis="x" p={uxA + 0.02} dir={-1} a={cy + UD + 0.5} b={cy + UD + 1.05} h0={U0} h1={U1 - 0.04} handleTop={false} />
+      <Front axis="x" p={uxA + 0.02} dir={-1} a={cy + UD + 1.05} b={baseEndA} h0={U0} h1={U1 - 0.04} handleTop={false} />
+      <Front axis="y" p={uyB - 0.02} dir={1} a={UB0} b={UB0 + 0.5} h0={U0} h1={U1 - 0.04} handleTop={false} />
+      <Front axis="y" p={uyB - 0.02} dir={1} a={UB0 + 0.5} b={UB0 + 1.0} h0={U0} h1={U1 - 0.04} kind="glass" />
+      <Front axis="y" p={uyB - 0.02} dir={1} a={UB0 + 1.0} b={uxA} h0={U0} h1={U1 - 0.04} handleTop={false} />
+      {/* tall unit at the end of leg A, with a built-in oven */}
+      <KBox x1={fxA} x2={cx} y1={baseEndA} y2={endY} h0={0} h1={tallH} color={SAGE} />
+      <Front axis="x" p={fxA} dir={-1} a={baseEndA} b={endY} h0={0.1} h1={0.88} />
+      <Front axis="x" p={fxA} dir={-1} a={baseEndA} b={endY} h0={0.9} h1={1.5} kind="oven" />
+      <Front axis="x" p={fxA} dir={-1} a={baseEndA} b={endY} h0={1.52} h1={tallH - 0.02} handleTop={false} />
+      {/* a few props: herbs on the worktop */}
+      {[0, 0.13, 0.26].map(o => <group key={o}>
+        <KBox x1={cx - 0.3} x2={cx - 0.2} y1={cy + D + 1.25 + o} y2={cy + D + 1.35 + o} h0={TOP} h1={TOP + 0.1} color="#222" />
+        <mesh position={[wx(cx - 0.25), TOP + 0.17, wz(cy + D + 1.3 + o)]}><sphereGeometry args={[0.07, 10, 8]} /><meshStandardMaterial color="#4f8a3a" roughness={1} /></mesh>
+      </group>)}
+    </group>
+  )
+}
+
 function Label({ x, y, text }) {
   return (
     <Html position={[wx(x), 1.2, wz(y)]} center style={{ pointerEvents: 'none' }}>
@@ -260,6 +386,7 @@ function Scene({ roof, walk, walkInput, isTouch }) {
       {roof && <Roof inside={walk} />}
       <Bed />
       <Mudroom />
+      <Kitchen />
 
       {!walk && <>
         <Label x={ROOM1_W / 2} y={ROOM1_D / 2} text="Hálószoba" />
@@ -284,7 +411,7 @@ function walkClear(x, y) {
   const M = 0.18
   if (x < M || x > W - M || y < M || y > L - M) return false
   if ((W / 2 - Math.abs(x - W / 2)) * TAN < EYE + 0.12) return false
-  for (const r of [...INNER_WALL_RECTS, BED, ...NIGHTSTANDS, MUDROOM]) {
+  for (const r of [...INNER_WALL_RECTS, BED, ...NIGHTSTANDS, MUDROOM, ...KITCHEN_RECTS]) {
     const nx = Math.max(r.x1, Math.min(x, r.x2)), ny = Math.max(r.y1, Math.min(y, r.y2))
     if ((x - nx) ** 2 + (y - ny) ** 2 < M * M) return false
   }

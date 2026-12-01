@@ -96,6 +96,23 @@ export const NIGHTSTANDS = [
 // (clears the window, which ends 71 cm from the wall, and the 91 cm door swing), 200 high.
 export const MUDROOM = { x1: VP_X - 0.45, x2: VP_X, y1: 0, y2: 1.95, h: 2.00, bays: 3 }
 
+// Kitchen (user, 2026-12-01, reference photo): L-shape in the living area. Leg A along the
+// bathroom's left outer wall (the 259 side), leg B along the 353 wall (room/living wall)
+// toward the sloped roof, ending where the roof is still above the 90 cm worktop.
+export const KITCHEN = {
+  cornerX: BOX.xOuterLeft,                 // back of leg A (bathroom outer left face)
+  cornerY: HP_Y + HP_LIVING_T,             // back of leg B (room/living wall, living side)
+  endY: BOX_Y2 + BATH_WALL,                // leg A runs to the bathroom's outer bottom face
+  endX: 0.55,                              // leg B stops at the slope (roof ≥ 95 cm here)
+  depth: 0.60, upperD: 0.35, top: 0.90, upper0: 1.45, upper1: 2.20, tallW: 0.60, tallH: 2.20,
+}
+
+const K = KITCHEN
+export const KITCHEN_RECTS = [
+  { id: 'legA', x1: K.cornerX - K.depth, x2: K.cornerX, y1: K.cornerY, y2: K.endY },
+  { id: 'legB', x1: K.endX, x2: K.cornerX - K.depth, y1: K.cornerY, y2: K.cornerY + K.depth },
+]
+
 export const DOOR_LINTELS = [
   { id: 'roomDoor', x1: VP_X, x2: VP_X + VP_T, y1: VP_WALL_TOP, y2: VP_WALL_TOP + VP_DOOR_W },
   { id: 'bathDoor', x1: BOX_X2, x2: BOX_X2 + BATH_WALL, y1: BOX_DOOR_Y1, y2: BOX_DOOR_Y2 },

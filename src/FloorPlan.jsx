@@ -3,7 +3,7 @@ import {
   ROOM1_W, ROOM1_D, CEILING_H, DOOR_H,
   HP_T, HP_LIVING_T, BATH_WALL, VP_X, VP_T, VP_STUB, CORRIDOR_W, VP_WALL_TOP, VP_DOOR_W, HP_Y, TOP_WINDOW, CORRIDOR_WINDOW,
   BOX, BOX_X1, BOX_X2, BOX_Y1, BOX_Y2, BOX_DOOR_Y1, BOX_DOOR_Y2, LW_X1, LW_X2, LW_Y1, LW_Y2,
-  INNER_WALL_RECTS, BED, NIGHTSTANDS, MUDROOM, GABLE_SEGMENTS, GABLE_BEAM, GABLE_WIN_H,
+  INNER_WALL_RECTS, BED, NIGHTSTANDS, MUDROOM, KITCHEN, KITCHEN_RECTS, GABLE_SEGMENTS, GABLE_BEAM, GABLE_WIN_H,
 } from './houseData.js'
 
 const S = 62                              // px per meter
@@ -185,6 +185,31 @@ export default function FloorPlan() {
         <text transform={`translate(${px((MUDROOM.x1 + MUDROOM.x2) / 2) + 4} ${py((MUDROOM.y1 + MUDROOM.y2) / 2)}) rotate(-90)`}
               textAnchor="middle" fontSize={10} fill={C.sub} fontFamily={FONT}>{`fogas + pad ${cm(MUDROOM.y2 - MUDROOM.y1)}×${cm(MUDROOM.x2 - MUDROOM.x1)}`}</text>
 
+        {/* kitchen: L along the bathroom (259) wall and the 353 wall */}
+        {(() => {
+          const K = KITCHEN, [A, B] = KITCHEN_RECTS, te = K.endY - K.tallW
+          return (
+            <g stroke="#6f7a5a" strokeWidth={1.2}>
+              {KITCHEN_RECTS.map(r => <rect key={r.id} x={px(r.x1)} y={py(r.y1)} width={(r.x2 - r.x1) * S} height={(r.y2 - r.y1) * S} fill="#e4e9da" />)}
+              {/* tall unit */}
+              <rect x={px(A.x1)} y={py(te)} width={(A.x2 - A.x1) * S} height={K.tallW * S} fill="#cfd8be" />
+              <line x1={px(A.x1)} y1={py(te)} x2={px(A.x2)} y2={py(K.endY)} strokeWidth={0.8} />
+              <line x1={px(A.x2)} y1={py(te)} x2={px(A.x1)} y2={py(K.endY)} strokeWidth={0.8} />
+              {/* hob */}
+              <rect x={px(A.x1 + 0.05)} y={py(K.cornerY + K.depth + 0.52)} width={0.5 * S} height={0.56 * S} fill="none" />
+              {[[0.15, 0.15], [0.15, 0.41], [0.4, 0.15], [0.4, 0.41]].map(([dx, dy]) => (
+                <circle key={`${dx}${dy}`} cx={px(A.x1 + 0.05 + dx - 0.02)} cy={py(K.cornerY + K.depth + 0.52 + dy)} r={0.08 * S} fill="none" strokeWidth={0.8} />
+              ))}
+              {/* sink */}
+              <rect x={px(K.endX + 1.25)} y={py(K.cornerY + 0.1)} width={0.5 * S} height={0.4 * S} rx={4} fill="#fff" />
+              {/* uppers (dashed) */}
+              <rect x={px(K.cornerX - K.upperD)} y={py(K.cornerY)} width={K.upperD * S} height={(te - K.cornerY) * S} fill="none" strokeDasharray="4 3" strokeWidth={0.8} />
+              <rect x={px(1.35)} y={py(K.cornerY)} width={(K.cornerX - K.upperD - 1.35) * S} height={K.upperD * S} fill="none" strokeDasharray="4 3" strokeWidth={0.8} />
+            </g>
+          )
+        })()}
+        <text x={px(KITCHEN.cornerX - 1.1)} y={py(KITCHEN.cornerY + 1.05)} textAnchor="middle" fontSize={12} fontWeight={600} fill={C.text ?? '#1a1a2e'} fontFamily={FONT}>Konyha</text>
+
         {/* rooms */}
         <RoomTag x={3.55} y={1.2} name="Hálószoba" size={`${cm(ROOM1_W)} × ${cm(ROOM1_D)} · ${area1} m²`} note={`belmagasság ${cm(CEILING_H)}`} />
         <RoomTag x={VP_X + VP_T + stripW / 2} y={1.8} name="Folyosó" size={`${cm(stripW)} széles`} />
@@ -215,7 +240,7 @@ export default function FloorPlan() {
         <HDim x1={0} x2={ROOM1_W} y={HP_Y} off={-8} />
         <VDim x={VP_X + VP_T} y1={0} y2={VP_WALL_TOP} off={26} />
         <VDim x={VP_X + VP_T} y1={doorY1} y2={doorY2} off={26} color={C.opening} label={`ajtó ${cm(VP_DOOR_W)}`} />
-        <HDim x1={0} x2={BOX.xOuterLeft} y={HP_Y + HP_T + 0.45} off={0} />
+        <HDim x1={0} x2={BOX.xOuterLeft} y={5.2} off={0} />
         <HDim x1={BOX_X1} x2={BOX_X2} y={BOX_Y1 + 0.35} off={0} />
         <VDim x={BOX_X1} y1={BOX_Y1} y2={BOX_Y2} off={20} />
 
