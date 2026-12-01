@@ -77,6 +77,11 @@ export const INNER_WALL_RECTS = [
 ]
 
 // Above-door wall pieces (DOOR_H → CEILING_H)
+// ── Furniture ──
+// Bedroom: low oak platform bed, 200 × 200, headboard against the 311 bedroom/corridor
+// wall (its solid 204 part), side against the window wall (user, 2026-12-01).
+export const BED = { x1: VP_X - 2.0, x2: VP_X, y1: 0, y2: 2.0 }
+
 export const DOOR_LINTELS = [
   { id: 'roomDoor', x1: VP_X, x2: VP_X + VP_T, y1: VP_WALL_TOP, y2: VP_WALL_TOP + VP_DOOR_W },
   { id: 'bathDoor', x1: BOX_X2, x2: BOX_X2 + BATH_WALL, y1: BOX_DOOR_Y1, y2: BOX_DOOR_Y2 },

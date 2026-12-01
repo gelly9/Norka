@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { OrbitControls, PointerLockControls, Html, Line } from '@react-three/drei'
+import { OrbitControls, PointerLockControls, Html } from '@react-three/drei'
 import * as THREE from 'three'
 import {
   OUTER_WALL as TO, W, L, CEILING_H, DOOR_H,
   ROOM1_W, ROOM1_D, VP_X, VP_T, VP_WALL_TOP, VP_DOOR_W, BOX_X1, BOX_X2, BOX_Y1, BOX_Y2,
   TOP_WINDOW, CORRIDOR_WINDOW, WINDOW_SILL, WINDOW_TOP,
-  INNER_WALL_RECTS, DOOR_LINTELS, GABLE_SEGMENTS, GABLE_WIN_H,
+  INNER_WALL_RECTS, DOOR_LINTELS, BED, GABLE_SEGMENTS, GABLE_WIN_H,
   ROOF_BASE, ROOF_RIDGE_H, ROOF_LEN, ROOF_PITCH_DEG, ROOF_THICK, SCREED,
 } from './houseData.js'
 
@@ -116,56 +116,30 @@ function Roof({ inside }) {
   )
 }
 
-// ── Interior dimensions (toggleable) ──
-const cm = m => Math.round(m * 100)
-const DIM_C = '#c2410c'
-// a, b = world [x, y, z]; tick = direction of the end ticks
-function Dim({ a, b, tick = [0, 0.12, 0], text }) {
-  const t = (p, k) => [p[0] + tick[0] * k, p[1] + tick[1] * k, p[2] + tick[2] * k]
-  const mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2]
-  const mat = { color: DIM_C, lineWidth: 2, depthTest: false, transparent: true }
-  return (
-    <group renderOrder={10}>
-      <Line points={[a, b]} {...mat} />
-      <Line points={[t(a, -1), t(a, 1)]} {...mat} />
-      <Line points={[t(b, -1), t(b, 1)]} {...mat} />
-      <Html position={mid} center style={{ pointerEvents: 'none' }}>
-        <div style={{ background: '#fff', border: `1px solid ${DIM_C}`, color: DIM_C, padding: '1px 6px',
-                      borderRadius: 3, fontSize: 11, fontWeight: 700, whiteSpace: 'nowrap',
-                      fontFamily: "'Helvetica Neue', Arial, sans-serif" }}>{text}</div>
-      </Html>
-    </group>
+// ── Bedroom bed: low oak platform (like the reference photo), 200 × 200 ──
+// Head at BED.x2 (against the 311 wall), width along plan y.
+function Bed() {
+  const { x1, x2, y1, y2 } = BED
+  const oak = '#c9a074', oakDark = '#a57d52', linen = '#4b5160', sheet = '#d9d6cf'
+  const B = (a, b, c, d, h0, h1, color) => (
+    <mesh position={[wx((a + b) / 2), (h0 + h1) / 2, wz((c + d) / 2)]} castShadow receiveShadow>
+      <boxGeometry args={[b - a, h1 - h0, d - c]} />
+      <meshStandardMaterial color={color} roughness={0.8} />
+    </mesh>
   )
-}
-
-function Dims() {
-  const f = 0.05                                    // just above the floor
-  const P = (x, y, h = f) => [wx(x), h, wz(y)]       // plan → world
-  const xz = [0, 0, 0.12], zx = [0.12, 0, 0]          // tick directions on the floor
-  const cx = VP_X + VP_T                             // corridor left face
-  const ceilHalf = W / 2 - CEILING_H / TAN           // half-width at ceiling height
-  const yEnd = L - 0.25
   return (
     <group>
-      {/* room */}
-      <Dim a={P(0, 0.45)} b={P(ROOM1_W, 0.45)} tick={xz} text={cm(ROOM1_W)} />
-      <Dim a={P(1.2, 0)} b={P(1.2, ROOM1_D)} tick={zx} text={cm(ROOM1_D)} />
-      {/* corridor */}
-      <Dim a={P(cx, 1.0)} b={P(W, 1.0)} tick={xz} text={cm(W - cx)} />
-      {/* bathroom */}
-      <Dim a={P(BOX_X1, BOX_Y1 + 0.6)} b={P(BOX_X2, BOX_Y1 + 0.6)} tick={xz} text={cm(BOX_X2 - BOX_X1)} />
-      <Dim a={P(BOX_X1 + 0.45, BOX_Y1)} b={P(BOX_X1 + 0.45, BOX_Y2)} tick={zx} text={cm(BOX_Y2 - BOX_Y1)} />
-      {/* whole interior */}
-      <Dim a={P(0, yEnd)} b={P(W, yEnd)} tick={xz} text={`belső ${cm(W)}`} />
-      <Dim a={P(W - 0.45, 0)} b={P(W - 0.45, L)} tick={zx} text={`belső ${cm(L)}`} />
-      {/* room door height, on the corridor side */}
-      <Dim a={P(VP_X + VP_T + 0.08, VP_WALL_TOP + VP_DOOR_W / 2, 0)} b={P(VP_X + VP_T + 0.08, VP_WALL_TOP + VP_DOOR_W / 2, DOOR_H)}
-           tick={[0, 0, 0.12]} text={`ajtó ${cm(DOOR_H)}`} />
-      {/* heights at the far gable */}
-      <Dim a={P(W / 2 - 1.2, yEnd, 0)} b={P(W / 2 - 1.2, yEnd, CEILING_H)} tick={[0.12, 0, 0]} text={`belmagasság ${cm(CEILING_H)}`} />
-      <Dim a={P(W / 2 - ceilHalf, yEnd, CEILING_H)} b={P(W / 2 + ceilHalf, yEnd, CEILING_H)} tick={[0, 0.12, 0]}
-           text={`${cm(2 * ceilHalf)} széles ${cm(CEILING_H)}-en`} />
-      <Dim a={P(W / 2, yEnd, 0)} b={P(W / 2, yEnd, ROOF_RIDGE_H)} tick={[0.12, 0, 0]} text={`gerinc ${cm(ROOF_RIDGE_H)}`} />
+      {B(x1 + 0.12, x2 - 0.12, y1 + 0.12, y2 - 0.12, 0, 0.12, oakDark)}          {/* recessed plinth */}
+      {B(x1, x2, y1, y2, 0.12, 0.2, oak)}                                          {/* platform */}
+      {B(x2 - 0.07, x2, y1 + 0.05, y2 - 0.05, 0.2, 0.9, oak)}                      {/* headboard */}
+      {B(x1 + 0.12, x2 - 0.09, y1 + 0.1, y2 - 0.1, 0.2, 0.42, sheet)}             {/* mattress */}
+      {B(x1 + 0.08, x2 - 0.75, y1 + 0.06, y2 - 0.06, 0.24, 0.45, linen)}          {/* duvet */}
+      {[0.2, 1.05].map(o => (
+        <mesh key={o} position={[wx(x2 - 0.38), 0.5, wz(y1 + o + 0.375)]} rotation={[0, 0, 0.25]} castShadow>
+          <boxGeometry args={[0.16, 0.14, 0.72]} />
+          <meshStandardMaterial color={linen} roughness={0.9} />
+        </mesh>
+      ))}
     </group>
   )
 }
@@ -180,7 +154,7 @@ function Label({ x, y, text }) {
   )
 }
 
-function Scene({ roof, dims, walk, walkInput, isTouch }) {
+function Scene({ roof, walk, walkInput, isTouch }) {
   return (
     <>
       <hemisphereLight args={['#ffffff', '#b9b2a4', 0.9]} />
@@ -206,7 +180,7 @@ function Scene({ roof, dims, walk, walkInput, isTouch }) {
       {DOOR_LINTELS.map(({ id, ...r }) => <Block key={id} {...r} h0={DOOR_H} />)}
 
       {roof && <Roof inside={walk} />}
-      {dims && <Dims />}
+      <Bed />
 
       {!walk && <>
         <Label x={ROOM1_W / 2} y={ROOM1_D / 2} text="Hálószoba" />
@@ -231,7 +205,7 @@ function walkClear(x, y) {
   const M = 0.18
   if (x < M || x > W - M || y < M || y > L - M) return false
   if ((W / 2 - Math.abs(x - W / 2)) * TAN < EYE + 0.12) return false
-  for (const r of INNER_WALL_RECTS) {
+  for (const r of [...INNER_WALL_RECTS, BED]) {
     const nx = Math.max(r.x1, Math.min(x, r.x2)), ny = Math.max(r.y1, Math.min(y, r.y2))
     if ((x - nx) ** 2 + (y - ny) ** 2 < M * M) return false
   }
@@ -343,7 +317,6 @@ const btn = on => ({
 
 export default function House3D() {
   const [roof, setRoof] = useState(true)
-  const [dims, setDims] = useState(true)
   const [walk, setWalk] = useState(() => location.hash === '#walk')
   const walkInput = useRef({})
   const isTouch = useMemo(() => typeof window !== 'undefined' &&
@@ -354,14 +327,13 @@ export default function House3D() {
       <Canvas shadows camera={{ position: [13, 9, 15], fov: 45 }}
               onCreated={({ gl }) => { gl.localClippingEnabled = true }}>
         <color attach="background" args={['#eef1f4']} />
-        <Scene roof={walk || roof} dims={!walk && dims} walk={walk} walkInput={walkInput} isTouch={isTouch} />
+        <Scene roof={walk || roof} walk={walk} walkInput={walkInput} isTouch={isTouch} />
       </Canvas>
       <div style={{ position: 'absolute', top: 12, left: 12, display: 'flex', gap: 6, flexWrap: 'wrap' }}>
         <button style={{ ...btn(walk), background: walk ? '#2f7d4f' : '#fff', color: walk ? '#fff' : '#374151' }}
                 onClick={() => setWalk(w => !w)}>{walk ? 'Kilépés' : 'Bejárás'}</button>
         {!walk && <>
         <button style={btn(roof)} onClick={() => setRoof(r => !r)}>Tető</button>
-        <button style={btn(dims)} onClick={() => setDims(d => !d)}>Belső méretek</button>
         </>}
       </div>
       {walk && !isTouch && (
