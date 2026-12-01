@@ -8,7 +8,7 @@ const TABS = [
 ]
 
 export default function App() {
-  const [view, setViewState] = useState(() => (location.hash === '#3d' ? '3d' : 'plan'))
+  const [view, setViewState] = useState(() => ((location.hash === '#3d' || location.hash === '#walk') ? '3d' : 'plan'))
   const setView = v => { setViewState(v); history.replaceState(null, '', v === '3d' ? '#3d' : location.pathname) }
   return (
     <div style={{ minHeight: '100vh', background: '#eeeae4' }}>

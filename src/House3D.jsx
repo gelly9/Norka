@@ -1,6 +1,6 @@
-import { useMemo, useState } from 'react'
-import { Canvas } from '@react-three/fiber'
-import { OrbitControls, Html, Line } from '@react-three/drei'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Canvas, useFrame, useThree } from '@react-three/fiber'
+import { OrbitControls, PointerLockControls, Html, Line } from '@react-three/drei'
 import * as THREE from 'three'
 import {
   OUTER_WALL as TO, W, L, CEILING_H, DOOR_H,
@@ -85,7 +85,8 @@ function GableWalls() {
   )
 }
 
-function Roof({ see }) {
+function Roof({ inside }) {
+  const see = !inside   // outside: always see-through; inside the walk: solid wood underside
   const { slab, gable } = useMemo(() => {
     const side = s => {
       const sh = new THREE.Shape()
@@ -102,7 +103,7 @@ function Roof({ see }) {
   return (
     <group>
       <mesh geometry={slab} castShadow={!see} receiveShadow>
-        <meshStandardMaterial color={see ? '#8d8178' : '#3f3a36'} transparent={see} opacity={see ? 0.18 : 1}
+        <meshStandardMaterial color={see ? '#8d8178' : '#c9a47a'} transparent={see} opacity={see ? 0.18 : 1}
                               depthWrite={!see} side={THREE.DoubleSide} />
       </mesh>
       {[-1, 1].map(s => (
@@ -179,10 +180,17 @@ function Label({ x, y, text }) {
   )
 }
 
-function Scene({ roof, see, dims }) {
+function Scene({ roof, dims, walk, walkInput, isTouch }) {
   return (
     <>
       <hemisphereLight args={['#ffffff', '#b9b2a4', 0.9]} />
+      {walk && <>
+        {/* interior lighting for the walk-through (the solid roof blocks the sun) */}
+        <ambientLight intensity={0.55} />
+        <pointLight position={[wx(2.2), 2.3, wz(L - 3)]} intensity={6} distance={9} decay={1.2} />
+        <pointLight position={[wx(ROOM1_W / 2), 2.2, wz(ROOM1_D / 2)]} intensity={4} distance={7} decay={1.2} />
+        <pointLight position={[wx(W - 1.2), 2.2, wz(2.5)]} intensity={3} distance={6} decay={1.2} />
+      </>}
       <directionalLight position={[8, 14, 6]} intensity={1.4} castShadow
                         shadow-mapSize={[2048, 2048]} shadow-bias={-0.0005} shadow-camera-left={-12} shadow-camera-right={12}
                         shadow-camera-top={12} shadow-camera-bottom={-12} />
@@ -197,15 +205,133 @@ function Scene({ roof, see, dims }) {
       {INNER_WALL_RECTS.map(({ id, ...r }) => <Block key={id} {...r} />)}
       {DOOR_LINTELS.map(({ id, ...r }) => <Block key={id} {...r} h0={DOOR_H} />)}
 
-      {roof && <Roof see={see} />}
+      {roof && <Roof inside={walk} />}
       {dims && <Dims />}
 
-      <Label x={ROOM1_W / 2} y={ROOM1_D / 2} text="Hálószoba" />
-      <Label x={VP_X + VP_T + (W - VP_X - VP_T) / 2} y={1.6} text="Folyosó" />
-      <Label x={1.8} y={L - 3.4} text="Nappali" />
+      {!walk && <>
+        <Label x={ROOM1_W / 2} y={ROOM1_D / 2} text="Hálószoba" />
+        <Label x={VP_X + VP_T + (W - VP_X - VP_T) / 2} y={1.6} text="Folyosó" />
+        <Label x={1.8} y={L - 3.4} text="Nappali" />
+      </>}
 
-      <OrbitControls target={[0, 1.5, 0]} maxPolarAngle={Math.PI / 2 - 0.02} />
+      {walk ? <WalkControls inputRef={walkInput} isTouch={isTouch} /> : <OrbitCam />}
     </>
+  )
+}
+
+// ── First-person walk-through (ported from AFrameDesign) ──────────
+// Desktop: mouse-look (pointer lock) + W/S walk, A/D turn.
+// Touch: drag to look, on-screen buttons drive the same input ref.
+const EYE = 1.65
+const WORLD_UP = new THREE.Vector3(0, 1, 0)
+
+// Plan point is walkable: inside the house, head clear of the sloped roof,
+// and not inside (or too close to) any wall. Door openings are gaps in the rects.
+function walkClear(x, y) {
+  const M = 0.18
+  if (x < M || x > W - M || y < M || y > L - M) return false
+  if ((W / 2 - Math.abs(x - W / 2)) * TAN < EYE + 0.12) return false
+  for (const r of INNER_WALL_RECTS) {
+    const nx = Math.max(r.x1, Math.min(x, r.x2)), ny = Math.max(r.y1, Math.min(y, r.y2))
+    if ((x - nx) ** 2 + (y - ny) ** 2 < M * M) return false
+  }
+  return true
+}
+
+function WalkControls({ inputRef, isTouch }) {
+  const { camera, gl } = useThree()
+  const SPEED = 2.4, TURN = 1.8
+  const yaw = useRef(Math.PI), pitch = useRef(0)   // looking toward the bedroom end
+  const applyLook = () => camera.quaternion.setFromEuler(new THREE.Euler(pitch.current, yaw.current, 0, 'YXZ'))
+
+  useEffect(() => {
+    for (const k in inputRef.current) inputRef.current[k] = false
+    const fov0 = camera.fov
+    camera.fov = 70; camera.updateProjectionMatrix()
+    // start in the living room by the glass gable, looking into the house
+    camera.position.set(wx(1.9), EYE, wz(L - 0.6))
+    yaw.current = -0.25; pitch.current = 0; applyLook()
+    const down = e => { inputRef.current[e.code] = true }
+    const up = e => { inputRef.current[e.code] = false }
+    window.addEventListener('keydown', down)
+    window.addEventListener('keyup', up)
+    return () => {
+      window.removeEventListener('keydown', down)
+      window.removeEventListener('keyup', up)
+      camera.fov = fov0; camera.updateProjectionMatrix()
+    }
+  }, [camera, inputRef])
+
+  useEffect(() => {
+    if (!isTouch) return
+    const el = gl.domElement
+    let lx = 0, ly = 0, active = false
+    const start = e => { const t = e.touches[0]; lx = t.clientX; ly = t.clientY; active = true }
+    const move = e => {
+      if (!active) return
+      const t = e.touches[0]
+      yaw.current -= (t.clientX - lx) * 0.005
+      pitch.current = Math.max(-1.2, Math.min(1.2, pitch.current - (t.clientY - ly) * 0.005))
+      lx = t.clientX; ly = t.clientY
+      applyLook(); e.preventDefault()
+    }
+    const end = () => { active = false }
+    el.addEventListener('touchstart', start, { passive: true })
+    el.addEventListener('touchmove', move, { passive: false })
+    el.addEventListener('touchend', end)
+    el.addEventListener('touchcancel', end)
+    return () => {
+      el.removeEventListener('touchstart', start)
+      el.removeEventListener('touchmove', move)
+      el.removeEventListener('touchend', end)
+      el.removeEventListener('touchcancel', end)
+    }
+  }, [isTouch, camera, gl])
+
+  useFrame((_, delta) => {
+    const k = inputRef.current
+    let f = 0, t = 0
+    if (k.KeyW || k.ArrowUp) f += 1
+    if (k.KeyS || k.ArrowDown) f -= 1
+    if (k.KeyA || k.ArrowLeft) t += 1
+    if (k.KeyD || k.ArrowRight) t -= 1
+    if (t) {
+      if (isTouch) { yaw.current += t * TURN * delta; applyLook() }
+      else camera.rotateOnWorldAxis(WORLD_UP, t * TURN * delta)
+    }
+    if (f) {
+      const dir = new THREE.Vector3()
+      camera.getWorldDirection(dir); dir.y = 0
+      if (dir.lengthSq() > 0) {
+        dir.normalize().multiplyScalar(f * SPEED * delta)
+        const step = (dx, dz) => {
+          const nx = camera.position.x + dx, nz = camera.position.z + dz
+          if (!walkClear(nx + W / 2, nz + L / 2)) return false
+          camera.position.x = nx; camera.position.z = nz; return true
+        }
+        if (!step(dir.x, dir.z)) { step(dir.x, 0); step(0, dir.z) }
+      }
+    }
+    camera.position.y = EYE
+  })
+
+  return isTouch ? null : <PointerLockControls />
+}
+
+function OrbitCam() {
+  const { camera } = useThree()
+  useEffect(() => { camera.position.set(13, 9, 15) }, [camera])
+  return <OrbitControls target={[0, 1.5, 0]} maxPolarAngle={Math.PI / 2 - 0.02} />
+}
+
+function HoldButton({ code, inputRef, label }) {
+  const set = v => e => { e.preventDefault(); inputRef.current[code] = v }
+  return (
+    <button onPointerDown={set(true)} onPointerUp={set(false)} onPointerLeave={set(false)}
+            onPointerCancel={set(false)} onContextMenu={e => e.preventDefault()}
+            style={{ width: 56, height: 56, borderRadius: 12, fontSize: 22, fontWeight: 700, color: '#1a1f2a',
+                     background: 'rgba(255,255,255,0.85)', border: '1px solid rgba(0,0,0,0.15)',
+                     touchAction: 'none', userSelect: 'none', WebkitUserSelect: 'none' }}>{label}</button>
   )
 }
 
@@ -217,26 +343,53 @@ const btn = on => ({
 
 export default function House3D() {
   const [roof, setRoof] = useState(true)
-  const [see, setSee] = useState(true)
   const [dims, setDims] = useState(true)
+  const [walk, setWalk] = useState(() => location.hash === '#walk')
+  const walkInput = useRef({})
+  const isTouch = useMemo(() => typeof window !== 'undefined' &&
+    (window.matchMedia?.('(pointer: coarse)').matches || 'ontouchstart' in window), [])
   return (
     <div style={{ position: 'relative', height: 'calc(100vh - 110px)', minHeight: 420,
                   background: '#f4f1ea', borderRadius: 8, overflow: 'hidden' }}>
       <Canvas shadows camera={{ position: [13, 9, 15], fov: 45 }}
               onCreated={({ gl }) => { gl.localClippingEnabled = true }}>
         <color attach="background" args={['#eef1f4']} />
-        <Scene roof={roof} see={see} dims={dims} />
+        <Scene roof={walk || roof} dims={!walk && dims} walk={walk} walkInput={walkInput} isTouch={isTouch} />
       </Canvas>
       <div style={{ position: 'absolute', top: 12, left: 12, display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+        <button style={{ ...btn(walk), background: walk ? '#2f7d4f' : '#fff', color: walk ? '#fff' : '#374151' }}
+                onClick={() => setWalk(w => !w)}>{walk ? 'Kilépés' : 'Bejárás'}</button>
+        {!walk && <>
         <button style={btn(roof)} onClick={() => setRoof(r => !r)}>Tető</button>
-        <button style={btn(see)} onClick={() => setSee(s => !s)} disabled={!roof}>Átlátszó tető</button>
         <button style={btn(dims)} onClick={() => setDims(d => !d)}>Belső méretek</button>
+        </>}
       </div>
-      <div style={{ position: 'absolute', bottom: 10, left: 12, right: 12, fontSize: 12, color: '#6b7280',
+      {walk && !isTouch && (
+        <div style={{ position: 'absolute', top: '50%', left: '50%', width: 7, height: 7, marginLeft: -3.5,
+                      marginTop: -3.5, borderRadius: '50%', background: 'rgba(255,255,255,0.8)',
+                      boxShadow: '0 0 0 1px rgba(0,0,0,0.4)', pointerEvents: 'none' }} />
+      )}
+      {walk && isTouch && (
+        <>
+          <div style={{ position: 'absolute', bottom: 40, left: 18, display: 'flex', gap: 10 }}>
+            <HoldButton code="KeyA" inputRef={walkInput} label="‹" />
+            <HoldButton code="KeyD" inputRef={walkInput} label="›" />
+          </div>
+          <div style={{ position: 'absolute', bottom: 40, right: 18, display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <HoldButton code="KeyW" inputRef={walkInput} label="▲" />
+            <HoldButton code="KeyS" inputRef={walkInput} label="▼" />
+          </div>
+        </>
+      )}
+      <div style={{ position: 'absolute', bottom: 10, left: 12, right: walk ? 'auto' : 12, fontSize: 12,
+                    color: walk ? '#fff' : '#6b7280', background: walk ? 'rgba(0,0,0,0.45)' : 'none',
+                    padding: walk ? '5px 10px' : 0, borderRadius: 6,
                     fontFamily: "'Helvetica Neue', Arial, sans-serif" }}>
+        {walk ? (isTouch ? 'Húzással nézelődés · ▲▼ séta · ‹› fordulás'
+                         : 'W / S séta · A / D fordulás · kattints az egérrel nézelődéshez · Esc elengedi') : <>
         A-frame 60°, a tető egyben az oldalfal · külső talp {ROOF_BASE.toFixed(2)} m (esztrich alján) ·
         gerinc belül {ROOF_RIDGE_H.toFixed(2)} m · belmagasság {Math.round(CEILING_H * 100)} cm (10 cm esztrich felett) ·
-        forgatás: húzás, zoom: görgő / csípés
+        forgatás: húzás, zoom: görgő / csípés</>}
       </div>
     </div>
   )
