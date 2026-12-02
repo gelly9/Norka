@@ -3,7 +3,7 @@ import {
   ROOM1_W, ROOM1_D, CEILING_H, DOOR_H,
   HP_T, HP_LIVING_T, BATH_WALL, VP_X, VP_T, VP_STUB, CORRIDOR_W, VP_WALL_TOP, VP_DOOR_W, HP_Y, TOP_WINDOW, CORRIDOR_WINDOW,
   BOX, BOX_X1, BOX_X2, BOX_Y1, BOX_Y2, BOX_DOOR_Y1, BOX_DOOR_Y2, LW_X1, LW_X2, LW_Y1, LW_Y2,
-  INNER_WALL_RECTS, BED, NIGHTSTANDS, MUDROOM, KITCHEN, KITCHEN_RECTS, CORNER_SHELF, GABLE_SEGMENTS, GABLE_BEAM, GABLE_WIN_H,
+  INNER_WALL_RECTS, BED, NIGHTSTANDS, MUDROOM, KITCHEN, KITCHEN_RECTS, CORNER_SHELF, LIVING, GABLE_SEGMENTS, GABLE_BEAM, GABLE_WIN_H,
 } from './houseData.js'
 
 const S = 62                              // px per meter
@@ -218,6 +218,23 @@ export default function FloorPlan() {
             <path d={`M ${px(c.x0)} ${py(c.y0)} H ${px(c.x0 + c.armX)} V ${py(c.y0 + c.depth)} H ${px(c.x0 + c.depth)} V ${py(c.y0 + c.armY)} H ${px(c.x0)} Z`} />
           </g>) })()}
         <text x={px(CORNER_SHELF.x0 + CORNER_SHELF.depth + 0.08)} y={py(CORNER_SHELF.y0 + CORNER_SHELF.depth + 0.25)} fontSize={10} fill={C.sub} fontFamily={FONT}>polc</text>
+
+        {/* living room set */}
+        {(() => { const V = LIVING, s = V.sofa; return (
+          <g stroke="#8a4f25" strokeWidth={1.1}>
+            <rect x={px(V.rug.x1)} y={py(V.rug.y1)} width={(V.rug.x2 - V.rug.x1) * S} height={(V.rug.y2 - V.rug.y1) * S} fill="#eceeea" stroke="#b9bdb9" strokeDasharray="4 3" />
+            <rect x={px(s.x1)} y={py(s.y1)} width={(s.x2 - s.x1) * S} height={(s.y2 - s.y1) * S} rx={4} fill="#e8cdb3" />
+            <rect x={px(s.x2 - 0.2)} y={py(s.y1)} width={0.2 * S} height={(s.y2 - s.y1) * S} fill="#d9b08a" />
+            <circle cx={px(V.table.x)} cy={py(V.table.y)} r={V.table.r * S} fill="#ead6bd" />
+            {V.chairs.map((c, i) => (
+              <rect key={i} x={px(c.x - 0.33)} y={py(c.y - 0.33)} width={0.66 * S} height={0.66 * S} rx={4} fill="#f4efe6"
+                    transform={`rotate(${(c.rot * 180) / Math.PI} ${px(c.x)} ${py(c.y)})`} />
+            ))}
+            <circle cx={px(V.side.x)} cy={py(V.side.y)} r={V.side.r * S} fill="#ead6bd" />
+            <circle cx={px(V.lamp.x)} cy={py(V.lamp.y)} r={0.18 * S} fill="#fbf3e4" />
+          </g>) })()}
+        <text x={px((LIVING.sofa.x1 + LIVING.sofa.x2) / 2 - 0.05)} y={py((LIVING.sofa.y1 + LIVING.sofa.y2) / 2)} textAnchor="middle" fontSize={10} fill={C.sub} fontFamily={FONT}
+              transform={`rotate(-90 ${px((LIVING.sofa.x1 + LIVING.sofa.x2) / 2 - 0.05)} ${py((LIVING.sofa.y1 + LIVING.sofa.y2) / 2)})`}>kanapé 210</text>
 
         {/* rooms */}
         <RoomTag x={3.55} y={1.2} name="Hálószoba" size={`${cm(ROOM1_W)} × ${cm(ROOM1_D)} · ${area1} m²`} note={`belmagasság ${cm(CEILING_H)}`} />

@@ -125,6 +125,23 @@ export const CORNER_SHELF_RECT = {
   y1: CORNER_SHELF.y0, y2: CORNER_SHELF.y0 + CORNER_SHELF.armY,
 }
 
+// Living room (reference photo, user 2026-12-02): cognac leather sofa with its back to the
+// slope on the 1098 side (back kept where the roof is still above its 80 cm back), grey rug,
+// round wooden coffee table, two armchairs facing the sofa, side table + lamp, floor lamp.
+export const LIVING = {
+  sofa:   { x1: W - 1.42, x2: W - 0.50, y1: 7.80, y2: 9.90 },
+  rug:    { x1: W - 3.85, x2: W - 1.20, y1: 7.40, y2: 10.30 },
+  table:  { x: W - 2.35, y: 8.85, r: 0.30 },
+  chairs: [{ x: W - 3.30, y: 8.05, rot: 0.35 }, { x: W - 3.30, y: 9.65, rot: -0.35 }],
+  side:   { x: W - 0.95, y: 7.52, r: 0.22 },
+  lamp:   { x: W - 1.0, y: 10.2 },
+}
+export const LIVING_RECTS = [
+  LIVING.sofa,
+  ...LIVING.chairs.map(c => ({ x1: c.x - 0.38, x2: c.x + 0.38, y1: c.y - 0.38, y2: c.y + 0.38 })),
+  { x1: LIVING.table.x - 0.3, x2: LIVING.table.x + 0.3, y1: LIVING.table.y - 0.3, y2: LIVING.table.y + 0.3 },
+]
+
 export const DOOR_LINTELS = [
   { id: 'roomDoor', x1: VP_X, x2: VP_X + VP_T, y1: VP_WALL_TOP, y2: VP_WALL_TOP + VP_DOOR_W },
   { id: 'bathDoor', x1: BOX_X2, x2: BOX_X2 + BATH_WALL, y1: BOX_DOOR_Y1, y2: BOX_DOOR_Y2 },

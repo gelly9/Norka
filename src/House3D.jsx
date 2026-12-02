@@ -6,7 +6,7 @@ import {
   OUTER_WALL as TO, W, L, CEILING_H, DOOR_H,
   ROOM1_W, ROOM1_D, VP_X, VP_T, VP_WALL_TOP, VP_DOOR_W, BOX_X1, BOX_X2, BOX_Y1, BOX_Y2,
   TOP_WINDOW, CORRIDOR_WINDOW, WINDOW_SILL, WINDOW_TOP,
-  INNER_WALL_RECTS, DOOR_LINTELS, BED, BED_HEAD_H, NIGHTSTANDS, MUDROOM, KITCHEN, KITCHEN_RECTS, CORNER_SHELF, CORNER_SHELF_RECT, GABLE_SEGMENTS, GABLE_WIN_H,
+  INNER_WALL_RECTS, DOOR_LINTELS, BED, BED_HEAD_H, NIGHTSTANDS, MUDROOM, KITCHEN, KITCHEN_RECTS, CORNER_SHELF, CORNER_SHELF_RECT, LIVING, LIVING_RECTS, GABLE_SEGMENTS, GABLE_WIN_H,
   ROOF_BASE, ROOF_RIDGE_H, ROOF_LEN, ROOF_PITCH_DEG, ROOF_THICK, SCREED,
 } from './houseData.js'
 
@@ -443,6 +443,80 @@ function CornerShelf() {
   )
 }
 
+// ── Living room: leather sofa set like the reference photo ──
+function LivingRoom() {
+  const { sofa, rug, table, chairs, side, lamp } = LIVING
+  const leather = '#a5612f', leatherD = '#8a4f25', wood = '#c08a55', cream = '#ece6da'
+  const M = (c, r = 0.7, extra = {}) => <meshStandardMaterial color={c} roughness={r} {...extra} />
+  const box = (x1, x2, y1, y2, h0, h1, c, k, r) => (
+    <mesh key={k} position={[wx((x1 + x2) / 2), (h0 + h1) / 2, wz((y1 + y2) / 2)]} castShadow receiveShadow>
+      <boxGeometry args={[x2 - x1, h1 - h0, y2 - y1]} />{M(c, r)}
+    </mesh>
+  )
+  const { x1, x2, y1, y2 } = sofa          // seat faces −x (into the room), back at x2
+  const seatN = 3, sw = (y2 - y1 - 0.24) / seatN
+  return (
+    <group>
+      {/* rug */}
+      {box(rug.x1, rug.x2, rug.y1, rug.y2, 0, 0.012, '#c9ccc8', 'rug', 1)}
+      {box(rug.x1 + 0.12, rug.x2 - 0.12, rug.y1 + 0.12, rug.y2 - 0.12, 0.012, 0.014, '#b9bdb9', 'rug2', 1)}
+      {/* sofa: legs, base, back, arms, tufted seat cushions, two green pillows + throw */}
+      {[[x1 + 0.08, y1 + 0.08], [x1 + 0.08, y2 - 0.08], [x2 - 0.08, y1 + 0.08], [x2 - 0.08, y2 - 0.08]].map(([x, y], i) =>
+        box(x - 0.02, x + 0.02, y - 0.02, y + 0.02, 0, 0.15, '#2a2018', `sl${i}`))}
+      {box(x1, x2, y1, y2, 0.15, 0.32, leatherD, 'sbase', 0.5)}
+      {box(x2 - 0.2, x2, y1, y2, 0.32, 0.8, leather, 'sback', 0.45)}
+      {box(x1, x2, y1, y1 + 0.12, 0.32, 0.6, leather, 'sarmL', 0.45)}
+      {box(x1, x2, y2 - 0.12, y2, 0.32, 0.6, leather, 'sarmR', 0.45)}
+      {Array.from({ length: seatN }, (_, i) => box(x1 + 0.02, x2 - 0.2, y1 + 0.12 + i * sw + 0.005, y1 + 0.12 + (i + 1) * sw - 0.005, 0.32, 0.45, leather, `sc${i}`, 0.45))}
+      {[[y1 + 0.35, '#3e5a45', 0.3], [y2 - 0.4, '#3e5a45', -0.3], [y2 - 0.75, '#5d7a62', -0.2]].map(([y, c, r], i) => (
+        <mesh key={`pl${i}`} position={[wx(x2 - 0.28), 0.6, wz(y)]} rotation={[r, 0, -0.25]} castShadow>
+          <boxGeometry args={[0.13, 0.4, 0.4]} />{M(c, 0.95)}
+        </mesh>))}
+      {box(x2 - 0.24, x2 - 0.02, y1 + 0.55, y1 + 1.0, 0.8, 0.83, '#f3f0ea', 'throw', 1)}
+      {/* coffee table: round slatted drum + plant */}
+      <mesh position={[wx(table.x), 0.21, wz(table.y)]} castShadow receiveShadow>
+        <cylinderGeometry args={[table.r, table.r, 0.42, 28]} />{M(wood, 0.6)}
+      </mesh>
+      {Array.from({ length: 16 }, (_, i) => {
+        const a = (i / 16) * Math.PI * 2
+        return <mesh key={`ts${i}`} position={[wx(table.x) + Math.cos(a) * (table.r + 0.004), 0.21, wz(table.y) + Math.sin(a) * (table.r + 0.004)]}>
+          <boxGeometry args={[0.01, 0.4, 0.01]} />{M('#9a6b3e')}
+        </mesh>
+      })}
+      <mesh position={[wx(table.x), 0.47, wz(table.y)]}><cylinderGeometry args={[0.07, 0.06, 0.1, 14]} />{M('#efe9df')}</mesh>
+      {[[0, 0], [0.09, 0.05], [-0.08, 0.07], [0.04, -0.09], [0.14, -0.04]].map(([dx, dz], i) => (
+        <mesh key={`tp${i}`} position={[wx(table.x) + dx, 0.58 - Math.abs(dx) * 0.6, wz(table.y) + dz]}><sphereGeometry args={[0.07, 8, 6]} />{M('#3f6e35', 0.9)}</mesh>))}
+      {/* armchairs: wood frame, cream cushions, facing the sofa (+x) */}
+      {chairs.map((c, i) => (
+        <group key={`ch${i}`} position={[wx(c.x), 0, wz(c.y)]} rotation={[0, -c.rot, 0]}>
+          {[[-0.3, -0.3], [-0.3, 0.3], [0.3, -0.3], [0.3, 0.3]].map(([dx, dz], k) => (
+            <mesh key={k} position={[dx, 0.2, dz]} castShadow><boxGeometry args={[0.04, 0.4, 0.04]} />{M(wood, 0.6)}</mesh>))}
+          {[-0.33, 0.33].map(dz => <mesh key={dz} position={[0, 0.55, dz]} castShadow><boxGeometry args={[0.66, 0.04, 0.05]} />{M(wood, 0.6)}</mesh>)}
+          <mesh position={[0.02, 0.33, 0]} castShadow><boxGeometry args={[0.62, 0.12, 0.6]} />{M(cream, 0.95)}</mesh>
+          <mesh position={[-0.3, 0.62, 0]} rotation={[0, 0, -0.25]} castShadow><boxGeometry args={[0.1, 0.55, 0.6]} />{M(cream, 0.95)}</mesh>
+          <mesh position={[-0.2, 0.52, 0]} rotation={[0, 0, -0.25]}><boxGeometry args={[0.1, 0.25, 0.32]} />{M('#c79f6b', 0.95)}</mesh>
+        </group>
+      ))}
+      {/* side table + table lamp, basket */}
+      <mesh position={[wx(side.x), 0.28, wz(side.y)]} castShadow><cylinderGeometry args={[side.r, side.r, 0.03, 24]} />{M(wood, 0.6)}</mesh>
+      <mesh position={[wx(side.x), 0.14, wz(side.y)]}><cylinderGeometry args={[0.025, 0.025, 0.28, 10]} />{M('#2a2018')}</mesh>
+      <mesh position={[wx(side.x), 0.38, wz(side.y)]}><sphereGeometry args={[0.09, 16, 12]} />{M('#1e1e1e', 0.4)}</mesh>
+      <mesh position={[wx(side.x), 0.53, wz(side.y)]}><cylinderGeometry args={[0.1, 0.16, 0.16, 20, 1, true]} />{M('#fbf3e4', 0.9, { emissive: '#ffcf8a', emissiveIntensity: 0.6, side: THREE.DoubleSide })}</mesh>
+      <mesh position={[wx(side.x - 0.45), 0.13, wz(side.y - 0.05)]} castShadow><cylinderGeometry args={[0.17, 0.15, 0.26, 18]} />{M('#b08a5a', 1)}</mesh>
+      {/* tripod floor lamp + floor plant */}
+      {[0, 2.1, 4.2].map(a => (
+        <mesh key={a} position={[wx(lamp.x) + Math.cos(a) * 0.1, 0.65, wz(lamp.y) + Math.sin(a) * 0.1]} rotation={[Math.sin(a) * 0.15, 0, -Math.cos(a) * 0.15]}>
+          <cylinderGeometry args={[0.012, 0.012, 1.3, 8]} />{M(wood, 0.6)}
+        </mesh>))}
+      <mesh position={[wx(lamp.x), 1.38, wz(lamp.y)]}><cylinderGeometry args={[0.17, 0.19, 0.28, 24, 1, true]} />{M('#fbf3e4', 0.9, { emissive: '#ffcf8a', emissiveIntensity: 0.6, side: THREE.DoubleSide })}</mesh>
+      <pointLight position={[wx(lamp.x), 1.3, wz(lamp.y)]} color="#ffcf8a" intensity={1.2} distance={3} decay={1.5} />
+      <mesh position={[wx(lamp.x - 0.55), 0.15, wz(lamp.y + 0.05)]}><cylinderGeometry args={[0.15, 0.12, 0.3, 16]} />{M('#d9d3c7')}</mesh>
+      {[[0, 0.5, 0], [0.12, 0.45, 0.1], [-0.1, 0.55, -0.08], [0.05, 0.68, -0.05], [-0.08, 0.42, 0.12]].map(([dx, h, dz], i) => (
+        <mesh key={`fp${i}`} position={[wx(lamp.x - 0.55) + dx, h, wz(lamp.y + 0.05) + dz]}><sphereGeometry args={[0.13, 8, 6]} />{M('#3f6e35', 0.9)}</mesh>))}
+    </group>
+  )
+}
+
 function Label({ x, y, text }) {
   return (
     <Html position={[wx(x), 1.2, wz(y)]} center style={{ pointerEvents: 'none' }}>
@@ -483,6 +557,7 @@ function Scene({ roof, walk, walkInput, isTouch }) {
       <Mudroom />
       <Kitchen />
       <CornerShelf />
+      <LivingRoom />
 
       {!walk && <>
         <Label x={ROOM1_W / 2} y={ROOM1_D / 2} text="Hálószoba" />
@@ -507,7 +582,7 @@ function walkClear(x, y) {
   const M = 0.18
   if (x < M || x > W - M || y < M || y > L - M) return false
   if ((W / 2 - Math.abs(x - W / 2)) * TAN < EYE + 0.12) return false
-  for (const r of [...INNER_WALL_RECTS, BED, ...NIGHTSTANDS, MUDROOM, ...KITCHEN_RECTS, CORNER_SHELF_RECT]) {
+  for (const r of [...INNER_WALL_RECTS, BED, ...NIGHTSTANDS, MUDROOM, ...KITCHEN_RECTS, CORNER_SHELF_RECT, ...LIVING_RECTS]) {
     const nx = Math.max(r.x1, Math.min(x, r.x2)), ny = Math.max(r.y1, Math.min(y, r.y2))
     if ((x - nx) ** 2 + (y - ny) ** 2 < M * M) return false
   }
