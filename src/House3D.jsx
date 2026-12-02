@@ -6,7 +6,7 @@ import {
   OUTER_WALL as TO, W, L, CEILING_H, DOOR_H,
   ROOM1_W, ROOM1_D, VP_X, VP_T, VP_WALL_TOP, VP_DOOR_W, BOX_X1, BOX_X2, BOX_Y1, BOX_Y2,
   TOP_WINDOW, CORRIDOR_WINDOW, WINDOW_SILL, WINDOW_TOP,
-  INNER_WALL_RECTS, DOOR_LINTELS, BED, BED_HEAD_H, NIGHTSTANDS, MUDROOM, KITCHEN, KITCHEN_RECTS, CORNER_SHELF, CORNER_SHELF_RECT, LIVING, LIVING_RECTS, GABLE_SEGMENTS, GABLE_WIN_H,
+  INNER_WALL_RECTS, DOOR_LINTELS, BED, BED_HEAD_H, NIGHTSTANDS, MUDROOM, KITCHEN, KITCHEN_RECTS, CORNER_SHELF, CORNER_SHELF_RECT, LIVING, LIVING_RECTS, BATH, BATH_RECTS, BOX_DOOR_Y2, GABLE_SEGMENTS, GABLE_WIN_H,
   ROOF_BASE, ROOF_RIDGE_H, ROOF_LEN, ROOF_PITCH_DEG, ROOF_THICK, SCREED,
 } from './houseData.js'
 
@@ -517,6 +517,82 @@ function LivingRoom() {
   )
 }
 
+// ── Bathroom fit-out like the reference photo ──
+function Bathroom() {
+  const { wc, vanity: v, showerY: sy, glassX2 } = BATH
+  const M = (c, r = 0.7, extra = {}) => <meshStandardMaterial color={c} roughness={r} {...extra} />
+  const box = (x1, x2, y1, y2, h0, h1, mat, k) => (
+    <mesh key={k} position={[wx((x1 + x2) / 2), (h0 + h1) / 2, wz((y1 + y2) / 2)]} castShadow receiveShadow>
+      <boxGeometry args={[x2 - x1, h1 - h0, y2 - y1]} />{mat}
+    </mesh>
+  )
+  const tile = M('#7d7a55', 0.35), black = M('#1b1b1b', 0.4), oak = M('#8a5a32', 0.6), stone = M('#d8cbb3', 0.8)
+  const glow = M('#ffe2b0', 0.5, { emissive: '#ffb35c', emissiveIntensity: 1.4 })
+  const parts = []
+  // floor tile + shower step
+  parts.push(box(BOX_X1, BOX_X2, BOX_Y1, BOX_Y2, 0, 0.006, M('#d9cfbf', 0.8), 'fl'))
+  parts.push(box(BOX_X1, BOX_X2, sy, BOX_Y2, 0.006, 0.03, M('#cfc4b2', 0.8), 'sfl'))
+  // olive vertical tiles on the three shower walls (with joint lines)
+  parts.push(box(BOX_X1, BOX_X2, BOX_Y2 - 0.008, BOX_Y2, 0, 2.3, tile, 'tB'))
+  parts.push(box(BOX_X1, BOX_X1 + 0.008, sy, BOX_Y2, 0, 2.3, tile, 'tL'))
+  parts.push(box(BOX_X2 - 0.008, BOX_X2, sy, BOX_Y2, 0, 2.3, tile, 'tR'))
+  for (let x = BOX_X1 + 0.075; x < BOX_X2; x += 0.075)
+    parts.push(box(x - 0.002, x + 0.002, BOX_Y2 - 0.01, BOX_Y2 - 0.008, 0, 2.3, M('#6a6747'), `tj${x.toFixed(2)}`))
+  for (let h = 0.3; h < 2.3; h += 0.3)
+    parts.push(box(BOX_X1, BOX_X2, BOX_Y2 - 0.01, BOX_Y2 - 0.008, h - 0.002, h + 0.002, M('#6a6747'), `th${h.toFixed(1)}`))
+  // lit niche, LED cove at the top of the tiles
+  parts.push(box(BOX_X1 + 0.6, BOX_X2 - 0.15, BOX_Y2 - 0.012, BOX_Y2 - 0.009, 1.05, 1.32, M('#5f5c40'), 'niche'))
+  parts.push(box(BOX_X1 + 0.6, BOX_X2 - 0.15, BOX_Y2 - 0.03, BOX_Y2 - 0.012, 1.3, 1.32, glow, 'nicheL'))
+  parts.push(box(BOX_X1, BOX_X2, BOX_Y2 - 0.04, BOX_Y2 - 0.01, 2.28, 2.3, glow, 'cove'))
+  // rain shower: wall arm + head, mixer, hand shower bar
+  const sx = BOX_X1 + 0.55
+  parts.push(box(sx - 0.01, sx + 0.01, BOX_Y2 - 0.35, BOX_Y2 - 0.008, 2.12, 2.14, black, 'arm'))
+  parts.push(<mesh key="head" position={[wx(sx), 2.1, wz(BOX_Y2 - 0.35)]}><cylinderGeometry args={[0.13, 0.13, 0.02, 24]} />{black}</mesh>)
+  parts.push(<mesh key="mix" position={[wx(sx), 1.05, wz(BOX_Y2 - 0.02)]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.04, 0.04, 0.03, 16]} />{black}</mesh>)
+  parts.push(box(sx + 0.18, sx + 0.2, BOX_Y2 - 0.03, BOX_Y2 - 0.01, 0.9, 1.6, black, 'bar'))
+  // glass panel with black frame
+  parts.push(box(BOX_X1, glassX2, sy - 0.006, sy + 0.006, 0.03, 2.1, M('#cfe3ea', 0.1, { transparent: true, opacity: 0.25 }), 'glass'))
+  parts.push(box(BOX_X1, glassX2, sy - 0.01, sy + 0.01, 2.08, 2.1, black, 'gTop'))
+  parts.push(box(glassX2 - 0.02, glassX2, sy - 0.01, sy + 0.01, 0.03, 2.1, black, 'gSide'))
+  // wooden stool with a plant in the shower corner
+  const st = [BOX_X2 - 0.25, BOX_Y2 - 0.25]
+  parts.push(<mesh key="stool" position={[wx(st[0]), 0.45, wz(st[1])]} castShadow><cylinderGeometry args={[0.15, 0.15, 0.04, 20]} />{oak}</mesh>)
+  ;[[-0.1, -0.1], [0.1, -0.1], [-0.1, 0.1], [0.1, 0.1]].forEach(([dx, dz], i) =>
+    parts.push(box(st[0] + dx - 0.015, st[0] + dx + 0.015, st[1] + dz - 0.015, st[1] + dz + 0.015, 0.03, 0.44, oak, `sl${i}`)))
+  parts.push(<mesh key="stp" position={[wx(st[0]), 0.56, wz(st[1])]}><sphereGeometry args={[0.09, 8, 6]} />{M('#4f7a3c', 0.9)}</mesh>)
+  // wall-hung WC, black flush plate above
+  const wy = (wc.y1 + wc.y2) / 2
+  parts.push(box(wc.x1, wc.x1 + 0.12, wc.y1 + 0.02, wc.y2 - 0.02, 0.3, 0.48, M('#f4f3f0', 0.3), 'wcBack'))
+  parts.push(<mesh key="wcBowl" position={[wx(wc.x1 + 0.32), 0.39, wz(wy)]} scale={[1.45, 0.55, 1]} castShadow>
+    <sphereGeometry args={[0.18, 24, 16]} />{M('#f4f3f0', 0.3)}</mesh>)
+  parts.push(<mesh key="wcLid" position={[wx(wc.x1 + 0.32), 0.45, wz(wy)]} scale={[1.45, 0.08, 1]}>
+    <sphereGeometry args={[0.18, 24, 12]} />{M('#fafaf8', 0.3)}</mesh>)
+  parts.push(box(wc.x1, wc.x1 + 0.012, wy - 0.12, wy + 0.12, 0.95, 1.12, black, 'flush'))
+  // vanity: walnut drawer unit, open shelf, stone top, vessel basin, wall tap, oval LED mirror
+  const vy = (v.y1 + v.y2) / 2
+  parts.push(box(v.x1, v.x2, v.y1, v.y2, 0.5, 0.82, oak, 'vDr'))
+  parts.push(box(v.x1, v.x2, v.y1, v.y2, 0.3, 0.32, oak, 'vSh'))
+  parts.push(box(v.x1, v.x2 - 0.02, v.y1, v.y1 + 0.02, 0.3, 0.5, oak, 'vS1'))
+  parts.push(box(v.x1, v.x2 - 0.02, v.y2 - 0.02, v.y2, 0.3, 0.5, oak, 'vS2'))
+  parts.push(box(v.x1, v.x2 + 0.01, v.y1 - 0.01, v.y2 + 0.01, 0.82, 0.86, stone, 'vTop'))
+  parts.push(<mesh key="basin" position={[wx(v.x1 + 0.25), 0.93, wz(vy)]} castShadow>
+    <cylinderGeometry args={[0.2, 0.15, 0.14, 28]} />{M('#cdbd9f', 0.9)}</mesh>)
+  parts.push(box(v.x1 + 0.008, v.x1 + 0.2, vy - 0.012, vy + 0.012, 1.1, 1.12, black, 'tap'))
+  parts.push(<mesh key="mirror" position={[wx(v.x1 + 0.012), 1.62, wz(vy)]} scale={[1.8, 1, 1]} rotation={[0, 0, Math.PI / 2]}>
+    <cylinderGeometry args={[0.24, 0.24, 0.012, 40]} />{M('#c9d2d6', 0.05, { metalness: 0.6 })}</mesh>)
+  parts.push(<mesh key="mirrorGlow" position={[wx(v.x1 + 0.006), 1.62, wz(vy)]} scale={[1.8, 1, 1]} rotation={[0, 0, Math.PI / 2]}>
+    <cylinderGeometry args={[0.26, 0.26, 0.004, 40]} />{glow}</mesh>)
+  // jute rug, towel on a hook by the door
+  parts.push(box(BOX_X1 + 0.6, BOX_X2 - 0.3, sy - 0.95, sy - 0.15, 0.006, 0.016, M('#a88458', 1), 'rug'))
+  parts.push(box(BOX_X2 - 0.06, BOX_X2 - 0.01, BOX_DOOR_Y2 + 0.15, BOX_DOOR_Y2 + 0.5, 0.95, 1.55, M('#4f5a3a', 1), 'towel'))
+  return (
+    <group>
+      {parts}
+      <pointLight position={[wx((BOX_X1 + BOX_X2) / 2), 2.2, wz((BOX_Y1 + BOX_Y2) / 2)]} color="#ffd29a" intensity={2.5} distance={4} decay={1.4} />
+    </group>
+  )
+}
+
 function Label({ x, y, text }) {
   return (
     <Html position={[wx(x), 1.2, wz(y)]} center style={{ pointerEvents: 'none' }}>
@@ -558,6 +634,7 @@ function Scene({ roof, walk, walkInput, isTouch }) {
       <Kitchen />
       <CornerShelf />
       <LivingRoom />
+      <Bathroom />
 
       {!walk && <>
         <Label x={ROOM1_W / 2} y={ROOM1_D / 2} text="Hálószoba" />
@@ -582,7 +659,7 @@ function walkClear(x, y) {
   const M = 0.18
   if (x < M || x > W - M || y < M || y > L - M) return false
   if ((W / 2 - Math.abs(x - W / 2)) * TAN < EYE + 0.12) return false
-  for (const r of [...INNER_WALL_RECTS, BED, ...NIGHTSTANDS, MUDROOM, ...KITCHEN_RECTS, CORNER_SHELF_RECT, ...LIVING_RECTS]) {
+  for (const r of [...INNER_WALL_RECTS, BED, ...NIGHTSTANDS, MUDROOM, ...KITCHEN_RECTS, CORNER_SHELF_RECT, ...LIVING_RECTS, ...BATH_RECTS]) {
     const nx = Math.max(r.x1, Math.min(x, r.x2)), ny = Math.max(r.y1, Math.min(y, r.y2))
     if ((x - nx) ** 2 + (y - ny) ** 2 < M * M) return false
   }

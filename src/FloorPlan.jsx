@@ -3,7 +3,7 @@ import {
   ROOM1_W, ROOM1_D, CEILING_H, DOOR_H,
   HP_T, HP_LIVING_T, BATH_WALL, VP_X, VP_T, VP_STUB, CORRIDOR_W, VP_WALL_TOP, VP_DOOR_W, HP_Y, TOP_WINDOW, CORRIDOR_WINDOW,
   BOX, BOX_X1, BOX_X2, BOX_Y1, BOX_Y2, BOX_DOOR_Y1, BOX_DOOR_Y2, LW_X1, LW_X2, LW_Y1, LW_Y2,
-  INNER_WALL_RECTS, BED, NIGHTSTANDS, MUDROOM, KITCHEN, KITCHEN_RECTS, CORNER_SHELF, LIVING, GABLE_SEGMENTS, GABLE_BEAM, GABLE_WIN_H,
+  INNER_WALL_RECTS, BED, NIGHTSTANDS, MUDROOM, KITCHEN, KITCHEN_RECTS, CORNER_SHELF, LIVING, BATH, GABLE_SEGMENTS, GABLE_BEAM, GABLE_WIN_H,
 } from './houseData.js'
 
 const S = 62                              // px per meter
@@ -236,6 +236,19 @@ export default function FloorPlan() {
         <text x={px((LIVING.sofa.x1 + LIVING.sofa.x2) / 2 - 0.05)} y={py((LIVING.sofa.y1 + LIVING.sofa.y2) / 2)} textAnchor="middle" fontSize={10} fill={C.sub} fontFamily={FONT}
               transform={`rotate(-90 ${px((LIVING.sofa.x1 + LIVING.sofa.x2) / 2 - 0.05)} ${py((LIVING.sofa.y1 + LIVING.sofa.y2) / 2)})`}>kanapé 210</text>
 
+        {/* bathroom fit-out */}
+        {(() => { const B = BATH, wy = (B.wc.y1 + B.wc.y2) / 2, vy = (B.vanity.y1 + B.vanity.y2) / 2; return (
+          <g stroke="#6b6b6b" strokeWidth={1.1}>
+            <rect x={px(BOX_X1)} y={py(B.showerY)} width={(BOX_X2 - BOX_X1) * S} height={(BOX_Y2 - B.showerY) * S} fill="#e3e1d2" />
+            <line x1={px(BOX_X1)} y1={py(B.showerY)} x2={px(BOX_X2)} y2={py(BOX_Y2)} strokeDasharray="3 3" strokeWidth={0.7} />
+            <line x1={px(BOX_X1)} y1={py(B.showerY)} x2={px(B.glassX2)} y2={py(B.showerY)} stroke="#1b1b1b" strokeWidth={2.2} />
+            <rect x={px(B.wc.x1)} y={py(B.wc.y1)} width={0.12 * S} height={(B.wc.y2 - B.wc.y1) * S} fill="#fff" />
+            <ellipse cx={px(B.wc.x1 + 0.33)} cy={py(wy)} rx={0.21 * S} ry={0.17 * S} fill="#fff" />
+            <rect x={px(B.vanity.x1)} y={py(B.vanity.y1)} width={(B.vanity.x2 - B.vanity.x1) * S} height={(B.vanity.y2 - B.vanity.y1) * S} fill="#ead6bd" />
+            <circle cx={px(B.vanity.x1 + 0.25)} cy={py(vy)} r={0.17 * S} fill="#fff" />
+          </g>) })()}
+        <text x={px((BOX_X1 + BOX_X2) / 2)} y={py(BATH.showerY + 0.55)} textAnchor="middle" fontSize={10} fill={C.sub} fontFamily={FONT}>zuhany</text>
+
         {/* rooms */}
         <RoomTag x={3.55} y={1.2} name="Hálószoba" size={`${cm(ROOM1_W)} × ${cm(ROOM1_D)} · ${area1} m²`} note={`belmagasság ${cm(CEILING_H)}`} />
         <RoomTag x={VP_X + VP_T + stripW / 2} y={1.8} name="Folyosó" size={`${cm(stripW)} széles`} />
@@ -267,8 +280,8 @@ export default function FloorPlan() {
         <VDim x={VP_X + VP_T} y1={0} y2={VP_WALL_TOP} off={26} />
         <VDim x={VP_X + VP_T} y1={doorY1} y2={doorY2} off={26} color={C.opening} label={`ajtó ${cm(VP_DOOR_W)}`} />
         <HDim x1={0} x2={BOX.xOuterLeft} y={5.2} off={0} />
-        <HDim x1={BOX_X1} x2={BOX_X2} y={BOX_Y1 + 0.35} off={0} />
-        <VDim x={BOX_X1} y1={BOX_Y1} y2={BOX_Y2} off={20} />
+        <HDim x1={BOX_X1} x2={BOX_X2} y={BOX_Y1 + 0.17} off={0} />
+        <VDim x={BOX_X1 + 1.0} y1={BOX_Y1} y2={BOX_Y2} off={0} />
 
         {/* notes */}
         <g fontFamily={FONT} fontSize={11} fill={C.sub}>

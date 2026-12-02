@@ -142,6 +142,20 @@ export const LIVING_RECTS = [
   { x1: LIVING.table.x - 0.3, x2: LIVING.table.x + 0.3, y1: LIVING.table.y - 0.3, y2: LIVING.table.y + 0.3 },
 ]
 
+// Bathroom fit-out (reference photo, user 2026-12-02): walk-in shower on the bottom wall,
+// wall-hung WC on the left wall opposite the door, vanity + vessel basin + oval mirror beside it.
+const DOOR_MID = (BOX_DOOR_Y1 + BOX_DOOR_Y2) / 2
+export const BATH = {
+  wc:     { x1: BOX_X1, x2: BOX_X1 + 0.54, y1: DOOR_MID - 0.18, y2: DOOR_MID + 0.18 },
+  vanity: { x1: BOX_X1, x2: BOX_X1 + 0.46, y1: DOOR_MID + 0.38, y2: DOOR_MID + 0.98 },
+  showerY: BOX_Y2 - 1.00,            // shower zone: showerY .. BOX_Y2, full width
+  glassX2: BOX_X1 + 0.95,            // fixed glass panel from the left wall, open entry on the right
+}
+export const BATH_RECTS = [
+  BATH.wc, BATH.vanity,
+  { x1: BOX_X1, x2: BATH.glassX2, y1: BATH.showerY - 0.02, y2: BATH.showerY + 0.02 },
+]
+
 export const DOOR_LINTELS = [
   { id: 'roomDoor', x1: VP_X, x2: VP_X + VP_T, y1: VP_WALL_TOP, y2: VP_WALL_TOP + VP_DOOR_W },
   { id: 'bathDoor', x1: BOX_X2, x2: BOX_X2 + BATH_WALL, y1: BOX_DOOR_Y1, y2: BOX_DOOR_Y2 },
