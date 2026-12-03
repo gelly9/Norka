@@ -143,12 +143,16 @@ const inPoly = (x, y, pts) => {
 export const stairTopAt = (x, y) => STAIR_TREADS.reduce((h, t) => (inPoly(x, y, t.pts) ? Math.max(h, t.top) : h), 0)
 // Handrail on the open side (4 cm in from the edge): plan points in climbing order; ends at the corner newel
 const SE = 0.04
+// No rail on the steps in line with the corridor (past the bathroom's outer right face); from there on
+// the open side is a screen of oak bars from the floor to the ceiling (250), handrail on them (user, 2026-12-03).
 export const STAIR_RAIL = [
-  [STAIR.startX - 0.06, STAIR.py + STAIR.w - SE],
+  [BOX_X2 + BATH_WALL, STAIR.py + STAIR.w - SE],
   [STAIR.px, STAIR.py + STAIR.w - SE],
   [STAIR.px - STAIR.w + SE, STAIR.py + STAIR.w - SE],
   // west side (winders + top flight): the loft's gallery rail guards it, so no stair rail there (user, 2026-12-03)
 ]
+// The bar screen as an obstacle for the walk-through (ground level)
+export const STAIR_SCREEN_RECT = { x1: STAIR.px - STAIR.w, x2: BOX_X2 + BATH_WALL, y1: STAIR.py + STAIR.w - SE - 0.02, y2: STAIR.py + STAIR.w - SE + 0.02 }
 
 // Loft floor (user, 2026-12-03): boarded from the staircase back to the back wall (y 0), over the
 // bedroom, corridor, bathroom and kitchen. Top = the stair's top step (272); it rests on the 250 walls.

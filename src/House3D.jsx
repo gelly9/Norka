@@ -6,7 +6,7 @@ import {
   OUTER_WALL as TO, W, L, CEILING_H, DOOR_H,
   ROOM1_W, ROOM1_D, VP_X, VP_T, VP_WALL_TOP, VP_DOOR_W, BOX_X1, BOX_X2, BOX_Y1, BOX_Y2,
   TOP_WINDOW, CORRIDOR_WINDOW, WINDOW_SILL, WINDOW_TOP,
-  INNER_WALL_RECTS, DOOR_LINTELS, BED, BED_HEAD_H, NIGHTSTANDS, MUDROOM, KITCHEN, KITCHEN_RECTS, CORNER_SHELF, CORNER_SHELF_RECT, LIVING, LIVING_RECTS, BATH, BATH_RECTS, BOX_DOOR_Y2, STAIR, STAIR_TREADS, STAIR_RECTS, STAIR_RAIL, stairTopAt, LOFT, LOFT_RECTS, LOFT_BEAMS, COAT_RACK, COAT_RACK_RECT, roofHeightAt, GABLE_SEGMENTS, GABLE_WIN_H,
+  INNER_WALL_RECTS, DOOR_LINTELS, BED, BED_HEAD_H, NIGHTSTANDS, MUDROOM, KITCHEN, KITCHEN_RECTS, CORNER_SHELF, CORNER_SHELF_RECT, LIVING, LIVING_RECTS, BATH, BATH_RECTS, BOX_DOOR_Y2, STAIR, STAIR_TREADS, STAIR_RECTS, STAIR_RAIL, STAIR_SCREEN_RECT, stairTopAt, LOFT, LOFT_RECTS, LOFT_BEAMS, COAT_RACK, COAT_RACK_RECT, roofHeightAt, GABLE_SEGMENTS, GABLE_WIN_H,
   ROOF_BASE, ROOF_RIDGE_H, ROOF_LEN, ROOF_PITCH_DEG, ROOF_THICK, SCREED,
 } from './houseData.js'
 
@@ -596,7 +596,7 @@ function Bathroom() {
 }
 
 // ── Staircase: 16 open oak treads on two oak stringers per flight, open underneath (user, 2026-12-03);
-// oak handrail + balusters on the open side, the corner newels run down to the floor and carry the winders ──
+// open side: oak bars floor to ceiling with a handrail on them, none on the steps in line with the corridor ──
 function Rod({ a, b, r = 0.022, color }) {
   const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b)
   const dir = B.clone().sub(A), len = dir.length()
@@ -649,8 +649,8 @@ function Stair() {
   for (let i = 0; i < rail.length - 1; i++) {
     const a = rail[i], b = rail[i + 1], len = Math.hypot(b.x - a.x, b.y - a.y), n = Math.max(1, Math.round(len / 0.12))
     for (let k = 1; k < n; k++) {
-      const t = k / n, x = a.x + (b.x - a.x) * t, y = a.y + (b.y - a.y) * t, h0 = stairTopAt(x, y)
-      if (h0 > 0) balusters.push({ x, y, h0, h1: a.h + (b.h - a.h) * t })
+      const t = k / n
+      balusters.push({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, h0: 0, h1: CEILING_H })   // floor to ceiling
     }
   }
   return (
@@ -664,10 +664,16 @@ function Stair() {
           <meshStandardMaterial color={oak} roughness={0.6} />
         </mesh>))}
       {rail.slice(1).map((b, i) => <Rod key={`r${i}`} a={[wx(rail[i].x), rail[i].h, wz(rail[i].y)]} b={[wx(b.x), b.h, wz(b.y)]} r={0.025} color={oak} />)}
-      {rail.map((p, i) => {
-        const h0 = i === 0 ? stairTopAt(p.x - 0.02, p.y) : 0     // the other newels run to the floor and carry the winders
-        return <mesh key={`n${i}`} position={[wx(p.x), (h0 + p.h + 0.04) / 2, wz(p.y)]} castShadow>
-          <boxGeometry args={[0.07, p.h + 0.04 - h0, 0.07]} /><meshStandardMaterial color={oak} roughness={0.55} />
+      {/* newels floor to ceiling (they carry the winders), oak header along the top of the bars */}
+      {rail.map((p, i) => (
+        <mesh key={`n${i}`} position={[wx(p.x), CEILING_H / 2, wz(p.y)]} castShadow>
+          <boxGeometry args={[0.07, CEILING_H, 0.07]} /><meshStandardMaterial color={oak} roughness={0.55} />
+        </mesh>))}
+      {rail.slice(1).map((b, i) => {
+        const a = rail[i], len = Math.hypot(b.x - a.x, b.y - a.y)
+        return <mesh key={`hd${i}`} position={[wx((a.x + b.x) / 2), CEILING_H - 0.03, wz((a.y + b.y) / 2)]}
+                     rotation={[0, -Math.atan2(b.y - a.y, b.x - a.x), 0]} castShadow>
+          <boxGeometry args={[len + 0.07, 0.06, 0.07]} /><meshStandardMaterial color={oak} roughness={0.55} />
         </mesh>
       })}
       {balusters.map((b, i) => (
@@ -856,7 +862,7 @@ function walkSupport(x, y, h, loft = true) {
   if (roofHeightAt(x) < nh + EYE + 0.12) return null
   if (nh < CEILING_H) {
     const rects = nh < 0.5
-      ? [...INNER_WALL_RECTS, BED, ...NIGHTSTANDS, MUDROOM, ...KITCHEN_RECTS, CORNER_SHELF_RECT, ...LIVING_RECTS, ...BATH_RECTS, COAT_RACK_RECT]
+      ? [...INNER_WALL_RECTS, BED, ...NIGHTSTANDS, MUDROOM, ...KITCHEN_RECTS, CORNER_SHELF_RECT, ...LIVING_RECTS, ...BATH_RECTS, COAT_RACK_RECT, STAIR_SCREEN_RECT]
       : INNER_WALL_RECTS
     for (const r of rects) {
       const nx = Math.max(r.x1, Math.min(x, r.x2)), ny = Math.max(r.y1, Math.min(y, r.y2))
