@@ -6,7 +6,7 @@ import {
   OUTER_WALL as TO, W, L, CEILING_H, DOOR_H,
   ROOM1_W, ROOM1_D, VP_X, VP_T, VP_WALL_TOP, VP_DOOR_W, BOX_X1, BOX_X2, BOX_Y1, BOX_Y2,
   TOP_WINDOW, CORRIDOR_WINDOW, WINDOW_SILL, WINDOW_TOP,
-  INNER_WALL_RECTS, DOOR_LINTELS, BED, BED_HEAD_H, NIGHTSTANDS, MUDROOM, KITCHEN, KITCHEN_RECTS, CORNER_SHELF, CORNER_SHELF_RECT, LIVING, LIVING_RECTS, BATH, BATH_RECTS, BOX_DOOR_Y2, GABLE_SEGMENTS, GABLE_WIN_H,
+  INNER_WALL_RECTS, DOOR_LINTELS, BED, BED_HEAD_H, NIGHTSTANDS, MUDROOM, KITCHEN, KITCHEN_RECTS, CORNER_SHELF, CORNER_SHELF_RECT, LIVING, LIVING_RECTS, BATH, BATH_RECTS, BOX_DOOR_Y2, STAIR_TREADS, STAIR_RECTS, STAIR_RAIL, stairTopAt, GABLE_SEGMENTS, GABLE_WIN_H,
   ROOF_BASE, ROOF_RIDGE_H, ROOF_LEN, ROOF_PITCH_DEG, ROOF_THICK, SCREED,
 } from './houseData.js'
 
@@ -356,15 +356,17 @@ function Kitchen() {
       <mesh position={[wx(endX - 0.2), 0.62 + 0.03, wz(cy + 0.32)]}>
         <cylinderGeometry args={[0.12, 0.12, 0.06, 24]} /><meshStandardMaterial color="#e9e4da" />
       </mesh>
-      {/* tall unit at the end of leg A, with a built-in oven */}
-      <KBox x1={fxA} x2={cx} y1={baseEndA} y2={endY} h0={0} h1={tallH} color={SAGE} />
-      <Front axis="x" p={fxA} dir={-1} a={baseEndA} b={endY} h0={0.1} h1={0.88} />
-      <Front axis="x" p={fxA} dir={-1} a={baseEndA} b={endY} h0={0.9} h1={1.5} kind="oven" />
-      <Front axis="x" p={fxA} dir={-1} a={baseEndA} b={endY} h0={1.52} h1={tallH - 0.02} handleTop={false} />
+      {/* tall unit at the end of leg A, with a built-in oven (dropped for the staircase: tallW 0) */}
+      {tallW > 0 && <>
+        <KBox x1={fxA} x2={cx} y1={baseEndA} y2={endY} h0={0} h1={tallH} color={SAGE} />
+        <Front axis="x" p={fxA} dir={-1} a={baseEndA} b={endY} h0={0.1} h1={0.88} />
+        <Front axis="x" p={fxA} dir={-1} a={baseEndA} b={endY} h0={0.9} h1={1.5} kind="oven" />
+        <Front axis="x" p={fxA} dir={-1} a={baseEndA} b={endY} h0={1.52} h1={tallH - 0.02} handleTop={false} />
+      </>}
       {/* a few props: herbs on the worktop */}
       {[0, 0.13, 0.26].map(o => <group key={o}>
-        <KBox x1={cx - 0.3} x2={cx - 0.2} y1={cy + D + 1.25 + o} y2={cy + D + 1.35 + o} h0={TOP} h1={TOP + 0.1} color="#222" />
-        <mesh position={[wx(cx - 0.25), TOP + 0.17, wz(cy + D + 1.3 + o)]}><sphereGeometry args={[0.07, 10, 8]} /><meshStandardMaterial color="#4f8a3a" roughness={1} /></mesh>
+        <KBox x1={cx - 0.3} x2={cx - 0.2} y1={cy + D + 1.12 + o} y2={cy + D + 1.22 + o} h0={TOP} h1={TOP + 0.1} color="#222" />
+        <mesh position={[wx(cx - 0.25), TOP + 0.17, wz(cy + D + 1.17 + o)]}><sphereGeometry args={[0.07, 10, 8]} /><meshStandardMaterial color="#4f8a3a" roughness={1} /></mesh>
       </group>)}
     </group>
   )
@@ -593,6 +595,66 @@ function Bathroom() {
   )
 }
 
+// ── Staircase: 16 oak steps, closed painted body, oak handrail + balusters on the open side ──
+function Rod({ a, b, r = 0.022, color }) {
+  const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b)
+  const dir = B.clone().sub(A), len = dir.length()
+  const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize())
+  return (
+    <mesh position={A.clone().add(B).multiplyScalar(0.5)} quaternion={q} castShadow>
+      <cylinderGeometry args={[r, r, len, 12]} /><meshStandardMaterial color={color} roughness={0.5} />
+    </mesh>
+  )
+}
+function Stair() {
+  const oak = '#b07a45', body = '#ece6da', BOARD = 0.04, RAIL = 0.9
+  const treads = useMemo(() => STAIR_TREADS.map(({ pts, top }) => {
+    const shape = new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(wx(x), -wz(y))))
+    return {
+      top,
+      body: new THREE.ExtrudeGeometry(shape, { depth: top - BOARD, bevelEnabled: false }),
+      board: new THREE.ExtrudeGeometry(shape, { depth: BOARD, bevelEnabled: false }),
+    }
+  }), [])
+  // rail height over a plan point = tread top + 90; nudge the path vertices onto their tread
+  const rail = STAIR_RAIL.map(([x, y], i) => {
+    const [nx, ny] = i === 0 ? [x - 0.02, y] : i === STAIR_RAIL.length - 1 ? [x + 0.02, y + 0.02] : [x + 0.02, y - 0.02]
+    return { x, y, h: stairTopAt(nx, ny) + RAIL }
+  })
+  const balusters = []
+  for (let i = 0; i < rail.length - 1; i++) {
+    const a = rail[i], b = rail[i + 1], len = Math.hypot(b.x - a.x, b.y - a.y), n = Math.max(1, Math.round(len / 0.12))
+    for (let k = 1; k < n; k++) {
+      const t = k / n, x = a.x + (b.x - a.x) * t, y = a.y + (b.y - a.y) * t, h0 = stairTopAt(x, y)
+      if (h0 > 0) balusters.push({ x, y, h0, h1: a.h + (b.h - a.h) * t })
+    }
+  }
+  return (
+    <group>
+      {treads.map((t, i) => <group key={i}>
+        <mesh geometry={t.body} rotation={[-Math.PI / 2, 0, 0]} castShadow receiveShadow>
+          <meshStandardMaterial color={body} roughness={0.8} />
+        </mesh>
+        <mesh geometry={t.board} rotation={[-Math.PI / 2, 0, 0]} position={[0, t.top - BOARD, 0]} castShadow receiveShadow>
+          <meshStandardMaterial color={oak} roughness={0.55} />
+        </mesh>
+      </group>)}
+      {rail.slice(1).map((b, i) => <Rod key={`r${i}`} a={[wx(rail[i].x), rail[i].h, wz(rail[i].y)]} b={[wx(b.x), b.h, wz(b.y)]} r={0.025} color={oak} />)}
+      {rail.map((p, i) => {
+        const h0 = stairTopAt(...(i === 0 ? [p.x - 0.02, p.y] : i === rail.length - 1 ? [p.x + 0.02, p.y + 0.02] : [p.x + 0.02, p.y - 0.02]))
+        return <mesh key={`n${i}`} position={[wx(p.x), (h0 + p.h + 0.04) / 2, wz(p.y)]} castShadow>
+          <boxGeometry args={[0.07, p.h + 0.04 - h0, 0.07]} /><meshStandardMaterial color={oak} roughness={0.55} />
+        </mesh>
+      })}
+      {balusters.map((b, i) => (
+        <mesh key={`b${i}`} position={[wx(b.x), (b.h0 + b.h1) / 2, wz(b.y)]}>
+          <boxGeometry args={[0.03, b.h1 - b.h0, 0.03]} /><meshStandardMaterial color={oak} roughness={0.55} />
+        </mesh>
+      ))}
+    </group>
+  )
+}
+
 function Label({ x, y, text }) {
   return (
     <Html position={[wx(x), 1.2, wz(y)]} center style={{ pointerEvents: 'none' }}>
@@ -635,6 +697,7 @@ function Scene({ roof, walk, walkInput, isTouch }) {
       <CornerShelf />
       <LivingRoom />
       <Bathroom />
+      <Stair />
 
       {!walk && <>
         <Label x={ROOM1_W / 2} y={ROOM1_D / 2} text="Hálószoba" />
@@ -659,7 +722,7 @@ function walkClear(x, y) {
   const M = 0.18
   if (x < M || x > W - M || y < M || y > L - M) return false
   if ((W / 2 - Math.abs(x - W / 2)) * TAN < EYE + 0.12) return false
-  for (const r of [...INNER_WALL_RECTS, BED, ...NIGHTSTANDS, MUDROOM, ...KITCHEN_RECTS, CORNER_SHELF_RECT, ...LIVING_RECTS, ...BATH_RECTS]) {
+  for (const r of [...INNER_WALL_RECTS, BED, ...NIGHTSTANDS, MUDROOM, ...KITCHEN_RECTS, CORNER_SHELF_RECT, ...LIVING_RECTS, ...BATH_RECTS, ...STAIR_RECTS]) {
     const nx = Math.max(r.x1, Math.min(x, r.x2)), ny = Math.max(r.y1, Math.min(y, r.y2))
     if ((x - nx) ** 2 + (y - ny) ** 2 < M * M) return false
   }

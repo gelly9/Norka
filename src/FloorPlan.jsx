@@ -4,6 +4,7 @@ import {
   HP_T, HP_LIVING_T, BATH_WALL, VP_X, VP_T, VP_STUB, CORRIDOR_W, VP_WALL_TOP, VP_DOOR_W, HP_Y, TOP_WINDOW, CORRIDOR_WINDOW,
   BOX, BOX_X1, BOX_X2, BOX_Y1, BOX_Y2, BOX_DOOR_Y1, BOX_DOOR_Y2, LW_X1, LW_X2, LW_Y1, LW_Y2,
   INNER_WALL_RECTS, BED, NIGHTSTANDS, MUDROOM, KITCHEN, KITCHEN_RECTS, CORNER_SHELF, LIVING, BATH, GABLE_SEGMENTS, GABLE_BEAM, GABLE_WIN_H,
+  STAIR, STAIR_TREADS, STAIR_RAIL,
 } from './houseData.js'
 
 const S = 62                              // px per meter
@@ -192,9 +193,11 @@ export default function FloorPlan() {
             <g stroke="#6f7a5a" strokeWidth={1.2}>
               {KITCHEN_RECTS.map(r => <rect key={r.id} x={px(r.x1)} y={py(r.y1)} width={(r.x2 - r.x1) * S} height={(r.y2 - r.y1) * S} fill="#e4e9da" />)}
               {/* tall unit */}
-              <rect x={px(A.x1)} y={py(te)} width={(A.x2 - A.x1) * S} height={K.tallW * S} fill="#cfd8be" />
-              <line x1={px(A.x1)} y1={py(te)} x2={px(A.x2)} y2={py(K.endY)} strokeWidth={0.8} />
-              <line x1={px(A.x2)} y1={py(te)} x2={px(A.x1)} y2={py(K.endY)} strokeWidth={0.8} />
+              {K.tallW > 0 && <>
+                <rect x={px(A.x1)} y={py(te)} width={(A.x2 - A.x1) * S} height={K.tallW * S} fill="#cfd8be" />
+                <line x1={px(A.x1)} y1={py(te)} x2={px(A.x2)} y2={py(K.endY)} strokeWidth={0.8} />
+                <line x1={px(A.x2)} y1={py(te)} x2={px(A.x1)} y2={py(K.endY)} strokeWidth={0.8} />
+              </>}
               {/* hob */}
               <rect x={px(A.x1 + 0.05)} y={py(K.cornerY + K.depth + 0.52)} width={0.5 * S} height={0.56 * S} fill="none" />
               {[[0.15, 0.15], [0.15, 0.41], [0.4, 0.15], [0.4, 0.41]].map(([dx, dy]) => (
@@ -211,6 +214,22 @@ export default function FloorPlan() {
           )
         })()}
         <text x={px(KITCHEN.cornerX - 1.1)} y={py(KITCHEN.cornerY + 1.05)} textAnchor="middle" fontSize={12} fontWeight={600} fill={C.text ?? '#1a1a2e'} fontFamily={FONT}>Konyha</text>
+
+        {/* staircase: 16 wooden steps, walking line with arrow up, handrail on the open side */}
+        {(() => { const T = STAIR, mid = T.w / 2; return (
+          <g>
+            <g stroke="#8a5a32" strokeWidth={1} fill="#ecd9c2">
+              {STAIR_TREADS.map((t, i) => <polygon key={i} points={t.pts.map(([x, y]) => `${px(x)},${py(y)}`).join(' ')} />)}
+            </g>
+            <polyline points={STAIR_RAIL.map(([x, y]) => `${px(x)},${py(y)}`).join(' ')} fill="none" stroke="#5a3a1e" strokeWidth={2.2} />
+            <polyline points={`${px(T.startX - 0.1)},${py(T.py + mid)} ${px(T.px - mid)},${py(T.py + mid)} ${px(T.px - mid)},${py(T.endY + 0.12)}`}
+                      fill="none" stroke={C.dim} strokeWidth={1} markerEnd="url(#ar-g)" />
+            <circle cx={px(T.startX - 0.1)} cy={py(T.py + mid)} r={3} fill={C.ink} />
+            <text x={px(T.px + 1.25)} y={py(T.py + mid) - 6} textAnchor="middle" fontSize={9.5} fill={C.ink} fontFamily={FONT}>
+              lépcső {T.n} fok × {cm(T.rise)} · {cm(T.w)} széles · fel
+            </text>
+            <text x={px(T.px - mid)} y={py(T.endY) - 5} textAnchor="middle" fontSize={9.5} fontWeight={600} fill={C.ink} fontFamily={FONT}>+{cm(T.top)}</text>
+          </g>) })()}
 
         {/* corridor corner shelves (L) */}
         {(() => { const c = CORNER_SHELF; return (

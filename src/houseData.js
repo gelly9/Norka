@@ -96,15 +96,71 @@ export const NIGHTSTANDS = [
 // (clears the window, which ends 71 cm from the wall, and the 91 cm door swing), 200 high.
 export const MUDROOM = { x1: VP_X - 0.45, x2: VP_X, y1: 0, y2: 1.95, h: 2.00, bays: 3 }
 
+// Staircase (user, 2026-12-03, sketch): wooden, 16 steps, 90 wide, in the 98 gap between the
+// bathroom's bottom wall and the free-standing wall. Starts on the corridor side, climbs west along
+// the bathroom wall, turns 90° on 3 winders around the bathroom's outer bottom-left corner, and
+// finishes with 3 steps north over the end of the (shortened) kitchen leg A. Top step at 272 (user).
+export const STAIR = { n: 16, top: 2.72, w: 0.90, going: 0.25, nLow: 10, nWind: 3,
+  px: BOX.xOuterLeft, py: BOX_Y2 + BATH_WALL }           // pivot = bathroom outer bottom-left corner
+STAIR.rise = STAIR.top / STAIR.n                         // 17 cm
+STAIR.nUp = STAIR.n - STAIR.nLow - STAIR.nWind
+STAIR.startX = STAIR.px + STAIR.nLow * STAIR.going      // first step (corridor side)
+STAIR.endY = STAIR.py - STAIR.nUp * STAIR.going         // top edge of the last step
+// Treads in climbing order: { pts: plan polygon, top: height of the tread's top }
+export const STAIR_TREADS = (() => {
+  const { w, going: g, nLow, nWind, nUp, px: X, py: Y, rise } = STAIR
+  const polys = []
+  for (let i = 0; i < nLow; i++) {
+    const x2 = X + (nLow - i) * g
+    polys.push([[x2 - g, Y], [x2, Y], [x2, Y + w], [x2 - g, Y + w]])
+  }
+  const ray = a => { const s = Math.sin(a), c = Math.cos(a), t = w / Math.max(s, c); return [X - s * t, Y + c * t] }
+  for (let k = 0; k < nWind; k++) {
+    const a0 = (k / nWind) * Math.PI / 2, a1 = ((k + 1) / nWind) * Math.PI / 2
+    const pts = [[X, Y], ray(a0)]
+    if (a0 < Math.PI / 4 && a1 > Math.PI / 4) pts.push([X - w, Y + w])
+    pts.push(ray(a1))
+    polys.push(pts)
+  }
+  for (let j = 0; j < nUp; j++) {
+    const y2 = Y - j * g
+    polys.push([[X - w, y2 - g], [X, y2 - g], [X, y2], [X - w, y2]])
+  }
+  return polys.map((pts, i) => ({ pts, top: (i + 1) * rise }))
+})()
+export const STAIR_RECTS = [
+  { x1: STAIR.px, x2: STAIR.startX, y1: STAIR.py, y2: STAIR.py + STAIR.w },
+  { x1: STAIR.px - STAIR.w, x2: STAIR.px, y1: STAIR.endY, y2: STAIR.py + STAIR.w },
+]
+const inPoly = (x, y, pts) => {
+  let c = false
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+    const [xi, yi] = pts[i], [xj, yj] = pts[j]
+    if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c
+  }
+  return c
+}
+export const stairTopAt = (x, y) => STAIR_TREADS.reduce((h, t) => (inPoly(x, y, t.pts) ? Math.max(h, t.top) : h), 0)
+// Handrail on the open side (4 cm in from the edge): plan points in climbing order
+const SE = 0.04
+export const STAIR_RAIL = [
+  [STAIR.startX - 0.06, STAIR.py + STAIR.w - SE],
+  [STAIR.px, STAIR.py + STAIR.w - SE],
+  [STAIR.px - STAIR.w + SE, STAIR.py + STAIR.w - SE],
+  [STAIR.px - STAIR.w + SE, STAIR.py],
+  [STAIR.px - STAIR.w + SE, STAIR.endY + 0.04],
+]
+
 // Kitchen (user, 2026-12-01, reference photo): L-shape in the living area. Leg A along the
 // bathroom's left outer wall (the 259 side), leg B along the 353 wall (room/living wall)
 // toward the sloped roof, ending where the roof is still above the 90 cm worktop.
+// Leg A shortened to end at the staircase's top steps; tall unit dropped (2026-12-03).
 export const KITCHEN = {
   cornerX: BOX.xOuterLeft,                 // back of leg A (bathroom outer left face)
   cornerY: HP_Y + HP_LIVING_T,             // back of leg B (room/living wall, living side)
-  endY: BOX_Y2 + BATH_WALL,                // leg A runs to the bathroom's outer bottom face
+  endY: STAIR.endY,                        // leg A runs to the staircase's top step
   endX: 0.55,                              // leg B stops at the slope (roof ≥ 95 cm here)
-  depth: 0.60, upperD: 0.35, top: 0.90, upper0: 1.45, upper1: 2.20, tallW: 0.60, tallH: 2.20,
+  depth: 0.60, upperD: 0.35, top: 0.90, upper0: 1.45, upper1: 2.20, tallW: 0, tallH: 2.20,
 }
 
 const K = KITCHEN
