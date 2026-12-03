@@ -141,14 +141,13 @@ const inPoly = (x, y, pts) => {
   return c
 }
 export const stairTopAt = (x, y) => STAIR_TREADS.reduce((h, t) => (inPoly(x, y, t.pts) ? Math.max(h, t.top) : h), 0)
-// Handrail on the open side (4 cm in from the edge): plan points in climbing order
+// Handrail on the open side (4 cm in from the edge): plan points in climbing order; ends at the corner newel
 const SE = 0.04
 export const STAIR_RAIL = [
   [STAIR.startX - 0.06, STAIR.py + STAIR.w - SE],
   [STAIR.px, STAIR.py + STAIR.w - SE],
   [STAIR.px - STAIR.w + SE, STAIR.py + STAIR.w - SE],
-  [STAIR.px - STAIR.w + SE, STAIR.py],
-  [STAIR.px - STAIR.w + SE, STAIR.endY + 0.04],
+  // west side (winders + top flight): the loft's gallery rail guards it, so no stair rail there (user, 2026-12-03)
 ]
 
 // Loft floor (user, 2026-12-03): boarded from the staircase back to the back wall (y 0), over the

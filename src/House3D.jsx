@@ -665,8 +665,7 @@ function Stair() {
         </mesh>))}
       {rail.slice(1).map((b, i) => <Rod key={`r${i}`} a={[wx(rail[i].x), rail[i].h, wz(rail[i].y)]} b={[wx(b.x), b.h, wz(b.y)]} r={0.025} color={oak} />)}
       {rail.map((p, i) => {
-        const h0 = i === 0 || i === rail.length - 1
-          ? stairTopAt(...(i === 0 ? [p.x - 0.02, p.y] : [p.x + 0.02, p.y + 0.02])) : 0
+        const h0 = i === 0 ? stairTopAt(p.x - 0.02, p.y) : 0     // the other newels run to the floor and carry the winders
         return <mesh key={`n${i}`} position={[wx(p.x), (h0 + p.h + 0.04) / 2, wz(p.y)]} castShadow>
           <boxGeometry args={[0.07, p.h + 0.04 - h0, 0.07]} /><meshStandardMaterial color={oak} roughness={0.55} />
         </mesh>
