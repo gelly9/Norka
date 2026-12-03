@@ -6,7 +6,7 @@ import {
   OUTER_WALL as TO, W, L, CEILING_H, DOOR_H,
   ROOM1_W, ROOM1_D, VP_X, VP_T, VP_WALL_TOP, VP_DOOR_W, BOX_X1, BOX_X2, BOX_Y1, BOX_Y2,
   TOP_WINDOW, CORRIDOR_WINDOW, WINDOW_SILL, WINDOW_TOP,
-  INNER_WALL_RECTS, DOOR_LINTELS, BED, BED_HEAD_H, NIGHTSTANDS, MUDROOM, KITCHEN, KITCHEN_RECTS, CORNER_SHELF, CORNER_SHELF_RECT, LIVING, LIVING_RECTS, BATH, BATH_RECTS, BOX_DOOR_Y2, STAIR, STAIR_TREADS, STAIR_RECTS, STAIR_RAIL, stairTopAt, LOFT, LOFT_RECTS, LOFT_BEAMS, roofHeightAt, GABLE_SEGMENTS, GABLE_WIN_H,
+  INNER_WALL_RECTS, DOOR_LINTELS, BED, BED_HEAD_H, NIGHTSTANDS, MUDROOM, KITCHEN, KITCHEN_RECTS, CORNER_SHELF, CORNER_SHELF_RECT, LIVING, LIVING_RECTS, BATH, BATH_RECTS, BOX_DOOR_Y2, STAIR, STAIR_TREADS, STAIR_RECTS, STAIR_RAIL, stairTopAt, LOFT, LOFT_RECTS, LOFT_BEAMS, COAT_RACK, COAT_RACK_RECT, roofHeightAt, GABLE_SEGMENTS, GABLE_WIN_H,
   ROOF_BASE, ROOF_RIDGE_H, ROOF_LEN, ROOF_PITCH_DEG, ROOF_THICK, SCREED,
 } from './houseData.js'
 
@@ -713,6 +713,55 @@ function Loft() {
   )
 }
 
+// ── Corridor coat rack (reference photo): oak slats + black strip, shelf with rail, hooks, coat, bag, plant ──
+function CoatRack() {
+  const { x0, yc, w, strip, h0, h1, shelfH, shelfD } = COAT_RACK
+  const M = (c, r = 0.6, extra = {}) => <meshStandardMaterial color={c} roughness={r} {...extra} />
+  const box = (x1, x2, y1, y2, a, b, mat, k) => (
+    <mesh key={k} position={[wx((x1 + x2) / 2), (a + b) / 2, wz((y1 + y2) / 2)]} castShadow receiveShadow>
+      <boxGeometry args={[x2 - x1, b - a, y2 - y1]} />{mat}
+    </mesh>
+  )
+  const black = M('#1c1c1c', 0.5), oak = M('#b8834c', 0.55), oakD = M('#a8743f', 0.6)
+  const y1 = yc - w / 2, y2 = yc + w / 2, ys = y1 + strip         // black strip on the door side (y1..ys)
+  const parts = [box(x0, x0 + 0.02, y1, y2, h0, h1, black, 'panel')]
+  const n = 7, sw = (y2 - ys - 0.02) / n
+  for (let i = 0; i < n; i++)
+    parts.push(box(x0 + 0.02, x0 + 0.045, ys + 0.02 + i * sw, ys + 0.02 + i * sw + sw * 0.72, h0, h1 - 0.25, i % 2 ? oak : oakD, `sl${i}`))
+  // shelf over the slats, black brackets + hanging rail under it
+  const sy1 = ys - 0.04, sy2 = y2 + 0.02
+  parts.push(box(x0 + 0.045, x0 + shelfD, sy1, sy2, shelfH, shelfH + 0.03, oak, 'shelf'))
+  ;[sy1 + 0.04, sy2 - 0.04].forEach((y, i) => {
+    parts.push(box(x0 + 0.045, x0 + shelfD - 0.03, y - 0.01, y + 0.01, shelfH - 0.02, shelfH, black, `br${i}`))
+    parts.push(box(x0 + shelfD - 0.05, x0 + shelfD - 0.03, y - 0.01, y + 0.01, shelfH - 0.09, shelfH, black, `bv${i}`))
+  })
+  parts.push(<mesh key="rail" position={[wx(x0 + shelfD - 0.04), shelfH - 0.09, wz((sy1 + sy2) / 2)]} rotation={[Math.PI / 2, 0, 0]}>
+    <cylinderGeometry args={[0.012, 0.012, sy2 - sy1 - 0.06, 10]} />{black}</mesh>)
+  // L hooks: two rows, on the slats and on the black strip
+  const hooks = [[ys + 0.12, 1.45], [y2 - 0.16, 1.45], [(y1 + ys) / 2, 1.45], [ys + 0.12, 0.88], [y2 - 0.16, 0.88], [(y1 + ys) / 2, 0.88]]
+  hooks.forEach(([y, h], i) => {
+    parts.push(box(x0 + 0.045, x0 + 0.1, y - 0.012, y + 0.012, h - 0.012, h + 0.012, black, `hk${i}`))
+    parts.push(box(x0 + 0.085, x0 + 0.1, y - 0.012, y + 0.012, h, h + 0.06, black, `ht${i}`))
+  })
+  // beige coat on the upper slat hook, woven bag on the upper right one
+  const cy = ys + 0.12
+  parts.push(<mesh key="coat" position={[wx(x0 + 0.13), 1.12, wz(cy)]} scale={[0.5, 1, 1]} castShadow>
+    <cylinderGeometry args={[0.12, 0.2, 0.68, 14]} />{M('#c9b08c', 0.95)}</mesh>)
+  parts.push(box(x0 + 0.09, x0 + 0.2, cy - 0.17, cy - 0.11, 0.86, 1.4, M('#bfa47f', 0.95), 'sleeve'))
+  const by = y2 - 0.16
+  parts.push(<mesh key="bagStrap" position={[wx(x0 + 0.1), 1.33, wz(by)]} rotation={[0, Math.PI / 2, 0]}>
+    <torusGeometry args={[0.1, 0.008, 6, 20, Math.PI]} />{M('#9c7a4c', 0.9)}</mesh>)
+  parts.push(<mesh key="bag" position={[wx(x0 + 0.13), 1.1, wz(by)]} castShadow>
+    <boxGeometry args={[0.1, 0.3, 0.3]} />{M('#b08a52', 1)}</mesh>)
+  // trailing plant in a woven pot on the shelf
+  const py = y2 - 0.12
+  parts.push(<mesh key="pot" position={[wx(x0 + 0.15), shelfH + 0.03 + 0.07, wz(py)]}>
+    <cylinderGeometry args={[0.08, 0.07, 0.14, 16]} />{M('#b59a6a', 1)}</mesh>)
+  ;[[0, 0.2, 0, 0.1], [0.05, 0.16, 0.06, 0.08], [0.06, 0.02, -0.05, 0.07], [0.08, -0.12, 0.1, 0.06], [0.09, -0.25, 0.12, 0.05]].forEach(([dx, dh, dz, r], i) =>
+    parts.push(<mesh key={`pl${i}`} position={[wx(x0 + 0.15 + dx), shelfH + 0.03 + dh, wz(py + dz)]}><sphereGeometry args={[r, 8, 6]} />{M('#4f7a3c', 0.9)}</mesh>))
+  return <group>{parts}</group>
+}
+
 function Label({ x, y, text }) {
   return (
     <Html position={[wx(x), 1.2, wz(y)]} center style={{ pointerEvents: 'none' }}>
@@ -756,6 +805,7 @@ function Scene({ roof, loft, walk, walkInput, isTouch }) {
       <CornerShelf />
       <LivingRoom />
       <Bathroom />
+      <CoatRack />
       <Stair />
       {loft && <Loft />}
       {/* beams: on top of the 198 wall + two more toward the entrance gable (structural: shown even with the loft floor hidden); 5 mm proud of the slab */}
@@ -806,7 +856,7 @@ function walkSupport(x, y, h, loft = true) {
   if (roofHeightAt(x) < nh + EYE + 0.12) return null
   if (nh < CEILING_H) {
     const rects = nh < 0.5
-      ? [...INNER_WALL_RECTS, BED, ...NIGHTSTANDS, MUDROOM, ...KITCHEN_RECTS, CORNER_SHELF_RECT, ...LIVING_RECTS, ...BATH_RECTS]
+      ? [...INNER_WALL_RECTS, BED, ...NIGHTSTANDS, MUDROOM, ...KITCHEN_RECTS, CORNER_SHELF_RECT, ...LIVING_RECTS, ...BATH_RECTS, COAT_RACK_RECT]
       : INNER_WALL_RECTS
     for (const r of rects) {
       const nx = Math.max(r.x1, Math.min(x, r.x2)), ny = Math.max(r.y1, Math.min(y, r.y2))

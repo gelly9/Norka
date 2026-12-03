@@ -244,6 +244,15 @@ export const BATH_RECTS = [
   { x1: BOX_X1, x2: BATH.glassX2, y1: BATH.showerY - 0.02, y2: BATH.showerY + 0.02 },
 ]
 
+// Corridor coat rack like the reference photo (user, 2026-12-03): oak slats on a black panel with a
+// black strip beside them, oak shelf with a black hanging rail, black hooks. On the bathroom's right
+// wall (corridor face), centered between the bathroom door and the stair (the wall's bottom end).
+export const COAT_RACK = {
+  x0: BOX_X2 + BATH_WALL, yc: (BOX_DOOR_Y2 + BOX_Y2 + BATH_WALL) / 2,
+  w: 0.80, strip: 0.22, h0: 0.10, h1: 2.00, shelfH: 1.72, shelfD: 0.25,
+}
+export const COAT_RACK_RECT = { x1: COAT_RACK.x0, x2: COAT_RACK.x0 + 0.15, y1: COAT_RACK.yc - COAT_RACK.w / 2, y2: COAT_RACK.yc + COAT_RACK.w / 2 }
+
 export const DOOR_LINTELS = [
   { id: 'roomDoor', x1: VP_X, x2: VP_X + VP_T, y1: VP_WALL_TOP, y2: VP_WALL_TOP + VP_DOOR_W },
   { id: 'bathDoor', x1: BOX_X2, x2: BOX_X2 + BATH_WALL, y1: BOX_DOOR_Y1, y2: BOX_DOOR_Y2 },

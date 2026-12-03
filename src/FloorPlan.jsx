@@ -4,7 +4,7 @@ import {
   HP_T, HP_LIVING_T, BATH_WALL, VP_X, VP_T, VP_STUB, CORRIDOR_W, VP_WALL_TOP, VP_DOOR_W, HP_Y, TOP_WINDOW, CORRIDOR_WINDOW,
   BOX, BOX_X1, BOX_X2, BOX_Y1, BOX_Y2, BOX_DOOR_Y1, BOX_DOOR_Y2, LW_X1, LW_X2, LW_Y1, LW_Y2,
   INNER_WALL_RECTS, BED, NIGHTSTANDS, MUDROOM, KITCHEN, KITCHEN_RECTS, CORNER_SHELF, LIVING, BATH, GABLE_SEGMENTS, GABLE_BEAM, GABLE_WIN_H,
-  STAIR, STAIR_TREADS, STAIR_RAIL, LOFT, LOFT_BEAM, LOFT_BEAMS,
+  STAIR, STAIR_TREADS, STAIR_RAIL, LOFT, LOFT_BEAM, LOFT_BEAMS, COAT_RACK,
 } from './houseData.js'
 
 const S = 62                              // px per meter
@@ -241,6 +241,13 @@ export default function FloorPlan() {
           <polyline points={[[0, F.westY2], [h.x1, F.westY2], [h.x1, h.y1], [h.x2, h.y1], [h.x2, F.y2], [F.seX, F.y2], [F.seX, F.westY2], [W, F.westY2]].map(([x, y]) => `${px(x)},${py(y)}`).join(' ')}
                     fill="none" stroke="#7c3aed" strokeWidth={1.4} strokeDasharray="7 4" />) })()}
         <text x={px(0.3)} y={py(LOFT.westY2) - 5} fontSize={9.5} fill="#7c3aed" fontFamily={FONT}>galéria széle +{cm(LOFT.top)}</text>
+
+        {/* corridor coat rack on the bathroom wall (shelf depth shown) */}
+        {(() => { const c = COAT_RACK, y1 = c.yc - c.w / 2; return (<g>
+          <rect x={px(c.x0)} y={py(y1)} width={c.shelfD * S} height={c.w * S} fill="#ecd9c2" stroke="#8a5a32" strokeWidth={1} strokeDasharray="3 2" />
+          <rect x={px(c.x0)} y={py(y1)} width={0.045 * S} height={c.w * S} fill="#8a5a32" />
+          <text transform={`translate(${px(c.x0 + c.shelfD) + 11} ${py(c.yc)}) rotate(-90)`} textAnchor="middle" fontSize={10} fill={C.sub} fontFamily={FONT}>fogas {cm(c.w)}</text>
+        </g>) })()}
 
         {/* corridor corner shelves (L) */}
         {(() => { const c = CORNER_SHELF; return (
