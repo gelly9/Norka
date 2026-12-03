@@ -4,7 +4,7 @@ import {
   HP_T, HP_LIVING_T, BATH_WALL, VP_X, VP_T, VP_STUB, CORRIDOR_W, VP_WALL_TOP, VP_DOOR_W, HP_Y, TOP_WINDOW, CORRIDOR_WINDOW,
   BOX, BOX_X1, BOX_X2, BOX_Y1, BOX_Y2, BOX_DOOR_Y1, BOX_DOOR_Y2, LW_X1, LW_X2, LW_Y1, LW_Y2,
   INNER_WALL_RECTS, BED, NIGHTSTANDS, MUDROOM, KITCHEN, KITCHEN_RECTS, CORNER_SHELF, LIVING, BATH, GABLE_SEGMENTS, GABLE_BEAM, GABLE_WIN_H,
-  STAIR, STAIR_TREADS, STAIR_RAIL, LOFT,
+  STAIR, STAIR_TREADS, STAIR_RAIL, LOFT, LOFT_BEAM,
 } from './houseData.js'
 
 const S = 62                              // px per meter
@@ -231,6 +231,10 @@ export default function FloorPlan() {
             <text x={px(T.px - mid)} y={py(T.endY) - 5} textAnchor="middle" fontSize={9.5} fontWeight={600} fill={C.ink} fontFamily={FONT}>+{cm(T.top)}</text>
           </g>) })()}
 
+        {/* beam on top of the 198 wall, from the roof to the wall's end (dashed brown, above) */}
+        <rect x={px(LOFT_BEAM.x1)} y={py(LOFT_BEAM.y1)} width={(LOFT_BEAM.x2 - LOFT_BEAM.x1) * S} height={(LOFT_BEAM.y2 - LOFT_BEAM.y1) * S}
+              fill="none" stroke="#9c6b3c" strokeWidth={1.2} strokeDasharray="3 3" />
+        <text x={px(0.3)} y={py(LOFT_BEAM.y2) + 12} fontSize={9.5} fill="#9c6b3c" fontFamily={FONT}>gerenda a 198-as fal tetején</text>
         {/* loft (gallery) edge, dashed */}
         {(() => { const F = LOFT, h = F.hole; return (
           <polyline points={[[0, F.westY2], [h.x1, F.westY2], [h.x1, h.y1], [h.x2, h.y1], [h.x2, F.y2], [W, F.y2]].map(([x, y]) => `${px(x)},${py(y)}`).join(' ')}
