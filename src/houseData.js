@@ -161,6 +161,12 @@ export const LOFT = { y1: 0, y2: STAIR.py, westY2: LW_Y2, top: STAIR.top, bottom
 // wall-wide, loft-slab deep, roof slope to roof slope: past the wall's end it spans on, free, beside
 // the stair to the living-room (sofa) side (user, 2026-12-03).
 export const LOFT_BEAM = { x1: 0, x2: W, y1: LW_Y1, y2: LW_Y2, h0: CEILING_H, h1: STAIR.top }
+// Two more identical beams between it and the glass entrance gable (y = L), equal clear gaps (user, 2026-12-03)
+const BEAM_GAP = (L - LW_Y2 - 2 * INNER_WALL) / 3
+export const LOFT_BEAMS = [0, 1, 2].map(i => {
+  const y1 = LW_Y1 + i * (INNER_WALL + BEAM_GAP)
+  return { ...LOFT_BEAM, y1, y2: y1 + INNER_WALL }
+})
 // Over the stair's lower flight the floor reaches back over the first 3 steps only (user, 2026-12-03):
 // headroom above step 3 (51) stays 250 − 51 = 199.
 LOFT.seX = STAIR.startX - 3 * STAIR.going

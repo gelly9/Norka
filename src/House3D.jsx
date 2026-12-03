@@ -6,7 +6,7 @@ import {
   OUTER_WALL as TO, W, L, CEILING_H, DOOR_H,
   ROOM1_W, ROOM1_D, VP_X, VP_T, VP_WALL_TOP, VP_DOOR_W, BOX_X1, BOX_X2, BOX_Y1, BOX_Y2,
   TOP_WINDOW, CORRIDOR_WINDOW, WINDOW_SILL, WINDOW_TOP,
-  INNER_WALL_RECTS, DOOR_LINTELS, BED, BED_HEAD_H, NIGHTSTANDS, MUDROOM, KITCHEN, KITCHEN_RECTS, CORNER_SHELF, CORNER_SHELF_RECT, LIVING, LIVING_RECTS, BATH, BATH_RECTS, BOX_DOOR_Y2, STAIR, STAIR_TREADS, STAIR_RECTS, STAIR_RAIL, stairTopAt, LOFT, LOFT_RECTS, LOFT_BEAM, roofHeightAt, GABLE_SEGMENTS, GABLE_WIN_H,
+  INNER_WALL_RECTS, DOOR_LINTELS, BED, BED_HEAD_H, NIGHTSTANDS, MUDROOM, KITCHEN, KITCHEN_RECTS, CORNER_SHELF, CORNER_SHELF_RECT, LIVING, LIVING_RECTS, BATH, BATH_RECTS, BOX_DOOR_Y2, STAIR, STAIR_TREADS, STAIR_RECTS, STAIR_RAIL, stairTopAt, LOFT, LOFT_RECTS, LOFT_BEAMS, roofHeightAt, GABLE_SEGMENTS, GABLE_WIN_H,
   ROOF_BASE, ROOF_RIDGE_H, ROOF_LEN, ROOF_PITCH_DEG, ROOF_THICK, SCREED,
 } from './houseData.js'
 
@@ -758,9 +758,9 @@ function Scene({ roof, loft, walk, walkInput, isTouch }) {
       <Bathroom />
       <Stair />
       {loft && <Loft />}
-      {/* beam on top of the 198 wall (structural: shown even with the loft floor hidden); 5 mm proud of the slab */}
-      <Block x1={LOFT_BEAM.x1} x2={LOFT_BEAM.x2} y1={LOFT_BEAM.y1 - 0.005} y2={LOFT_BEAM.y2 + 0.005}
-             h0={LOFT_BEAM.h0} h1={LOFT_BEAM.h1 - 0.021} color="#9c6b3c" />
+      {/* beams: on top of the 198 wall + two more toward the entrance gable (structural: shown even with the loft floor hidden); 5 mm proud of the slab */}
+      {LOFT_BEAMS.map((b, i) => <Block key={`beam${i}`} x1={b.x1} x2={b.x2} y1={b.y1 - 0.005} y2={b.y2 + 0.005}
+             h0={b.h0} h1={b.h1 - 0.021} color="#9c6b3c" />)}
 
       {!walk && <>
         <Label x={ROOM1_W / 2} y={ROOM1_D / 2} text="Hálószoba" />

@@ -4,7 +4,7 @@ import {
   HP_T, HP_LIVING_T, BATH_WALL, VP_X, VP_T, VP_STUB, CORRIDOR_W, VP_WALL_TOP, VP_DOOR_W, HP_Y, TOP_WINDOW, CORRIDOR_WINDOW,
   BOX, BOX_X1, BOX_X2, BOX_Y1, BOX_Y2, BOX_DOOR_Y1, BOX_DOOR_Y2, LW_X1, LW_X2, LW_Y1, LW_Y2,
   INNER_WALL_RECTS, BED, NIGHTSTANDS, MUDROOM, KITCHEN, KITCHEN_RECTS, CORNER_SHELF, LIVING, BATH, GABLE_SEGMENTS, GABLE_BEAM, GABLE_WIN_H,
-  STAIR, STAIR_TREADS, STAIR_RAIL, LOFT, LOFT_BEAM,
+  STAIR, STAIR_TREADS, STAIR_RAIL, LOFT, LOFT_BEAM, LOFT_BEAMS,
 } from './houseData.js'
 
 const S = 62                              // px per meter
@@ -232,8 +232,9 @@ export default function FloorPlan() {
           </g>) })()}
 
         {/* beam on top of the 198 wall, roof to roof (dashed brown, above) */}
-        <rect x={px(LOFT_BEAM.x1)} y={py(LOFT_BEAM.y1)} width={(LOFT_BEAM.x2 - LOFT_BEAM.x1) * S} height={(LOFT_BEAM.y2 - LOFT_BEAM.y1) * S}
-              fill="none" stroke="#9c6b3c" strokeWidth={1.2} strokeDasharray="3 3" />
+        {LOFT_BEAMS.map((b, i) => <rect key={i} x={px(b.x1)} y={py(b.y1)} width={(b.x2 - b.x1) * S} height={(b.y2 - b.y1) * S}
+              fill="none" stroke="#9c6b3c" strokeWidth={1.2} strokeDasharray="3 3" />)}
+        {LOFT_BEAMS.slice(1).map((b, i) => <text key={i} x={px(0.3)} y={py(b.y1) - 4} fontSize={9.5} fill="#9c6b3c" fontFamily={FONT}>gerenda</text>)}
         <text x={px(0.3)} y={py(LOFT_BEAM.y2) + 12} fontSize={9.5} fill="#9c6b3c" fontFamily={FONT}>gerenda a 198-as fal tetején, végig a nappali oldalig</text>
         {/* loft (gallery) edge, dashed */}
         {(() => { const F = LOFT, h = F.hole; return (
