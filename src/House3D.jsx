@@ -597,13 +597,13 @@ function Bathroom() {
 
 // ── Staircase: 16 open oak treads on two oak stringers per flight, open underneath (user, 2026-12-03);
 // open side: oak bars floor to ceiling with a handrail on them, none on the steps in line with the corridor ──
-function Rod({ a, b, r = 0.022, color }) {
+function Rod({ a, b, r = 0.022, color, clip = false }) {
   const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b)
   const dir = B.clone().sub(A), len = dir.length()
   const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize())
   return (
     <mesh position={A.clone().add(B).multiplyScalar(0.5)} quaternion={q} castShadow>
-      <cylinderGeometry args={[r, r, len, 12]} /><meshStandardMaterial color={color} roughness={0.5} />
+      <cylinderGeometry args={[r, r, len, 12]} /><meshStandardMaterial color={color} roughness={0.5} clippingPlanes={clip ? CLIP : null} />
     </mesh>
   )
 }
@@ -688,7 +688,7 @@ function Stair() {
 // ── Loft floor at +272 over the back of the house, with a gallery rail on its open edges ──
 function Loft() {
   const oak = '#b07a45', { y2: Y, top: T, hole } = LOFT
-  const xIn = T / TAN + 0.05                                  // where the roof meets the loft floor
+  const xIn = T / TAN                                        // where the roof meets the loft floor; the rail is clipped by the roof
   const runs = [                                              // gallery rail: [x1, y1, x2, y2] in plan
     [xIn, LOFT.westY2 - 0.03, hole.x1 - 0.03, LOFT.westY2 - 0.03],
     [hole.x1 - 0.03, LOFT.westY2 - 0.03, hole.x1 - 0.03, hole.y1],
@@ -699,12 +699,12 @@ function Loft() {
   ]
   const RH = 1.0, parts = []
   runs.forEach(([x1, y1, x2, y2], i) => {
-    parts.push(<Rod key={`lr${i}`} a={[wx(x1), T + RH, wz(y1)]} b={[wx(x2), T + RH, wz(y2)]} r={0.025} color={oak} />)
+    parts.push(<Rod key={`lr${i}`} a={[wx(x1), T + RH, wz(y1)]} b={[wx(x2), T + RH, wz(y2)]} r={0.025} color={oak} clip />)
     const len = Math.hypot(x2 - x1, y2 - y1), n = Math.max(1, Math.round(len / 0.12))
     for (let k = 0; k <= n; k++) {
       const x = x1 + (x2 - x1) * k / n, y = y1 + (y2 - y1) * k / n, post = k === 0 || k === n
       parts.push(<mesh key={`lb${i}-${k}`} position={[wx(x), T + RH / 2, wz(y)]} castShadow>
-        <boxGeometry args={[post ? 0.07 : 0.03, RH, post ? 0.07 : 0.03]} /><meshStandardMaterial color={oak} roughness={0.55} />
+        <boxGeometry args={[post ? 0.07 : 0.03, RH, post ? 0.07 : 0.03]} /><meshStandardMaterial color={oak} roughness={0.55} clippingPlanes={CLIP} />
       </mesh>)
     }
   })
