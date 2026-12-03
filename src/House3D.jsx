@@ -685,7 +685,8 @@ function Loft() {
   const oak = '#b07a45', { y2: Y, top: T, hole } = LOFT
   const xIn = T / TAN + 0.05                                  // where the roof meets the loft floor
   const runs = [                                              // gallery rail: [x1, y1, x2, y2] in plan
-    [xIn, Y - 0.03, hole.x1, Y - 0.03],
+    [xIn, LOFT.westY2 - 0.03, hole.x1 - 0.03, LOFT.westY2 - 0.03],
+    [hole.x1 - 0.03, LOFT.westY2 - 0.03, hole.x1 - 0.03, hole.y1],
     [hole.x2, Y - 0.03, W - xIn, Y - 0.03],
     [hole.x2 + 0.03, hole.y1, hole.x2 + 0.03, Y - 0.03],
   ]

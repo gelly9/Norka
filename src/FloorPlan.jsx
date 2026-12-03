@@ -4,7 +4,7 @@ import {
   HP_T, HP_LIVING_T, BATH_WALL, VP_X, VP_T, VP_STUB, CORRIDOR_W, VP_WALL_TOP, VP_DOOR_W, HP_Y, TOP_WINDOW, CORRIDOR_WINDOW,
   BOX, BOX_X1, BOX_X2, BOX_Y1, BOX_Y2, BOX_DOOR_Y1, BOX_DOOR_Y2, LW_X1, LW_X2, LW_Y1, LW_Y2,
   INNER_WALL_RECTS, BED, NIGHTSTANDS, MUDROOM, KITCHEN, KITCHEN_RECTS, CORNER_SHELF, LIVING, BATH, GABLE_SEGMENTS, GABLE_BEAM, GABLE_WIN_H,
-  STAIR, STAIR_TREADS, STAIR_RAIL,
+  STAIR, STAIR_TREADS, STAIR_RAIL, LOFT,
 } from './houseData.js'
 
 const S = 62                              // px per meter
@@ -231,6 +231,12 @@ export default function FloorPlan() {
             <text x={px(T.px - mid)} y={py(T.endY) - 5} textAnchor="middle" fontSize={9.5} fontWeight={600} fill={C.ink} fontFamily={FONT}>+{cm(T.top)}</text>
           </g>) })()}
 
+        {/* loft (gallery) edge, dashed */}
+        {(() => { const F = LOFT, h = F.hole; return (
+          <polyline points={[[0, F.westY2], [h.x1, F.westY2], [h.x1, h.y1], [h.x2, h.y1], [h.x2, F.y2], [W, F.y2]].map(([x, y]) => `${px(x)},${py(y)}`).join(' ')}
+                    fill="none" stroke="#7c3aed" strokeWidth={1.4} strokeDasharray="7 4" />) })()}
+        <text x={px(0.3)} y={py(LOFT.westY2) - 5} fontSize={9.5} fill="#7c3aed" fontFamily={FONT}>galéria széle +{cm(LOFT.top)}</text>
+
         {/* corridor corner shelves (L) */}
         {(() => { const c = CORNER_SHELF; return (
           <g stroke="#8a5a32" strokeWidth={1.2} fill="#ecd9c2">
@@ -304,7 +310,7 @@ export default function FloorPlan() {
 
         {/* notes */}
         <g fontFamily={FONT} fontSize={11} fill={C.sub}>
-          <text x={ML} y={svgH - 124}>Galéria padló +{cm(STAIR.top)}: a lépcsőtől (fürdő alsó fala) hátra a hátsó falig, a lépcső felső 3 foka fölött nyitott.</text>
+          <text x={ML} y={svgH - 124}>Galéria padló +{cm(STAIR.top)} (szaggatott): a folyosó végével egy vonalban, a konyhánál a lépcső mögött a 198-as fallal egy síkban; a lépcső felső 3 foka fölött nyitott.</text>
           <text x={ML} y={svgH - 106}>Hálószoba és folyosó ablaka: a padlótól {cm(CORRIDOR_WINDOW.sill)}, a plafontól {cm(CEILING_H - CORRIDOR_WINDOW.top)} cm (ablak {cm(CORRIDOR_WINDOW.top - CORRIDOR_WINDOW.sill)} magas).</text>
           <text x={ML} y={svgH - 88}>Alsó fal: végig ablak, {cm(GABLE_BEAM)} cm-es gerendák (barna) között, {cm(GABLE_WIN_H)} magas tokkal; a két szélső ferdén vágva a tető alatt.</text>
           <text x={ML} y={svgH - 70}>Belmagasság {cm(CEILING_H)} és ajtómagasság {cm(DOOR_H)} a 10 cm-es esztrich tetejétől mérve.</text>

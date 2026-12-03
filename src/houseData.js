@@ -153,12 +153,14 @@ export const STAIR_RAIL = [
 
 // Loft floor (user, 2026-12-03): boarded from the staircase back to the back wall (y 0), over the
 // bedroom, corridor, bathroom and kitchen. Top = the stair's top step (272); it rests on the 250 walls.
-// Stairwell left open over the stair's last 3 steps.
-export const LOFT = { y1: 0, y2: STAIR.py, top: STAIR.top, bottom: CEILING_H,
+// Stairwell left open over the stair's last 3 steps. Edge in line with the corridor end (bathroom's
+// bottom face); on the kitchen side, behind the stair, it comes out flush with the 198 wall's living-room
+// face (user, 2026-12-03), which carries that edge.
+export const LOFT = { y1: 0, y2: STAIR.py, westY2: LW_Y2, top: STAIR.top, bottom: CEILING_H,
   hole: { x1: STAIR.px - STAIR.w, x2: STAIR.px, y1: STAIR.endY, y2: STAIR.py } }
 export const LOFT_RECTS = [
   { id: 'loftMain', x1: 0, x2: W, y1: LOFT.y1, y2: LOFT.hole.y1 },
-  { id: 'loftW', x1: 0, x2: LOFT.hole.x1, y1: LOFT.hole.y1, y2: LOFT.y2 },
+  { id: 'loftW', x1: 0, x2: LOFT.hole.x1, y1: LOFT.hole.y1, y2: LOFT.westY2 },   // behind the stair, to the 198 wall
   { id: 'loftE', x1: LOFT.hole.x2, x2: W, y1: LOFT.hole.y1, y2: LOFT.y2 },
 ]
 
