@@ -772,40 +772,13 @@ function CoatRack() {
   return <group>{parts}</group>
 }
 
-// ── Yard (user, 2026-12-03): lawn with grass tufts, trees, shrubs, flowers, stepping-stone path to the glass gable ──
+// ── Yard (user, 2026-12-03): lawn with grass tufts (trees removed on request), shrubs, flowers, stepping-stone path to the glass gable ──
 function rng(seed) { let a = seed; return () => { a = (a * 1664525 + 1013904223) % 4294967296; return a / 4294967296 } }
 const G0 = -SCREED - 0.005                                    // ground level
 const HOUSE_HX = ROOF_BASE / 2 + 0.6, HOUSE_HZ = L / 2 + TO + 0.6
 const PATH = Array.from({ length: 11 }, (_, i) => ({ x: Math.sin(i * 0.5) * 0.35, z: L / 2 + TO + 0.7 + i * 0.75, rot: i * 0.7 }))
-const TREES = [
-  { x: -9.5, z: -8, h: 6.5, r: 2.4, kind: 'round' }, { x: 9, z: -9.5, h: 7.5, r: 1.7, kind: 'conifer' },
-  { x: -11, z: 2, h: 5.5, r: 1.5, kind: 'conifer' }, { x: 12.5, z: 0, h: 6, r: 2.2, kind: 'round' },
-  { x: -8.5, z: 11, h: 5, r: 2, kind: 'round' }, { x: 3.5, z: 16, h: 4.5, r: 1.8, kind: 'birch' },
-  { x: -4, z: -14, h: 8, r: 2, kind: 'conifer' }, { x: 4.5, z: -15, h: 6, r: 2.4, kind: 'round' },
-  { x: 14, z: -4, h: 6, r: 1.5, kind: 'birch' }, { x: -14.5, z: -3, h: 7, r: 1.8, kind: 'conifer' },
-  { x: -15, z: 12, h: 6.5, r: 2.5, kind: 'round' }, { x: 15, z: 13, h: 7.5, r: 1.6, kind: 'conifer' },
-]
 const nearHouseOrPath = (x, z, m = 0) =>
   (Math.abs(x) < HOUSE_HX + m && Math.abs(z) < HOUSE_HZ + m) || PATH.some(p => (x - p.x) ** 2 + (z - p.z) ** 2 < (0.45 + m) ** 2)
-
-function Tree({ x, z, h, r, kind }) {
-  const M = (c, rough = 0.9) => <meshStandardMaterial color={c} roughness={rough} />
-  const trunkH = kind === 'conifer' ? h * 0.25 : h * 0.45
-  const bark = kind === 'birch' ? '#e8e4da' : '#6b4a30'
-  return (
-    <group position={[x, G0, z]}>
-      <mesh position={[0, trunkH / 2, 0]} castShadow><cylinderGeometry args={[0.1, 0.17, trunkH, 10]} />{M(bark)}</mesh>
-      {kind === 'conifer' && [0, 1, 2].map(i => (
-        <mesh key={i} position={[0, trunkH + (h - trunkH) * (0.25 + i * 0.27), 0]} castShadow>
-          <coneGeometry args={[r * (1 - i * 0.28), (h - trunkH) * 0.5, 12]} />{M(['#2f5a35', '#356640', '#3c7046'][i])}
-        </mesh>))}
-      {kind !== 'conifer' && [[0, 0, 0, 1], [0.45, -0.25, 0.2, 0.75], [-0.4, -0.2, -0.3, 0.8], [0.1, 0.35, -0.35, 0.7], [-0.2, 0.1, 0.45, 0.7]].map(([dx, dy, dz, k], i) => (
-        <mesh key={i} position={[dx * r, trunkH + r * 0.8 + dy * r, dz * r]} castShadow>
-          <icosahedronGeometry args={[r * k, 1]} />{M(kind === 'birch' ? ['#8fb35a', '#9cbf63'][i % 2] : ['#4e7d3a', '#5a8a42', '#46733a'][i % 3])}
-        </mesh>))}
-    </group>
-  )
-}
 
 function Yard() {
   const { grass, flowers, shrubs } = useMemo(() => {
@@ -859,7 +832,6 @@ function Yard() {
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, G0 + 0.004, 0]} receiveShadow>
         <planeGeometry args={[2 * HOUSE_HX, 2 * HOUSE_HZ]} /><meshStandardMaterial color="#cfc8b8" roughness={1} />
       </mesh>
-      {TREES.map((t, i) => <Tree key={i} {...t} />)}
       {shrubs.map((b, i) => (
         <mesh key={`sh${i}`} position={[b.x, G0 + b.r * 0.7, b.z]} scale={[1, 0.8, 1]} castShadow>
           <icosahedronGeometry args={[b.r, 1]} /><meshStandardMaterial color={i % 2 ? '#4a7a3c' : '#56874a'} roughness={0.95} />
