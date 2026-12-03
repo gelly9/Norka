@@ -686,9 +686,9 @@ function Loft() {
   const runs = [                                              // gallery rail: [x1, y1, x2, y2] in plan
     [xIn, LOFT.westY2 - 0.03, hole.x1 - 0.03, LOFT.westY2 - 0.03],
     [hole.x1 - 0.03, LOFT.westY2 - 0.03, hole.x1 - 0.03, hole.y1],
-    [hole.x2, Y - 0.03, STAIR.startX + 0.03, Y - 0.03],
-    [STAIR.startX + 0.03, Y - 0.03, STAIR.startX + 0.03, LOFT.westY2 - 0.03],
-    [STAIR.startX + 0.03, LOFT.westY2 - 0.03, W - xIn, LOFT.westY2 - 0.03],
+    [hole.x2, Y - 0.03, LOFT.seX + 0.03, Y - 0.03],
+    [LOFT.seX + 0.03, Y - 0.03, LOFT.seX + 0.03, LOFT.westY2 - 0.03],
+    [LOFT.seX + 0.03, LOFT.westY2 - 0.03, W - xIn, LOFT.westY2 - 0.03],
     [hole.x2 + 0.03, hole.y1, hole.x2 + 0.03, Y - 0.03],
   ]
   const RH = 1.0, parts = []

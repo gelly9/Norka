@@ -161,13 +161,16 @@ export const LOFT = { y1: 0, y2: STAIR.py, westY2: LW_Y2, top: STAIR.top, bottom
 // wall-wide, loft-slab deep, roof slope to roof slope: past the wall's end it spans on, free, beside
 // the stair to the living-room (sofa) side (user, 2026-12-03).
 export const LOFT_BEAM = { x1: 0, x2: W, y1: LW_Y1, y2: LW_Y2, h0: CEILING_H, h1: STAIR.top }
+// Over the stair's lower flight the floor reaches back over the first 3 steps only (user, 2026-12-03):
+// headroom above step 3 (51) stays 250 − 51 = 199.
+LOFT.seX = STAIR.startX - 3 * STAIR.going
 export const LOFT_RECTS = [
   { id: 'loftMain', x1: 0, x2: W, y1: LOFT.y1, y2: LOFT.hole.y1 },
   { id: 'loftW', x1: 0, x2: LOFT.hole.x1, y1: LOFT.hole.y1, y2: LOFT.westY2 },   // behind the stair, to the 198 wall
   { id: 'loftE', x1: LOFT.hole.x2, x2: W, y1: LOFT.hole.y1, y2: LOFT.y2 },
-  // corridor side, past the stair foot: out to the beam as well (user, 2026-12-03); not over the
-  // lower flight, which needs the headroom
-  { id: 'loftSE', x1: STAIR.startX, x2: W, y1: LOFT.y2, y2: LOFT.westY2 },
+  // corridor side: out to the beam as well, over the first 3 steps (user, 2026-12-03); the rest of the
+  // lower flight stays open for headroom
+  { id: 'loftSE', x1: LOFT.seX, x2: W, y1: LOFT.y2, y2: LOFT.westY2 },
 ]
 
 // Kitchen (user, 2026-12-01, reference photo): L-shape in the living area. Leg A along the
