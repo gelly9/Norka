@@ -708,6 +708,10 @@ function Loft() {
       </mesh>)
     }
   })
+  // where a run meets the roof: a sloped oak piece along the roof face ties the cut balusters together
+  const d = 0.05, ry = LOFT.westY2 - 0.03
+  ;[[xIn + d, (T + RH) / TAN + d], [W - xIn - d, W - (T + RH) / TAN - d]].forEach(([xa, xb], i) =>
+    parts.push(<Rod key={`ls${i}`} a={[wx(xa), T, wz(ry)]} b={[wx(xb), T + RH, wz(ry)]} r={0.03} color={oak} />))
   return (
     <group>
       {LOFT_RECTS.map(({ id, ...r }) => <group key={id}>
