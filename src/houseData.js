@@ -151,6 +151,17 @@ export const STAIR_RAIL = [
   [STAIR.px - STAIR.w + SE, STAIR.endY + 0.04],
 ]
 
+// Loft floor (user, 2026-12-03): boarded from the staircase back to the back wall (y 0), over the
+// bedroom, corridor, bathroom and kitchen. Top = the stair's top step (272); it rests on the 250 walls.
+// Stairwell left open over the stair's last 3 steps.
+export const LOFT = { y1: 0, y2: STAIR.py, top: STAIR.top, bottom: CEILING_H,
+  hole: { x1: STAIR.px - STAIR.w, x2: STAIR.px, y1: STAIR.endY, y2: STAIR.py } }
+export const LOFT_RECTS = [
+  { id: 'loftMain', x1: 0, x2: W, y1: LOFT.y1, y2: LOFT.hole.y1 },
+  { id: 'loftW', x1: 0, x2: LOFT.hole.x1, y1: LOFT.hole.y1, y2: LOFT.y2 },
+  { id: 'loftE', x1: LOFT.hole.x2, x2: W, y1: LOFT.hole.y1, y2: LOFT.y2 },
+]
+
 // Kitchen (user, 2026-12-01, reference photo): L-shape in the living area. Leg A along the
 // bathroom's left outer wall (the 259 side), leg B along the 353 wall (room/living wall)
 // toward the sloped roof, ending where the roof is still above the 90 cm worktop.

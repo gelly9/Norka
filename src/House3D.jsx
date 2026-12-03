@@ -6,7 +6,7 @@ import {
   OUTER_WALL as TO, W, L, CEILING_H, DOOR_H,
   ROOM1_W, ROOM1_D, VP_X, VP_T, VP_WALL_TOP, VP_DOOR_W, BOX_X1, BOX_X2, BOX_Y1, BOX_Y2,
   TOP_WINDOW, CORRIDOR_WINDOW, WINDOW_SILL, WINDOW_TOP,
-  INNER_WALL_RECTS, DOOR_LINTELS, BED, BED_HEAD_H, NIGHTSTANDS, MUDROOM, KITCHEN, KITCHEN_RECTS, CORNER_SHELF, CORNER_SHELF_RECT, LIVING, LIVING_RECTS, BATH, BATH_RECTS, BOX_DOOR_Y2, STAIR, STAIR_TREADS, STAIR_RECTS, STAIR_RAIL, stairTopAt, GABLE_SEGMENTS, GABLE_WIN_H,
+  INNER_WALL_RECTS, DOOR_LINTELS, BED, BED_HEAD_H, NIGHTSTANDS, MUDROOM, KITCHEN, KITCHEN_RECTS, CORNER_SHELF, CORNER_SHELF_RECT, LIVING, LIVING_RECTS, BATH, BATH_RECTS, BOX_DOOR_Y2, STAIR, STAIR_TREADS, STAIR_RECTS, STAIR_RAIL, stairTopAt, LOFT, LOFT_RECTS, roofHeightAt, GABLE_SEGMENTS, GABLE_WIN_H,
   ROOF_BASE, ROOF_RIDGE_H, ROOF_LEN, ROOF_PITCH_DEG, ROOF_THICK, SCREED,
 } from './houseData.js'
 
@@ -680,6 +680,37 @@ function Stair() {
   )
 }
 
+// ── Loft floor at +272 over the back of the house, with a gallery rail on its open edges ──
+function Loft() {
+  const oak = '#b07a45', { y2: Y, top: T, hole } = LOFT
+  const xIn = T / TAN + 0.05                                  // where the roof meets the loft floor
+  const runs = [                                              // gallery rail: [x1, y1, x2, y2] in plan
+    [xIn, Y - 0.03, hole.x1, Y - 0.03],
+    [hole.x2, Y - 0.03, W - xIn, Y - 0.03],
+    [hole.x2 + 0.03, hole.y1, hole.x2 + 0.03, Y - 0.03],
+  ]
+  const RH = 1.0, parts = []
+  runs.forEach(([x1, y1, x2, y2], i) => {
+    parts.push(<Rod key={`lr${i}`} a={[wx(x1), T + RH, wz(y1)]} b={[wx(x2), T + RH, wz(y2)]} r={0.025} color={oak} />)
+    const len = Math.hypot(x2 - x1, y2 - y1), n = Math.max(1, Math.round(len / 0.12))
+    for (let k = 0; k <= n; k++) {
+      const x = x1 + (x2 - x1) * k / n, y = y1 + (y2 - y1) * k / n, post = k === 0 || k === n
+      parts.push(<mesh key={`lb${i}-${k}`} position={[wx(x), T + RH / 2, wz(y)]} castShadow>
+        <boxGeometry args={[post ? 0.07 : 0.03, RH, post ? 0.07 : 0.03]} /><meshStandardMaterial color={oak} roughness={0.55} />
+      </mesh>)
+    }
+  })
+  return (
+    <group>
+      {LOFT_RECTS.map(({ id, ...r }) => <group key={id}>
+        <Block {...r} h0={LOFT.bottom} h1={T - 0.02} color="#efe9df" />
+        <Block {...r} h0={T - 0.02} h1={T} color="#c69a68" />
+      </group>)}
+      {parts}
+    </group>
+  )
+}
+
 function Label({ x, y, text }) {
   return (
     <Html position={[wx(x), 1.2, wz(y)]} center style={{ pointerEvents: 'none' }}>
@@ -690,7 +721,7 @@ function Label({ x, y, text }) {
   )
 }
 
-function Scene({ roof, walk, walkInput, isTouch }) {
+function Scene({ roof, loft, walk, walkInput, isTouch }) {
   return (
     <>
       <hemisphereLight args={['#ffffff', '#b9b2a4', 0.9]} />
@@ -700,6 +731,7 @@ function Scene({ roof, walk, walkInput, isTouch }) {
         <pointLight position={[wx(2.2), 2.3, wz(L - 3)]} intensity={6} distance={9} decay={1.2} />
         <pointLight position={[wx(ROOM1_W / 2), 2.2, wz(ROOM1_D / 2)]} intensity={4} distance={7} decay={1.2} />
         <pointLight position={[wx(W - 1.2), 2.2, wz(2.5)]} intensity={3} distance={6} decay={1.2} />
+        <pointLight position={[0, LOFT.top + 2.2, wz(LOFT.y2 / 2)]} intensity={4} distance={8} decay={1.2} />
       </>}
       <directionalLight position={[8, 14, 6]} intensity={1.4} castShadow
                         shadow-mapSize={[2048, 2048]} shadow-bias={-0.0005} shadow-camera-left={-12} shadow-camera-right={12}
@@ -723,6 +755,7 @@ function Scene({ roof, walk, walkInput, isTouch }) {
       <LivingRoom />
       <Bathroom />
       <Stair />
+      {loft && <Loft />}
 
       {!walk && <>
         <Label x={ROOM1_W / 2} y={ROOM1_D / 2} text="Hálószoba" />
@@ -730,7 +763,7 @@ function Scene({ roof, walk, walkInput, isTouch }) {
         <Label x={1.8} y={L - 3.4} text="Nappali" />
       </>}
 
-      {walk ? <WalkControls inputRef={walkInput} isTouch={isTouch} /> : <OrbitCam />}
+      {walk ? <WalkControls inputRef={walkInput} isTouch={isTouch} loft={loft} /> : <OrbitCam />}
     </>
   )
 }
@@ -741,23 +774,39 @@ function Scene({ roof, walk, walkInput, isTouch }) {
 const EYE = 1.65
 const WORLD_UP = new THREE.Vector3(0, 1, 0)
 
-// Plan point is walkable: inside the house, head clear of the sloped roof,
-// and not inside (or too close to) any wall. Door openings are gaps in the rects.
-function walkClear(x, y) {
+// Floor height under the walker after a move to plan (x, y) from floor height h, or null if blocked.
+// Surfaces: ground, stair treads, loft. You step up/down at most STEP (no jumping off edges),
+// the head must clear anything above (treads, loft slab) and the sloped roof, and below the loft
+// level walls/furniture block as before (doors are gaps in the rects).
+const STEP = 0.25
+function walkSupport(x, y, h, loft = true) {
   const M = 0.18
-  if (x < M || x > W - M || y < M || y > L - M) return false
-  if ((W / 2 - Math.abs(x - W / 2)) * TAN < EYE + 0.12) return false
-  for (const r of [...INNER_WALL_RECTS, BED, ...NIGHTSTANDS, MUDROOM, ...KITCHEN_RECTS, CORNER_SHELF_RECT, ...LIVING_RECTS, ...BATH_RECTS, ...STAIR_RECTS]) {
-    const nx = Math.max(r.x1, Math.min(x, r.x2)), ny = Math.max(r.y1, Math.min(y, r.y2))
-    if ((x - nx) ** 2 + (y - ny) ** 2 < M * M) return false
+  if (x < M || x > W - M || y < M || y > L - M) return null
+  const surf = [{ top: 0, bot: -1 }]
+  const t = stairTopAt(x, y)
+  if (t > 0) surf.push({ top: t, bot: t - 0.05 })
+  if (loft && LOFT_RECTS.some(r => x >= r.x1 && x <= r.x2 && y >= r.y1 && y <= r.y2)) surf.push({ top: LOFT.top, bot: LOFT.bottom })
+  const reach = surf.filter(s => Math.abs(s.top - h) <= STEP)
+  if (!reach.length) return null
+  const nh = Math.max(...reach.map(s => s.top))
+  if (surf.some(s => s.bot > nh + 0.01 && s.bot < nh + EYE + 0.12)) return null
+  if (roofHeightAt(x) < nh + EYE + 0.12) return null
+  if (nh < CEILING_H) {
+    const rects = nh < 0.5
+      ? [...INNER_WALL_RECTS, BED, ...NIGHTSTANDS, MUDROOM, ...KITCHEN_RECTS, CORNER_SHELF_RECT, ...LIVING_RECTS, ...BATH_RECTS]
+      : INNER_WALL_RECTS
+    for (const r of rects) {
+      const nx = Math.max(r.x1, Math.min(x, r.x2)), ny = Math.max(r.y1, Math.min(y, r.y2))
+      if ((x - nx) ** 2 + (y - ny) ** 2 < M * M) return null
+    }
   }
-  return true
+  return nh
 }
 
-function WalkControls({ inputRef, isTouch }) {
+function WalkControls({ inputRef, isTouch, loft }) {
   const { camera, gl } = useThree()
   const SPEED = 2.4, TURN = 1.8
-  const yaw = useRef(Math.PI), pitch = useRef(0)   // looking toward the bedroom end
+  const yaw = useRef(Math.PI), pitch = useRef(0), floorH = useRef(0)   // looking toward the bedroom end
   const applyLook = () => camera.quaternion.setFromEuler(new THREE.Euler(pitch.current, yaw.current, 0, 'YXZ'))
 
   useEffect(() => {
@@ -765,6 +814,7 @@ function WalkControls({ inputRef, isTouch }) {
     const fov0 = camera.fov
     camera.fov = 70; camera.updateProjectionMatrix()
     // start in the living room by the glass gable, looking into the house
+    floorH.current = 0
     camera.position.set(wx(1.9), EYE, wz(L - 0.6))
     yaw.current = -0.25; pitch.current = 0; applyLook()
     const down = e => { inputRef.current[e.code] = true }
@@ -822,13 +872,15 @@ function WalkControls({ inputRef, isTouch }) {
         dir.normalize().multiplyScalar(f * SPEED * delta)
         const step = (dx, dz) => {
           const nx = camera.position.x + dx, nz = camera.position.z + dz
-          if (!walkClear(nx + W / 2, nz + L / 2)) return false
-          camera.position.x = nx; camera.position.z = nz; return true
+          const nh = walkSupport(nx + W / 2, nz + L / 2, floorH.current, loft)
+          if (nh === null) return false
+          camera.position.x = nx; camera.position.z = nz; floorH.current = nh; return true
         }
         if (!step(dir.x, dir.z)) { step(dir.x, 0); step(0, dir.z) }
       }
     }
-    camera.position.y = EYE
+    const ty = floorH.current + EYE        // ease over the 17 cm steps
+    camera.position.y += (ty - camera.position.y) * Math.min(1, delta * 12)
   })
 
   return isTouch ? null : <PointerLockControls />
@@ -859,6 +911,7 @@ const btn = on => ({
 
 export default function House3D() {
   const [roof, setRoof] = useState(true)
+  const [loft, setLoft] = useState(true)
   const [walk, setWalk] = useState(() => location.hash === '#walk')
   const walkInput = useRef({})
   const isTouch = useMemo(() => typeof window !== 'undefined' &&
@@ -869,7 +922,7 @@ export default function House3D() {
       <Canvas shadows camera={{ position: [13, 9, 15], fov: 45 }}
               onCreated={({ gl }) => { gl.localClippingEnabled = true }}>
         <color attach="background" args={['#eef1f4']} />
-        <Scene roof={walk || roof} walk={walk} walkInput={walkInput} isTouch={isTouch} />
+        <Scene roof={walk || roof} loft={loft} walk={walk} walkInput={walkInput} isTouch={isTouch} />
       </Canvas>
       <div style={{ position: 'absolute', top: 12, left: 12, display: 'flex', gap: 6, flexWrap: 'wrap' }}>
         <button style={{ ...btn(walk), background: walk ? '#2f7d4f' : '#fff', color: walk ? '#fff' : '#374151' }}
@@ -877,6 +930,7 @@ export default function House3D() {
         {!walk && <>
         <button style={btn(roof)} onClick={() => setRoof(r => !r)}>Tető</button>
         </>}
+        <button style={btn(loft)} onClick={() => setLoft(v => !v)}>Galéria padló</button>
       </div>
       {walk && !isTouch && (
         <div style={{ position: 'absolute', top: '50%', left: '50%', width: 7, height: 7, marginLeft: -3.5,
