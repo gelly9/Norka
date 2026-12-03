@@ -315,7 +315,7 @@ export default function FloorPlan() {
 
         {/* notes */}
         <g fontFamily={FONT} fontSize={11} fill={C.sub}>
-          <text x={ML} y={svgH - 124}>Galéria padló +{cm(STAIR.top)} (szaggatott): mindkét oldalon a gerendáig (198-as fal síkja); a lépcső fölött nyitott, kivéve az alsó 3 fokot (belmagasság ott 199).</text>
+          <text x={ML} y={svgH - 124}>Galéria padló +{cm(STAIR.top)} (szaggatott): mindkét oldalon a gerendáig (198-as fal síkja); a lépcső fölött nyitott, kivéve az alsó {LOFT.overSteps} fokot (belmagasság az {LOFT.overSteps}. fok fölött {cm(LOFT.bottom - LOFT.overSteps * STAIR.rise)}).</text>
           <text x={ML} y={svgH - 106}>Hálószoba és folyosó ablaka: a padlótól {cm(CORRIDOR_WINDOW.sill)}, a plafontól {cm(CEILING_H - CORRIDOR_WINDOW.top)} cm (ablak {cm(CORRIDOR_WINDOW.top - CORRIDOR_WINDOW.sill)} magas).</text>
           <text x={ML} y={svgH - 88}>Alsó fal: végig ablak, {cm(GABLE_BEAM)} cm-es gerendák (barna) között, {cm(GABLE_WIN_H)} magas tokkal; a két szélső ferdén vágva a tető alatt.</text>
           <text x={ML} y={svgH - 70}>Belmagasság {cm(CEILING_H)} és ajtómagasság {cm(DOOR_H)} a 10 cm-es esztrich tetejétől mérve.</text>

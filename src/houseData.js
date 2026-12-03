@@ -167,14 +167,15 @@ export const LOFT_BEAMS = [0, 1, 2].map(i => {
   const y1 = LW_Y1 + i * (INNER_WALL + BEAM_GAP)
   return { ...LOFT_BEAM, y1, y2: y1 + INNER_WALL }
 })
-// Over the stair's lower flight the floor reaches back over the first 3 steps only (user, 2026-12-03):
-// headroom above step 3 (51) stays 250 − 51 = 199.
-LOFT.seX = STAIR.startX - 3 * STAIR.going
+// Over the stair's lower flight the floor reaches back over the first 5 steps (user, 2026-12-03:
+// 3, then 2 more). Headroom above step 5 (85) is only 250 − 85 = 165.
+LOFT.overSteps = 5
+LOFT.seX = STAIR.startX - LOFT.overSteps * STAIR.going
 export const LOFT_RECTS = [
   { id: 'loftMain', x1: 0, x2: W, y1: LOFT.y1, y2: LOFT.hole.y1 },
   { id: 'loftW', x1: 0, x2: LOFT.hole.x1, y1: LOFT.hole.y1, y2: LOFT.westY2 },   // behind the stair, to the 198 wall
   { id: 'loftE', x1: LOFT.hole.x2, x2: W, y1: LOFT.hole.y1, y2: LOFT.y2 },
-  // corridor side: out to the beam as well, over the first 3 steps (user, 2026-12-03); the rest of the
+  // corridor side: out to the beam as well, over the first 5 steps (user, 2026-12-03); the rest of the
   // lower flight stays open for headroom
   { id: 'loftSE', x1: LOFT.seX, x2: W, y1: LOFT.y2, y2: LOFT.westY2 },
 ]

@@ -783,7 +783,15 @@ const WORLD_UP = new THREE.Vector3(0, 1, 0)
 // Surfaces: ground, stair treads, loft. You step up/down at most STEP (no jumping off edges),
 // the head must clear anything above (treads, loft slab) and the sloped roof, and below the loft
 // level walls/furniture block as before (doors are gaps in the rects).
-const STEP = 0.25
+const STEP = 0.25, DUCK = 1.3
+// Eye height at plan (x, y) standing on floor h: full EYE, or lower to duck under a tread or the loft slab
+function eyeAt(x, y, h, loft = true) {
+  let clear = Infinity
+  const t = stairTopAt(x, y)
+  if (t > h + 0.01) clear = Math.min(clear, t - 0.05 - h)
+  if (loft && LOFT.bottom > h + 0.01 && LOFT_RECTS.some(r => x >= r.x1 && x <= r.x2 && y >= r.y1 && y <= r.y2)) clear = Math.min(clear, LOFT.bottom - h)
+  return Math.min(EYE, clear - 0.12)
+}
 function walkSupport(x, y, h, loft = true) {
   const M = 0.18
   if (x < M || x > W - M || y < M || y > L - M) return null
@@ -794,7 +802,7 @@ function walkSupport(x, y, h, loft = true) {
   const reach = surf.filter(s => Math.abs(s.top - h) <= STEP)
   if (!reach.length) return null
   const nh = Math.max(...reach.map(s => s.top))
-  if (surf.some(s => s.bot > nh + 0.01 && s.bot < nh + EYE + 0.12)) return null
+  if (surf.some(s => s.bot > nh + 0.01 && s.bot < nh + DUCK)) return null      // lower than that: blocked; else duck
   if (roofHeightAt(x) < nh + EYE + 0.12) return null
   if (nh < CEILING_H) {
     const rects = nh < 0.5
@@ -884,7 +892,7 @@ function WalkControls({ inputRef, isTouch, loft }) {
         if (!step(dir.x, dir.z)) { step(dir.x, 0); step(0, dir.z) }
       }
     }
-    const ty = floorH.current + EYE        // ease over the 17 cm steps
+    const ty = floorH.current + eyeAt(camera.position.x + W / 2, camera.position.z + L / 2, floorH.current, loft)   // ease over steps / ducking
     camera.position.y += (ty - camera.position.y) * Math.min(1, delta * 12)
   })
 
