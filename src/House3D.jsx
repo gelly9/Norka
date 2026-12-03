@@ -772,6 +772,107 @@ function CoatRack() {
   return <group>{parts}</group>
 }
 
+// ── Yard (user, 2026-12-03): lawn with grass tufts, trees, shrubs, flowers, stepping-stone path to the glass gable ──
+function rng(seed) { let a = seed; return () => { a = (a * 1664525 + 1013904223) % 4294967296; return a / 4294967296 } }
+const G0 = -SCREED - 0.005                                    // ground level
+const HOUSE_HX = ROOF_BASE / 2 + 0.6, HOUSE_HZ = L / 2 + TO + 0.6
+const PATH = Array.from({ length: 11 }, (_, i) => ({ x: Math.sin(i * 0.5) * 0.35, z: L / 2 + TO + 0.7 + i * 0.75, rot: i * 0.7 }))
+const TREES = [
+  { x: -9.5, z: -8, h: 6.5, r: 2.4, kind: 'round' }, { x: 9, z: -9.5, h: 7.5, r: 1.7, kind: 'conifer' },
+  { x: -11, z: 2, h: 5.5, r: 1.5, kind: 'conifer' }, { x: 12.5, z: 0, h: 6, r: 2.2, kind: 'round' },
+  { x: -8.5, z: 11, h: 5, r: 2, kind: 'round' }, { x: 3.5, z: 16, h: 4.5, r: 1.8, kind: 'birch' },
+  { x: -4, z: -14, h: 8, r: 2, kind: 'conifer' }, { x: 4.5, z: -15, h: 6, r: 2.4, kind: 'round' },
+  { x: 14, z: -4, h: 6, r: 1.5, kind: 'birch' }, { x: -14.5, z: -3, h: 7, r: 1.8, kind: 'conifer' },
+  { x: -15, z: 12, h: 6.5, r: 2.5, kind: 'round' }, { x: 15, z: 13, h: 7.5, r: 1.6, kind: 'conifer' },
+]
+const nearHouseOrPath = (x, z, m = 0) =>
+  (Math.abs(x) < HOUSE_HX + m && Math.abs(z) < HOUSE_HZ + m) || PATH.some(p => (x - p.x) ** 2 + (z - p.z) ** 2 < (0.45 + m) ** 2)
+
+function Tree({ x, z, h, r, kind }) {
+  const M = (c, rough = 0.9) => <meshStandardMaterial color={c} roughness={rough} />
+  const trunkH = kind === 'conifer' ? h * 0.25 : h * 0.45
+  const bark = kind === 'birch' ? '#e8e4da' : '#6b4a30'
+  return (
+    <group position={[x, G0, z]}>
+      <mesh position={[0, trunkH / 2, 0]} castShadow><cylinderGeometry args={[0.1, 0.17, trunkH, 10]} />{M(bark)}</mesh>
+      {kind === 'conifer' && [0, 1, 2].map(i => (
+        <mesh key={i} position={[0, trunkH + (h - trunkH) * (0.25 + i * 0.27), 0]} castShadow>
+          <coneGeometry args={[r * (1 - i * 0.28), (h - trunkH) * 0.5, 12]} />{M(['#2f5a35', '#356640', '#3c7046'][i])}
+        </mesh>))}
+      {kind !== 'conifer' && [[0, 0, 0, 1], [0.45, -0.25, 0.2, 0.75], [-0.4, -0.2, -0.3, 0.8], [0.1, 0.35, -0.35, 0.7], [-0.2, 0.1, 0.45, 0.7]].map(([dx, dy, dz, k], i) => (
+        <mesh key={i} position={[dx * r, trunkH + r * 0.8 + dy * r, dz * r]} castShadow>
+          <icosahedronGeometry args={[r * k, 1]} />{M(kind === 'birch' ? ['#8fb35a', '#9cbf63'][i % 2] : ['#4e7d3a', '#5a8a42', '#46733a'][i % 3])}
+        </mesh>))}
+    </group>
+  )
+}
+
+function Yard() {
+  const { grass, flowers, shrubs } = useMemo(() => {
+    const rand = rng(7)
+    // grass tufts: thin cones, varied green, scattered over the lawn but not under the house or on the path
+    const N = 9000, geo = new THREE.ConeGeometry(0.025, 1, 3); geo.translate(0, 0.5, 0)
+    const mat = new THREE.MeshStandardMaterial({ roughness: 1 })
+    const grass = new THREE.InstancedMesh(geo, mat, N)
+    const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), c = new THREE.Color()
+    let n = 0
+    while (n < N) {
+      const x = (rand() - 0.5) * 36, z = (rand() - 0.5) * 36
+      if (nearHouseOrPath(x, z, -0.3)) continue
+      const hgt = 0.08 + rand() * 0.14
+      e.set((rand() - 0.5) * 0.5, rand() * Math.PI, (rand() - 0.5) * 0.5); q.setFromEuler(e)
+      m.compose(new THREE.Vector3(x, G0, z), q, new THREE.Vector3(1, hgt, 1))
+      grass.setMatrixAt(n, m)
+      grass.setColorAt(n, c.setHSL(0.26 + rand() * 0.06, 0.45 + rand() * 0.2, 0.32 + rand() * 0.14))
+      n++
+    }
+    const flowers = [], shrubs = []
+    // flower beds along both long sides of the house + scattered wildflowers
+    for (const side of [-1, 1]) for (let z = -L / 2; z <= L / 2; z += 0.35) {
+      flowers.push({ x: side * (HOUSE_HX + 0.15 + rand() * 0.3), z: z + rand() * 0.2, c: ['#e8b04a', '#f4f0e6', '#c86b8a', '#9c7ac9'][Math.floor(rand() * 4)] })
+    }
+    for (let i = 0; i < 120; i++) {
+      const x = (rand() - 0.5) * 34, z = (rand() - 0.5) * 34
+      if (!nearHouseOrPath(x, z, 1)) flowers.push({ x, z, c: ['#f4f0e6', '#e8c84a', '#d98aa8'][Math.floor(rand() * 3)] })
+    }
+    // shrubs flanking the path at the gable + a few by the corners
+    ;[[-1.6, L / 2 + 0.9], [1.6, L / 2 + 0.9], [-HOUSE_HX, -L / 2 - 0.5], [HOUSE_HX, -L / 2 - 0.5], [-2.4, L / 2 + 1.4], [2.4, L / 2 + 1.4]].forEach(([x, z], i) =>
+      shrubs.push({ x, z, r: 0.4 + (i % 3) * 0.12 }))
+    return { grass, flowers, shrubs }
+  }, [])
+  return (
+    <group>
+      {/* lawn */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, G0, 0]} receiveShadow>
+        <planeGeometry args={[80, 80]} /><meshStandardMaterial color="#6f9a4a" roughness={1} />
+      </mesh>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, G0 + 0.002, 0]} receiveShadow>
+        <circleGeometry args={[19, 48]} /><meshStandardMaterial color="#7aa852" roughness={1} />
+      </mesh>
+      <primitive object={grass} receiveShadow />
+      {/* stepping-stone path to the glass gable */}
+      {PATH.map((p, i) => (
+        <mesh key={i} position={[p.x, G0 + 0.02, p.z]} rotation={[0, p.rot, 0]} scale={[1, 1, 0.75]} receiveShadow>
+          <cylinderGeometry args={[0.32, 0.34, 0.04, 9]} /><meshStandardMaterial color={i % 2 ? '#bdb6a8' : '#c9c2b4'} roughness={0.9} />
+        </mesh>))}
+      {/* gravel strip around the house */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, G0 + 0.004, 0]} receiveShadow>
+        <planeGeometry args={[2 * HOUSE_HX, 2 * HOUSE_HZ]} /><meshStandardMaterial color="#cfc8b8" roughness={1} />
+      </mesh>
+      {TREES.map((t, i) => <Tree key={i} {...t} />)}
+      {shrubs.map((b, i) => (
+        <mesh key={`sh${i}`} position={[b.x, G0 + b.r * 0.7, b.z]} scale={[1, 0.8, 1]} castShadow>
+          <icosahedronGeometry args={[b.r, 1]} /><meshStandardMaterial color={i % 2 ? '#4a7a3c' : '#56874a'} roughness={0.95} />
+        </mesh>))}
+      {flowers.map((f, i) => (
+        <group key={`fl${i}`} position={[f.x, G0, f.z]}>
+          <mesh position={[0, 0.12, 0]}><cylinderGeometry args={[0.006, 0.006, 0.24, 4]} /><meshStandardMaterial color="#4f7a3c" /></mesh>
+          <mesh position={[0, 0.25, 0]}><sphereGeometry args={[0.035, 8, 6]} /><meshStandardMaterial color={f.c} roughness={0.8} /></mesh>
+        </group>))}
+    </group>
+  )
+}
+
 function Label({ x, y, text }) {
   return (
     <Html position={[wx(x), 1.2, wz(y)]} center style={{ pointerEvents: 'none' }}>
@@ -795,13 +896,10 @@ function Scene({ roof, loft, walk, walkInput, isTouch }) {
         <pointLight position={[0, LOFT.top + 2.2, wz(LOFT.y2 / 2)]} intensity={4} distance={8} decay={1.2} />
       </>}
       <directionalLight position={[8, 14, 6]} intensity={1.4} castShadow
-                        shadow-mapSize={[2048, 2048]} shadow-bias={-0.0005} shadow-camera-left={-12} shadow-camera-right={12}
-                        shadow-camera-top={12} shadow-camera-bottom={-12} />
+                        shadow-mapSize={[2048, 2048]} shadow-bias={-0.0005} shadow-camera-left={-20} shadow-camera-right={20}
+                        shadow-camera-top={20} shadow-camera-bottom={-20} shadow-camera-far={60} />
       {/* ground; 10 cm screed (finished floor = y 0) */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -SCREED - 0.005, 0]} receiveShadow>
-        <planeGeometry args={[40, 40]} />
-        <meshStandardMaterial color="#c9d3b5" />
-      </mesh>
+      <Yard />
       <Block x1={-1} x2={W + 1} y1={0} y2={L} h0={-SCREED} h1={0} color="#d9c3a0" />
 
       <GableWalls />
