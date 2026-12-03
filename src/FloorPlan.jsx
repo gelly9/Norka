@@ -226,7 +226,7 @@ export default function FloorPlan() {
                       fill="none" stroke={C.dim} strokeWidth={1} markerEnd="url(#ar-g)" />
             <circle cx={px(T.startX - 0.1)} cy={py(T.py + mid)} r={3} fill={C.ink} />
             <text x={px(T.px + 1.25)} y={py(T.py + mid) - 6} textAnchor="middle" fontSize={9.5} fill={C.ink} fontFamily={FONT}>
-              lépcső {T.n} fok × {cm(T.rise)} · {cm(T.w)} széles · fel
+              lépcső {T.n} fok × {cm(T.rise)} · {cm(T.w)} széles · alatta nyitott · fel
             </text>
             <text x={px(T.px - mid)} y={py(T.endY) - 5} textAnchor="middle" fontSize={9.5} fontWeight={600} fill={C.ink} fontFamily={FONT}>+{cm(T.top)}</text>
           </g>) })()}

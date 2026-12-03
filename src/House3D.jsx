@@ -6,7 +6,7 @@ import {
   OUTER_WALL as TO, W, L, CEILING_H, DOOR_H,
   ROOM1_W, ROOM1_D, VP_X, VP_T, VP_WALL_TOP, VP_DOOR_W, BOX_X1, BOX_X2, BOX_Y1, BOX_Y2,
   TOP_WINDOW, CORRIDOR_WINDOW, WINDOW_SILL, WINDOW_TOP,
-  INNER_WALL_RECTS, DOOR_LINTELS, BED, BED_HEAD_H, NIGHTSTANDS, MUDROOM, KITCHEN, KITCHEN_RECTS, CORNER_SHELF, CORNER_SHELF_RECT, LIVING, LIVING_RECTS, BATH, BATH_RECTS, BOX_DOOR_Y2, STAIR_TREADS, STAIR_RECTS, STAIR_RAIL, stairTopAt, GABLE_SEGMENTS, GABLE_WIN_H,
+  INNER_WALL_RECTS, DOOR_LINTELS, BED, BED_HEAD_H, NIGHTSTANDS, MUDROOM, KITCHEN, KITCHEN_RECTS, CORNER_SHELF, CORNER_SHELF_RECT, LIVING, LIVING_RECTS, BATH, BATH_RECTS, BOX_DOOR_Y2, STAIR, STAIR_TREADS, STAIR_RECTS, STAIR_RAIL, stairTopAt, GABLE_SEGMENTS, GABLE_WIN_H,
   ROOF_BASE, ROOF_RIDGE_H, ROOF_LEN, ROOF_PITCH_DEG, ROOF_THICK, SCREED,
 } from './houseData.js'
 
@@ -595,7 +595,8 @@ function Bathroom() {
   )
 }
 
-// ── Staircase: 16 oak steps, closed painted body, oak handrail + balusters on the open side ──
+// ── Staircase: 16 open oak treads on two oak stringers per flight, open underneath (user, 2026-12-03);
+// oak handrail + balusters on the open side, the corner newels run down to the floor and carry the winders ──
 function Rod({ a, b, r = 0.022, color }) {
   const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b)
   const dir = B.clone().sub(A), len = dir.length()
@@ -607,15 +608,38 @@ function Rod({ a, b, r = 0.022, color }) {
   )
 }
 function Stair() {
-  const oak = '#b07a45', body = '#ece6da', BOARD = 0.04, RAIL = 0.9
-  const treads = useMemo(() => STAIR_TREADS.map(({ pts, top }) => {
-    const shape = new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(wx(x), -wz(y))))
-    return {
+  const oak = '#b07a45', BOARD = 0.05, RAIL = 0.9, SD = 0.26, ST = 0.045   // tread, rail, stringer depth/thickness
+  const { px: X, py: Y, w, going: g, rise, startX, endY, nLow, nWind } = STAIR
+  const { treads, stringers } = useMemo(() => {
+    const treads = STAIR_TREADS.map(({ pts, top }) => ({
       top,
-      body: new THREE.ExtrudeGeometry(shape, { depth: top - BOARD, bevelEnabled: false }),
-      board: new THREE.ExtrudeGeometry(shape, { depth: BOARD, bevelEnabled: false }),
+      board: new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(wx(x), -wz(y)))), { depth: BOARD, bevelEnabled: false }),
+    }))
+    // stringer = sloped plank in the flight's vertical plane, top edge through the treads' back-bottom corners,
+    // cut level at the floor. Shape coords: (u along the flight in world units, h).
+    const slope = rise / g
+    const plank = (u0, h0, u1) => {           // top line passes (u0, h0), rises toward u1; floor cut where h = 0
+      const dir = Math.sign(u1 - u0), uFloor = u0 - dir * h0 / slope, h1 = h0 + Math.abs(u1 - u0) * slope
+      const pts = h0 - SD > 0
+        ? [[u0, h0], [u1, h1], [u1, h1 - SD], [u0, h0 - SD]]
+        : [[uFloor, 0], [u1, h1], [u1, h1 - SD], [uFloor + dir * SD / slope, 0]]
+      return new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(([u, h]) => new THREE.Vector2(u, h))), { depth: ST, bevelEnabled: false })
     }
-  }), [])
+    const lowTop = STAIR_TREADS[0].top - BOARD               // under tread 1's back edge (x = startX − g)
+    const upTop = STAIR_TREADS[nLow + nWind].top - BOARD     // under the first upper tread's back edge (y = Y − g)
+    const low = plank(wx(startX - g), lowTop, wx(X))
+    const upFirst = upTop - slope * g                        // carried on to the winder edge y = Y
+    const up = plank(-wz(Y), upFirst, -wz(endY))
+    return {
+      treads,
+      stringers: [
+        { geo: low, pos: [0, 0, wz(Y)], rot: [0, 0, 0] },                       // wall side (bathroom)
+        { geo: low, pos: [0, 0, wz(Y + w) - ST], rot: [0, 0, 0] },              // open side
+        { geo: up, pos: [wx(X) - ST, 0, 0], rot: [0, Math.PI / 2, 0] },         // wall side (bathroom)
+        { geo: up, pos: [wx(X - w), 0, 0], rot: [0, Math.PI / 2, 0] },          // open side
+      ],
+    }
+  }, [])
   // rail height over a plan point = tread top + 90; nudge the path vertices onto their tread
   const rail = STAIR_RAIL.map(([x, y], i) => {
     const [nx, ny] = i === 0 ? [x - 0.02, y] : i === STAIR_RAIL.length - 1 ? [x + 0.02, y + 0.02] : [x + 0.02, y - 0.02]
@@ -631,17 +655,18 @@ function Stair() {
   }
   return (
     <group>
-      {treads.map((t, i) => <group key={i}>
-        <mesh geometry={t.body} rotation={[-Math.PI / 2, 0, 0]} castShadow receiveShadow>
-          <meshStandardMaterial color={body} roughness={0.8} />
-        </mesh>
-        <mesh geometry={t.board} rotation={[-Math.PI / 2, 0, 0]} position={[0, t.top - BOARD, 0]} castShadow receiveShadow>
+      {treads.map((t, i) => (
+        <mesh key={i} geometry={t.board} rotation={[-Math.PI / 2, 0, 0]} position={[0, t.top - BOARD, 0]} castShadow receiveShadow>
           <meshStandardMaterial color={oak} roughness={0.55} />
-        </mesh>
-      </group>)}
+        </mesh>))}
+      {stringers.map((s, i) => (
+        <mesh key={`s${i}`} geometry={s.geo} position={s.pos} rotation={s.rot} castShadow receiveShadow>
+          <meshStandardMaterial color={oak} roughness={0.6} />
+        </mesh>))}
       {rail.slice(1).map((b, i) => <Rod key={`r${i}`} a={[wx(rail[i].x), rail[i].h, wz(rail[i].y)]} b={[wx(b.x), b.h, wz(b.y)]} r={0.025} color={oak} />)}
       {rail.map((p, i) => {
-        const h0 = stairTopAt(...(i === 0 ? [p.x - 0.02, p.y] : i === rail.length - 1 ? [p.x + 0.02, p.y + 0.02] : [p.x + 0.02, p.y - 0.02]))
+        const h0 = i === 0 || i === rail.length - 1
+          ? stairTopAt(...(i === 0 ? [p.x - 0.02, p.y] : [p.x + 0.02, p.y + 0.02])) : 0
         return <mesh key={`n${i}`} position={[wx(p.x), (h0 + p.h + 0.04) / 2, wz(p.y)]} castShadow>
           <boxGeometry args={[0.07, p.h + 0.04 - h0, 0.07]} /><meshStandardMaterial color={oak} roughness={0.55} />
         </mesh>
