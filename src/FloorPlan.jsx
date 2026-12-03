@@ -231,10 +231,10 @@ export default function FloorPlan() {
             <text x={px(T.px - mid)} y={py(T.endY) - 5} textAnchor="middle" fontSize={9.5} fontWeight={600} fill={C.ink} fontFamily={FONT}>+{cm(T.top)}</text>
           </g>) })()}
 
-        {/* beam on top of the 198 wall, from the roof to the wall's end (dashed brown, above) */}
+        {/* beam on top of the 198 wall, roof to roof (dashed brown, above) */}
         <rect x={px(LOFT_BEAM.x1)} y={py(LOFT_BEAM.y1)} width={(LOFT_BEAM.x2 - LOFT_BEAM.x1) * S} height={(LOFT_BEAM.y2 - LOFT_BEAM.y1) * S}
               fill="none" stroke="#9c6b3c" strokeWidth={1.2} strokeDasharray="3 3" />
-        <text x={px(0.3)} y={py(LOFT_BEAM.y2) + 12} fontSize={9.5} fill="#9c6b3c" fontFamily={FONT}>gerenda a 198-as fal tetején</text>
+        <text x={px(0.3)} y={py(LOFT_BEAM.y2) + 12} fontSize={9.5} fill="#9c6b3c" fontFamily={FONT}>gerenda a 198-as fal tetején, végig a nappali oldalig</text>
         {/* loft (gallery) edge, dashed */}
         {(() => { const F = LOFT, h = F.hole; return (
           <polyline points={[[0, F.westY2], [h.x1, F.westY2], [h.x1, h.y1], [h.x2, h.y1], [h.x2, F.y2], [W, F.y2]].map(([x, y]) => `${px(x)},${py(y)}`).join(' ')}

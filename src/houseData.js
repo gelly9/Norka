@@ -159,8 +159,9 @@ export const STAIR_RAIL = [
 export const LOFT = { y1: 0, y2: STAIR.py, westY2: LW_Y2, top: STAIR.top, bottom: CEILING_H,
   hole: { x1: STAIR.px - STAIR.w, x2: STAIR.px, y1: STAIR.endY, y2: STAIR.py } }
 // Beam along the top of the 198 wall (user, 2026-12-03), carrying the loft edge behind the stair:
-// wall-wide, loft-slab deep, from the roof slope to the wall's end.
-export const LOFT_BEAM = { x1: 0, x2: LW_X2, y1: LW_Y1, y2: LW_Y2, h0: CEILING_H, h1: STAIR.top }
+// wall-wide, loft-slab deep, roof slope to roof slope: past the wall's end it spans on, free, beside
+// the stair to the living-room (sofa) side (user, 2026-12-03).
+export const LOFT_BEAM = { x1: 0, x2: W, y1: LW_Y1, y2: LW_Y2, h0: CEILING_H, h1: STAIR.top }
 export const LOFT_RECTS = [
   { id: 'loftMain', x1: 0, x2: W, y1: LOFT.y1, y2: LOFT.hole.y1 },
   { id: 'loftW', x1: 0, x2: LOFT.hole.x1, y1: LOFT.hole.y1, y2: LOFT.westY2 },   // behind the stair, to the 198 wall
