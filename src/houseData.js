@@ -195,13 +195,16 @@ export const CORNER_SHELF_RECT = {
 // Living room (reference photo, user 2026-12-02): cognac leather sofa with its back to the
 // slope on the 1098 side, as close as it goes: its 80 cm back top touches the roof (47 cm from the foot), grey rug,
 // round wooden coffee table, two armchairs facing the sofa, side table + lamp, floor lamp.
+// Whole set moved 60 cm toward the glass gable (user, 2026-12-03) so the stair foot (corridor side,
+// y 6.15–7.05) has a clear ~1 m landing in front of it instead of the side table and sofa end.
+const LIV_DY = 0.60
 export const LIVING = {
-  sofa:   { x1: W - 1.39, x2: W - 0.47, y1: 7.80, y2: 9.90 },
-  rug:    { x1: W - 3.85, x2: W - 1.20, y1: 7.40, y2: 10.30 },
-  table:  { x: W - 2.35, y: 8.85, r: 0.30 },
-  chairs: [{ x: W - 3.30, y: 8.05, rot: 0.35 }, { x: W - 3.30, y: 9.65, rot: -0.35 }],
-  side:   { x: W - 0.92, y: 7.52, r: 0.22 },
-  lamp:   { x: W - 0.97, y: 10.2 },
+  sofa:   { x1: W - 1.39, x2: W - 0.47, y1: 7.80 + LIV_DY, y2: 9.90 + LIV_DY },
+  rug:    { x1: W - 3.85, x2: W - 1.20, y1: 7.40 + LIV_DY, y2: 10.30 + LIV_DY },
+  table:  { x: W - 2.35, y: 8.85 + LIV_DY, r: 0.30 },
+  chairs: [{ x: W - 3.30, y: 8.05 + LIV_DY, rot: 0.35 }, { x: W - 3.30, y: 9.65 + LIV_DY, rot: -0.35 }],
+  side:   { x: W - 0.92, y: 7.52 + LIV_DY, r: 0.22 },
+  lamp:   { x: W - 0.97, y: 10.72 },                          // between the sofa end and the glass
 }
 export const LIVING_RECTS = [
   LIVING.sofa,
