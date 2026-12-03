@@ -237,7 +237,7 @@ export default function FloorPlan() {
         <text x={px(0.3)} y={py(LOFT_BEAM.y2) + 12} fontSize={9.5} fill="#9c6b3c" fontFamily={FONT}>gerenda a 198-as fal tetején, végig a nappali oldalig</text>
         {/* loft (gallery) edge, dashed */}
         {(() => { const F = LOFT, h = F.hole; return (
-          <polyline points={[[0, F.westY2], [h.x1, F.westY2], [h.x1, h.y1], [h.x2, h.y1], [h.x2, F.y2], [W, F.y2]].map(([x, y]) => `${px(x)},${py(y)}`).join(' ')}
+          <polyline points={[[0, F.westY2], [h.x1, F.westY2], [h.x1, h.y1], [h.x2, h.y1], [h.x2, F.y2], [STAIR.startX, F.y2], [STAIR.startX, F.westY2], [W, F.westY2]].map(([x, y]) => `${px(x)},${py(y)}`).join(' ')}
                     fill="none" stroke="#7c3aed" strokeWidth={1.4} strokeDasharray="7 4" />) })()}
         <text x={px(0.3)} y={py(LOFT.westY2) - 5} fontSize={9.5} fill="#7c3aed" fontFamily={FONT}>galéria széle +{cm(LOFT.top)}</text>
 
@@ -314,7 +314,7 @@ export default function FloorPlan() {
 
         {/* notes */}
         <g fontFamily={FONT} fontSize={11} fill={C.sub}>
-          <text x={ML} y={svgH - 124}>Galéria padló +{cm(STAIR.top)} (szaggatott): a folyosó végével egy vonalban, a konyhánál a lépcső mögött a 198-as fallal egy síkban; a lépcső felső 3 foka fölött nyitott.</text>
+          <text x={ML} y={svgH - 124}>Galéria padló +{cm(STAIR.top)} (szaggatott): mindkét oldalon a gerendáig (198-as fal síkja); a lépcső fölött nyitott.</text>
           <text x={ML} y={svgH - 106}>Hálószoba és folyosó ablaka: a padlótól {cm(CORRIDOR_WINDOW.sill)}, a plafontól {cm(CEILING_H - CORRIDOR_WINDOW.top)} cm (ablak {cm(CORRIDOR_WINDOW.top - CORRIDOR_WINDOW.sill)} magas).</text>
           <text x={ML} y={svgH - 88}>Alsó fal: végig ablak, {cm(GABLE_BEAM)} cm-es gerendák (barna) között, {cm(GABLE_WIN_H)} magas tokkal; a két szélső ferdén vágva a tető alatt.</text>
           <text x={ML} y={svgH - 70}>Belmagasság {cm(CEILING_H)} és ajtómagasság {cm(DOOR_H)} a 10 cm-es esztrich tetejétől mérve.</text>

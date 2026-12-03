@@ -166,6 +166,9 @@ export const LOFT_RECTS = [
   { id: 'loftMain', x1: 0, x2: W, y1: LOFT.y1, y2: LOFT.hole.y1 },
   { id: 'loftW', x1: 0, x2: LOFT.hole.x1, y1: LOFT.hole.y1, y2: LOFT.westY2 },   // behind the stair, to the 198 wall
   { id: 'loftE', x1: LOFT.hole.x2, x2: W, y1: LOFT.hole.y1, y2: LOFT.y2 },
+  // corridor side, past the stair foot: out to the beam as well (user, 2026-12-03); not over the
+  // lower flight, which needs the headroom
+  { id: 'loftSE', x1: STAIR.startX, x2: W, y1: LOFT.y2, y2: LOFT.westY2 },
 ]
 
 // Kitchen (user, 2026-12-01, reference photo): L-shape in the living area. Leg A along the
