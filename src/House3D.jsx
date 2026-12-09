@@ -6,7 +6,7 @@ import {
   OUTER_WALL as TO, W, L, CEILING_H, DOOR_H,
   ROOM1_W, ROOM1_D, VP_X, VP_T, VP_WALL_TOP, VP_DOOR_W, BOX_X1, BOX_X2, BOX_Y1, BOX_Y2,
   TOP_WINDOW, CORRIDOR_WINDOW, WINDOW_SILL, WINDOW_TOP,
-  INNER_WALL_RECTS, DOOR_LINTELS, BED, BED_HEAD_H, NIGHTSTANDS, MUDROOM, KITCHEN, KITCHEN_RECTS, CORNER_SHELF, CORNER_SHELF_RECT, LIVING, LIVING_RECTS, BATH, BATH_RECTS, BOX_DOOR_Y2, STAIR, STAIR_TREADS, STAIR_RECTS, STAIR_RAIL, STAIR_SCREEN_RECT, stairTopAt, LOFT, LOFT_RECTS, LOFT_BEAMS, COAT_RACK, COAT_RACK_RECT, roofHeightAt, GABLE_SEGMENTS, GABLE_WIN_H, GABLE_TRANSOM, GABLE_APEX,
+  INNER_WALL_RECTS, DOOR_LINTELS, BED, BED_HEAD_H, NIGHTSTANDS, MUDROOM, KITCHEN, KITCHEN_RECTS, CORNER_SHELF, CORNER_SHELF_RECT, LIVING, LIVING_RECTS, BATH, BATH_RECTS, BOX_DOOR_Y2, STAIR, STAIR_TREADS, STAIR_RECTS, STAIR_RAIL, STAIR_SCREEN_RECT, stairTopAt, LOFT, LOFT_RECTS, LOFT_BEAMS, COAT_RACK, COAT_RACK_RECT, roofHeightAt, GABLE_SEGMENTS, GABLE_WIN_H, GABLE_TRANSOM, GABLE_APEX, ENTRANCE_DOOR,
   ROOF_BASE, ROOF_RIDGE_H, ROOF_LEN, ROOF_PITCH_DEG, ROOF_THICK, SCREED,
 } from './houseData.js'
 
@@ -81,6 +81,13 @@ function GableWalls() {
           </group>
         )
       })}
+      {/* entrance door (middle bay): two leaves on an anthracite mullion, a pull handle on each */}
+      <Block x1={ENTRANCE_DOOR.mid - ENTRANCE_DOOR.mullion / 2} x2={ENTRANCE_DOOR.mid + ENTRANCE_DOOR.mullion / 2}
+             y1={L + 0.02} y2={L + TO - 0.02} h0={0} h1={ENTRANCE_DOOR.h} color="#3b3e42" />
+      {[-1, 1].map(s => [-0.03, TO + 0.03].map((dy, k) => (
+        <Block key={`hd${s}${k}`} x1={ENTRANCE_DOOR.mid + s * 0.10 - 0.015} x2={ENTRANCE_DOOR.mid + s * 0.10 + 0.015}
+               y1={L + dy - 0.015} y2={L + dy + 0.015} h0={0.75} h1={1.35} color="#2a2c2f" />
+      )))}
       {/* upper glass gable: beam like the living-room ones on the lower row, roof to roof; above it
           the outer bays (windows 9, 10) and the middle bay, up to the apex transom + ridge post (11, 12) */}
       <Block x1={X0} x2={X1} y1={L} y2={L + TO} h0={GABLE_TRANSOM.h0} h1={GABLE_TRANSOM.h1 - 0.021} color="#9c6b3c" />

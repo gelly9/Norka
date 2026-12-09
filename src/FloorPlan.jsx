@@ -3,7 +3,7 @@ import {
   ROOM1_W, ROOM1_D, CEILING_H, DOOR_H,
   HP_T, HP_LIVING_T, BATH_WALL, VP_X, VP_T, VP_STUB, CORRIDOR_W, VP_WALL_TOP, VP_DOOR_W, HP_Y, TOP_WINDOW, CORRIDOR_WINDOW,
   BOX, BOX_X1, BOX_X2, BOX_Y1, BOX_Y2, BOX_DOOR_Y1, BOX_DOOR_Y2, LW_X1, LW_X2, LW_Y1, LW_Y2,
-  INNER_WALL_RECTS, BED, NIGHTSTANDS, MUDROOM, KITCHEN, KITCHEN_RECTS, CORNER_SHELF, LIVING, BATH, GABLE_SEGMENTS, GABLE_BEAM, GABLE_WIN_H, GABLE_TRANSOM,
+  INNER_WALL_RECTS, BED, NIGHTSTANDS, MUDROOM, KITCHEN, KITCHEN_RECTS, CORNER_SHELF, LIVING, BATH, GABLE_SEGMENTS, GABLE_BEAM, GABLE_WIN_H, GABLE_TRANSOM, ENTRANCE_DOOR,
   STAIR, STAIR_TREADS, STAIR_RAIL, LOFT, LOFT_BEAM, LOFT_BEAMS, COAT_RACK,
 } from './houseData.js'
 
@@ -130,6 +130,7 @@ export default function FloorPlan() {
               <line key={f} x1={px(g.x1)} x2={px(g.x2)} y1={py(L + TO * f)} y2={py(L + TO * f)}
                     stroke={C.opening} strokeWidth={1.5} />
             ))}
+            {i === 4 && <R x1={ENTRANCE_DOOR.mid - ENTRANCE_DOOR.mullion / 2} y1={L} x2={ENTRANCE_DOOR.mid + ENTRANCE_DOOR.mullion / 2} y2={L + TO} fill="#3b3e42" />}
           </g>
         ) : g.type === 'beam' ? <R key={i} x1={g.x1} y1={L} x2={g.x2} y2={L + TO} fill="#8b6b4a" /> : null)}
 

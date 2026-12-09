@@ -318,3 +318,8 @@ export const GABLE_UPPER_WINDOWS = [
   { id: 9, w: 1.24, h: 2.225 }, { id: 10, w: 1.22, h: 2.225 },
   { id: 11, w: 0.73, h: 1.28 }, { id: 12, w: 0.73, h: 1.28 },
 ]
+
+// Entrance door = the middle bay of the lower row (offer window 4: 1800 × 2570, two 900 leaves on a
+// mullion, anthracite) — split in two (user, 2026-12-09)
+const ENTRY_BAY = GABLE_SEGMENTS[4]
+export const ENTRANCE_DOOR = { x1: ENTRY_BAY.x1, x2: ENTRY_BAY.x2, mid: (ENTRY_BAY.x1 + ENTRY_BAY.x2) / 2, mullion: 0.07, h: GABLE_WIN_H }
