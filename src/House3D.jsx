@@ -6,7 +6,7 @@ import {
   OUTER_WALL as TO, W, L, CEILING_H, DOOR_H,
   ROOM1_W, ROOM1_D, VP_X, VP_T, VP_WALL_TOP, VP_DOOR_W, BOX_X1, BOX_X2, BOX_Y1, BOX_Y2,
   TOP_WINDOW, CORRIDOR_WINDOW, WINDOW_SILL, WINDOW_TOP,
-  INNER_WALL_RECTS, DOOR_LINTELS, BED, BED_HEAD_H, NIGHTSTANDS, MUDROOM, KITCHEN, KITCHEN_RECTS, CORNER_SHELF, CORNER_SHELF_RECT, LIVING, LIVING_RECTS, BATH, BATH_RECTS, BOX_DOOR_Y2, STAIR, STAIR_TREADS, STAIR_RECTS, STAIR_RAIL, STAIR_SCREEN_RECT, stairTopAt, LOFT, LOFT_RECTS, LOFT_BEAMS, COAT_RACK, COAT_RACK_RECT, roofHeightAt, GABLE_SEGMENTS, GABLE_WIN_H,
+  INNER_WALL_RECTS, DOOR_LINTELS, BED, BED_HEAD_H, NIGHTSTANDS, MUDROOM, KITCHEN, KITCHEN_RECTS, CORNER_SHELF, CORNER_SHELF_RECT, LIVING, LIVING_RECTS, BATH, BATH_RECTS, BOX_DOOR_Y2, STAIR, STAIR_TREADS, STAIR_RECTS, STAIR_RAIL, STAIR_SCREEN_RECT, stairTopAt, LOFT, LOFT_RECTS, LOFT_BEAMS, COAT_RACK, COAT_RACK_RECT, roofHeightAt, GABLE_SEGMENTS, GABLE_WIN_H, GABLE_TRANSOM, GABLE_APEX,
   ROOF_BASE, ROOF_RIDGE_H, ROOF_LEN, ROOF_PITCH_DEG, ROOF_THICK, SCREED,
 } from './houseData.js'
 
@@ -71,7 +71,7 @@ function GableWalls() {
       {GABLE_SEGMENTS.map((g, i) => {
         const x1 = i === 0 ? X0 : g.x1, x2 = i === GABLE_SEGMENTS.length - 1 ? X1 : g.x2
         if (g.type === 'wall') return <Block key={i} x1={x1} x2={x2} y1={L} y2={L + TO} h0={h0} color={c} />
-        if (g.type === 'beam') return <Block key={i} x1={x1} x2={x2} y1={L} y2={L + TO} h0={h0} color="#8b6b4a" />
+        if (g.type === 'beam') return <Block key={i} x1={x1} x2={x2} y1={L} y2={L + TO} h0={h0} h1={ROOF_RIDGE_H} color="#8b6b4a" />
         return (
           <group key={i}>
             <Block x1={x1} x2={x2} y1={L} y2={L + TO} h0={h0} h1={0} color={c} />
@@ -81,6 +81,15 @@ function GableWalls() {
           </group>
         )
       })}
+      {/* upper glass gable: beam like the living-room ones on the lower row, roof to roof; above it
+          the outer bays (windows 9, 10) and the middle bay, up to the apex transom + ridge post (11, 12) */}
+      <Block x1={X0} x2={X1} y1={L} y2={L + TO} h0={GABLE_TRANSOM.h0} h1={GABLE_TRANSOM.h1 - 0.021} color="#9c6b3c" />
+      <Block x1={X0} x2={X1} y1={L + TO / 2 - 0.01} y2={L + TO / 2 + 0.01} h0={GABLE_TRANSOM.h1 - 0.021} h1={ROOF_RIDGE_H}
+             color="#9cc7e0" opacity={0.35} />
+      <Block x1={GABLE_SEGMENTS[3].x2} x2={GABLE_SEGMENTS[5].x1} y1={L} y2={L + TO}
+             h0={GABLE_APEX.transomH0} h1={GABLE_APEX.transomH1} color="#8b6b4a" />
+      <Block x1={GABLE_APEX.postX1} x2={GABLE_APEX.postX2} y1={L} y2={L + TO}
+             h0={GABLE_APEX.transomH1} h1={ROOF_RIDGE_H} color="#8b6b4a" />
     </group>
   )
 }

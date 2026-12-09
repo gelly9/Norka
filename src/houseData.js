@@ -297,3 +297,24 @@ export const ROOF_RIDGE_H = (W / 2) * TAN            // inner ridge above the fl
 // Outer foot-to-foot width at the screed bottom
 export const ROOF_BASE = W + 2 * (SCREED / TAN + ROOF_THICK / Math.sin((ROOF_PITCH_DEG * Math.PI) / 180))
 export const ROOF_LEN = L + 2 * OUTER_WALL           // follows the house (gable to gable)
+
+// ── Glass gable, upper part (user, 2026-12-09; offer "319 Andras", windows 9–12) ──
+// On top of the lower window row: a beam like the living-room ones (LOFT_BEAM profile, 250 → 272),
+// roof slope to roof slope. The 12 cm vertical beams run on up to the roof (only the inner two reach
+// above the transom). Outer bays: triangles 9 (124 × 222.5, left) and 10 (122 × 222.5, right).
+// Apex: 12 cm ridge post with triangles 11 + 12 (73 × 128) either side, standing on a 12 cm transom;
+// with that post the offer's 738.7 bottom width falls out exactly. Middle bay below it: glazed (no size yet).
+export const GABLE_TRANSOM = { h0: GABLE_WIN_H, h1: GABLE_WIN_H + (LOFT_BEAM.h1 - LOFT_BEAM.h0) }
+export const GABLE_APEX_WIN_H = 1.28
+const APEX_POST_HALF = GABLE_BEAM / 2
+export const GABLE_APEX = {
+  postX1: W / 2 - APEX_POST_HALF, postX2: W / 2 + APEX_POST_HALF,
+  transomH1: ROOF_RIDGE_H - APEX_POST_HALF * TAN - GABLE_APEX_WIN_H,   // ≈ 533: bottom of windows 11/12
+}
+GABLE_APEX.transomH0 = GABLE_APEX.transomH1 - GABLE_BEAM
+GABLE_APEX.winW = (ROOF_RIDGE_H - GABLE_APEX.transomH1) / TAN - APEX_POST_HALF   // ≈ 0.739 (offer: 738.7)
+// Upper windows from the offer (frame sizes, m), drawn as the bays they fill
+export const GABLE_UPPER_WINDOWS = [
+  { id: 9, w: 1.24, h: 2.225 }, { id: 10, w: 1.22, h: 2.225 },
+  { id: 11, w: 0.73, h: 1.28 }, { id: 12, w: 0.73, h: 1.28 },
+]

@@ -3,7 +3,7 @@ import {
   ROOM1_W, ROOM1_D, CEILING_H, DOOR_H,
   HP_T, HP_LIVING_T, BATH_WALL, VP_X, VP_T, VP_STUB, CORRIDOR_W, VP_WALL_TOP, VP_DOOR_W, HP_Y, TOP_WINDOW, CORRIDOR_WINDOW,
   BOX, BOX_X1, BOX_X2, BOX_Y1, BOX_Y2, BOX_DOOR_Y1, BOX_DOOR_Y2, LW_X1, LW_X2, LW_Y1, LW_Y2,
-  INNER_WALL_RECTS, BED, NIGHTSTANDS, MUDROOM, KITCHEN, KITCHEN_RECTS, CORNER_SHELF, LIVING, BATH, GABLE_SEGMENTS, GABLE_BEAM, GABLE_WIN_H,
+  INNER_WALL_RECTS, BED, NIGHTSTANDS, MUDROOM, KITCHEN, KITCHEN_RECTS, CORNER_SHELF, LIVING, BATH, GABLE_SEGMENTS, GABLE_BEAM, GABLE_WIN_H, GABLE_TRANSOM,
   STAIR, STAIR_TREADS, STAIR_RAIL, LOFT, LOFT_BEAM, LOFT_BEAMS, COAT_RACK,
 } from './houseData.js'
 
@@ -324,7 +324,7 @@ export default function FloorPlan() {
         <g fontFamily={FONT} fontSize={11} fill={C.sub}>
           <text x={ML} y={svgH - 124}>Galéria padló +{cm(STAIR.top)} (szaggatott): mindkét oldalon a gerendáig (198-as fal síkja); a lépcső fölött nyitott, kivéve az alsó {LOFT.overSteps} fokot (belmagasság az {LOFT.overSteps}. fok fölött {cm(LOFT.bottom - LOFT.overSteps * STAIR.rise)}).</text>
           <text x={ML} y={svgH - 106}>Hálószoba és folyosó ablaka: a padlótól {cm(CORRIDOR_WINDOW.sill)}, a plafontól {cm(CEILING_H - CORRIDOR_WINDOW.top)} cm (ablak {cm(CORRIDOR_WINDOW.top - CORRIDOR_WINDOW.sill)} magas).</text>
-          <text x={ML} y={svgH - 88}>Alsó fal: végig ablak, {cm(GABLE_BEAM)} cm-es gerendák (barna) között, {cm(GABLE_WIN_H)} magas tokkal; a két szélső ferdén vágva a tető alatt.</text>
+          <text x={ML} y={svgH - 88}>Üvegfal: alsó sor {cm(GABLE_WIN_H)} magas, {cm(GABLE_BEAM)} cm-es gerendák között; fölötte gerenda ({cm(GABLE_TRANSOM.h0)}–{cm(GABLE_TRANSOM.h1)}), felette a 9–12. ablak a tetőig.</text>
           <text x={ML} y={svgH - 70}>Belmagasság {cm(CEILING_H)} és ajtómagasság {cm(DOOR_H)} a 10 cm-es esztrich tetejétől mérve.</text>
           <text x={ML} y={svgH - 52}>Tető: A-frame, 60° — a hosszanti oldalfalak maga a tető, az esztrich aljáig fut le.</text>
           <text x={ML} y={svgH - 34} fill={C.unsure}>Narancs: a rajzról nem egyértelmű, egyeztetni kell.</text>
