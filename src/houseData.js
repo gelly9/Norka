@@ -234,6 +234,16 @@ export const LIVING = {
   side:   { x: W - 0.92, y: 7.52 + LIV_DY, r: 0.22 },
   lamp:   { x: W - 0.97, y: 10.72 },                          // between the sofa end and the glass
 }
+// Pellet stove (user, 2026-12-17): BlauTech MS-SP-8, 8 kW hot air, olive green ("verde oliv"),
+// black top cover. 515 W × 524 D × 1065 H, Ø80 flue at the back (height not published: assumed 30).
+// In front of the 198 wall on the living-room side, centered, 25 cm off the wall (maker's rear clearance).
+export const STOVE = { w: 0.515, d: 0.524, h: 1.065, gap: 0.25, flueH: 0.30, flueD: 0.08 }
+STOVE.x1 = (LW_X1 + LW_X2) / 2 - STOVE.w / 2
+STOVE.x2 = STOVE.x1 + STOVE.w
+STOVE.y1 = LW_Y2 + STOVE.gap
+STOVE.y2 = STOVE.y1 + STOVE.d
+export const STOVE_RECT = { x1: STOVE.x1, x2: STOVE.x2, y1: LW_Y2, y2: STOVE.y2 }   // incl. the flue behind it
+
 export const LIVING_RECTS = [
   LIVING.sofa,
   ...LIVING.chairs.map(c => ({ x1: c.x - 0.38, x2: c.x + 0.38, y1: c.y - 0.38, y2: c.y + 0.38 })),

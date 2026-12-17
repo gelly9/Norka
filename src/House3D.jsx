@@ -6,7 +6,7 @@ import {
   OUTER_WALL as TO, W, L, CEILING_H, DOOR_H,
   ROOM1_W, ROOM1_D, VP_X, VP_T, VP_WALL_TOP, VP_DOOR_W, BOX_X1, BOX_X2, BOX_Y1, BOX_Y2,
   TOP_WINDOW, CORRIDOR_WINDOW, WINDOW_SILL, WINDOW_TOP,
-  INNER_WALL_RECTS, DOOR_LINTELS, BED, BED_HEAD_H, NIGHTSTANDS, MUDROOM, KITCHEN, KITCHEN_RECTS, CORNER_SHELF, CORNER_SHELF_RECT, LIVING, LIVING_RECTS, BATH, BATH_RECTS, BOX_DOOR_Y2, STAIR, STAIR_TREADS, STAIR_RECTS, STAIR_RAIL, STAIR_SCREEN_RECT, STAIR_POST, STAIR_POST_RECT, stairTopAt, LOFT, LOFT_RECTS, LOFT_BEAMS, COAT_RACK, COAT_RACK_RECT, roofHeightAt, GABLE_SEGMENTS, GABLE_WIN_H, GABLE_TRANSOM, GABLE_APEX, ENTRANCE_DOOR,
+  INNER_WALL_RECTS, DOOR_LINTELS, BED, BED_HEAD_H, NIGHTSTANDS, MUDROOM, KITCHEN, KITCHEN_RECTS, CORNER_SHELF, CORNER_SHELF_RECT, LIVING, LIVING_RECTS, BATH, BATH_RECTS, BOX_DOOR_Y2, STAIR, STAIR_TREADS, STAIR_RECTS, STAIR_RAIL, STAIR_SCREEN_RECT, STAIR_POST, STAIR_POST_RECT, STOVE, STOVE_RECT, stairTopAt, LOFT, LOFT_RECTS, LOFT_BEAMS, COAT_RACK, COAT_RACK_RECT, roofHeightAt, GABLE_SEGMENTS, GABLE_WIN_H, GABLE_TRANSOM, GABLE_APEX, ENTRANCE_DOOR,
   ROOF_BASE, ROOF_RIDGE_H, ROOF_LEN, ROOF_PITCH_DEG, ROOF_THICK, SCREED,
 } from './houseData.js'
 
@@ -611,6 +611,41 @@ function Bathroom() {
   )
 }
 
+// ── Pellet stove: BlauTech MS-SP-8, olive green body, black top cover, front faces the glass gable (+y) ──
+function Stove() {
+  const { x1, x2, y1, y2, h, w, flueH, flueD } = STOVE
+  const OLIVE = '#59623f', BLACK = '#1c1c1c', xm = (x1 + x2) / 2, f = y2          // f = front face
+  const COL = 0.085                                                                 // front side columns
+  const dx0 = xm - 0.15, dx1 = xm + 0.15, dh0 = 0.44, dh1 = 0.84, FR = 0.035       // door + frame width
+  return (
+    <group>
+      <KBox x1={x1 + 0.02} x2={x2 - 0.02} y1={y1 + 0.02} y2={f - 0.02} h0={0} h1={0.03} color={BLACK} />                 {/* plinth */}
+      <KBox x1={x1} x2={x2} y1={y1} y2={f - 0.012} h0={0.03} h1={h - 0.02} color={OLIVE} rough={0.45} />                  {/* body */}
+      <KBox x1={x1} x2={x1 + COL} y1={f - 0.012} y2={f} h0={0.03} h1={h - 0.02} color={OLIVE} rough={0.45} />             {/* side columns */}
+      <KBox x1={x2 - COL} x2={x2} y1={f - 0.012} y2={f} h0={0.03} h1={h - 0.02} color={OLIVE} rough={0.45} />
+      <KBox x1={x1 - 0.004} x2={x2 + 0.004} y1={y1 - 0.004} y2={f + 0.004} h0={h - 0.02} h1={h} color={BLACK} rough={0.4} /> {/* top cover */}
+      <KBox x1={xm - 0.15} x2={xm + 0.15} y1={f - 0.013} y2={f - 0.008} h0={0.92} h1={1.02} color={BLACK} />              {/* hot-air grille */}
+      {[0, 1, 2, 3, 4, 5].map(i => <KBox key={i} x1={xm - 0.145} x2={xm + 0.145} y1={f - 0.008} y2={f - 0.004}
+        h0={0.93 + i * 0.015} h1={0.937 + i * 0.015} color="#3a3a3a" />)}
+      <KBox x1={xm - 0.06} x2={xm + 0.06} y1={f - 0.012} y2={f - 0.009} h0={0.87} h1={0.885} color="#2b2b2b" />           {/* logo */}
+      {/* door: black frame around dark glass, firebox with flame behind it */}
+      <KBox x1={dx0} x2={dx1} y1={f - 0.012} y2={f - 0.006} h0={dh0} h1={dh1} color="#0d0d0d" />                         {/* firebox back */}
+      <mesh position={[wx(xm), dh0 + 0.12, wz(f - 0.002)]} scale={[1, 1, 0.1]}><coneGeometry args={[0.035, 0.14, 10]} />
+        <meshStandardMaterial color="#ff9a3c" emissive="#ff7a1a" emissiveIntensity={1.4} /></mesh>
+      <KBox x1={xm - 0.05} x2={xm + 0.05} y1={f - 0.006} y2={f - 0.001} h0={dh0 + 0.04} h1={dh0 + 0.055} color="#552" emissive="#ff4a10" />
+      <KBox x1={dx0 + FR} x2={dx1 - FR} y1={f + 0.008} y2={f + 0.011} h0={dh0 + FR} h1={dh1 - FR} color="#202020" opacity={0.45} rough={0.05} />
+      <KBox x1={dx0} x2={dx1} y1={f - 0.006} y2={f + 0.014} h0={dh0} h1={dh0 + FR} color={BLACK} />
+      <KBox x1={dx0} x2={dx1} y1={f - 0.006} y2={f + 0.014} h0={dh1 - FR} h1={dh1} color={BLACK} />
+      <KBox x1={dx0} x2={dx0 + FR} y1={f - 0.006} y2={f + 0.014} h0={dh0} h1={dh1} color={BLACK} />
+      <KBox x1={dx1 - FR} x2={dx1} y1={f - 0.006} y2={f + 0.014} h0={dh0} h1={dh1} color={BLACK} />
+      <KBox x1={dx1 - 0.012} x2={dx1 - 0.004} y1={f + 0.014} y2={f + 0.026} h0={dh0 + 0.12} h1={dh1 - 0.12} color="#8a8a8a" rough={0.3} /> {/* handle */}
+      {/* Ø80 flue: out the back, tee, then up through the roof (clipped at the roof's inner face) */}
+      <Rod a={[wx(xm), flueH, wz(y1)]} b={[wx(xm), flueH, wz(y1 - 0.12)]} r={flueD / 2} color={BLACK} />
+      <Rod a={[wx(xm), flueH - 0.12, wz(y1 - 0.12)]} b={[wx(xm), ROOF_RIDGE_H + 1, wz(y1 - 0.12)]} r={flueD / 2} color={BLACK} clip />
+    </group>
+  )
+}
+
 // ── Staircase: 16 open oak treads on two oak stringers per flight, open underneath (user, 2026-12-03);
 // open side: oak bars floor to ceiling with a handrail on them, none on the steps in line with the corridor ──
 function Rod({ a, b, r = 0.022, color, clip = false }) {
@@ -908,6 +943,7 @@ function Scene({ roof, loft, walk, walkInput, isTouch }) {
       <Bathroom />
       <CoatRack />
       <Stair />
+      <Stove />
       {loft && <Loft />}
       {/* beams: on top of the 198 wall + two more toward the entrance gable (structural: shown even with the loft floor hidden); 5 mm proud of the slab */}
       {LOFT_BEAMS.map((b, i) => <Block key={`beam${i}`} x1={b.x1} x2={b.x2} y1={b.y1 - 0.005} y2={b.y2 + 0.005}
@@ -957,7 +993,7 @@ function walkSupport(x, y, h, loft = true) {
   if (roofHeightAt(x) < nh + EYE + 0.12) return null
   if (nh < CEILING_H) {
     const rects = nh < 0.5
-      ? [...INNER_WALL_RECTS, BED, ...NIGHTSTANDS, MUDROOM, ...KITCHEN_RECTS, CORNER_SHELF_RECT, ...LIVING_RECTS, ...BATH_RECTS, COAT_RACK_RECT, STAIR_SCREEN_RECT, STAIR_POST_RECT]
+      ? [...INNER_WALL_RECTS, BED, ...NIGHTSTANDS, MUDROOM, ...KITCHEN_RECTS, CORNER_SHELF_RECT, ...LIVING_RECTS, ...BATH_RECTS, COAT_RACK_RECT, STAIR_SCREEN_RECT, STAIR_POST_RECT, STOVE_RECT]
       : INNER_WALL_RECTS
     for (const r of rects) {
       const nx = Math.max(r.x1, Math.min(x, r.x2)), ny = Math.max(r.y1, Math.min(y, r.y2))
