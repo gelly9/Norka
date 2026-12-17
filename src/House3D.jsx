@@ -702,7 +702,7 @@ function Rod({ a, b, r = 0.022, color, clip = false }) {
 function Stair() {
   const oak = '#b07a45', BOARD = 0.05, SD = 0.26, ST = 0.045   // tread, stringer depth/thickness
   const { px: X, py: Y, w, going: g, rise, startX, endY, nLow, nWind } = STAIR
-  const { treads, stringers } = useMemo(() => {
+  const { treads, stringers, level } = useMemo(() => {
     const treads = STAIR_TREADS.map(({ pts, top }) => ({
       top,
       board: new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(wx(x), -wz(y)))), { depth: BOARD, bevelEnabled: false }),
@@ -722,23 +722,24 @@ function Stair() {
     const low = plank(wx(startX - g), lowTop, wx(X))
     const upFirst = upTop - slope * g                        // carried on to the winder edge y = Y
     const up = plank(-wz(Y), upFirst, -wz(endY))
-    // open-side boards round the winders (user, 2026-12-17): carry the lower flight's open stringer on along
-    // the winders' south edge to the corner, then up their west edge to the upper flight's open stringer,
-    // so the thick boards close the frame all the way round. Straight between the two stringer ends.
-    const hLow = nLow * rise - BOARD, hUp = (nLow + nWind) * rise - BOARD, hC = (nLow + nWind / 2) * rise - BOARD
-    const board = (u0, h0, u1, h1) => new THREE.ExtrudeGeometry(new THREE.Shape(
-      [[u0, h0], [u1, h1], [u1, h1 - SD], [u0, h0 - SD]].map(([u, h]) => new THREE.Vector2(u, h))), { depth: ST, bevelEnabled: false })
-    const windS = board(wx(X - w), hC, wx(X), hLow)
-    const windW = board(-wz(Y + w), hC, -wz(Y), hUp)
+    // open side round the winders (user, 2026-12-17): each flight's open stringer runs on until its top reaches
+    // the underside of the first winder (hW), then a LEVEL board of the same 26 × 4.5 section carries on to the
+    // corner, so the frame closes all round with one section and as much of it horizontal as possible.
+    const hW = (nLow + 1) * rise - BOARD
+    const lowOpen = plank(wx(startX - g), lowTop, wx(X - g))              // top reaches hW at x = X − g
+    const dY = (nWind - 1) * g                                             // upper stringer: top hW at y = Y + dY
+    const upOpen = plank(-wz(Y + dY), upFirst - slope * dY, -wz(endY))
+    const level = [
+      { x1: X - w, x2: X - g, y1: Y + w - ST, y2: Y + w },                // south edge
+      { x1: X - w, x2: X - w + ST, y1: Y + dY, y2: Y + w - ST },          // west edge
+    ].map(r => ({ ...r, h0: hW - SD, h1: hW }))
     return {
-      treads,
+      treads, level,
       stringers: [
         { geo: low, pos: [0, 0, wz(Y)], rot: [0, 0, 0] },                       // wall side (bathroom)
-        { geo: low, pos: [0, 0, wz(Y + w) - ST], rot: [0, 0, 0] },              // open side
+        { geo: lowOpen, pos: [0, 0, wz(Y + w) - ST], rot: [0, 0, 0] },          // open side
         { geo: up, pos: [wx(X) - ST, 0, 0], rot: [0, Math.PI / 2, 0] },         // wall side (bathroom)
-        { geo: up, pos: [wx(X - w), 0, 0], rot: [0, Math.PI / 2, 0] },          // open side
-        { geo: windS, pos: [0, 0, wz(Y + w) - ST], rot: [0, 0, 0] },            // winders, south edge
-        { geo: windW, pos: [wx(X - w), 0, 0], rot: [0, Math.PI / 2, 0] },       // winders, west edge
+        { geo: upOpen, pos: [wx(X - w), 0, 0], rot: [0, Math.PI / 2, 0] },      // open side
       ],
     }
   }, [])
@@ -751,6 +752,10 @@ function Stair() {
       {stringers.map((s, i) => (
         <mesh key={`s${i}`} geometry={s.geo} position={s.pos} rotation={s.rot} castShadow receiveShadow>
           <meshStandardMaterial color={oak} roughness={0.6} />
+        </mesh>))}
+      {level.map((r, i) => (
+        <mesh key={`lv${i}`} position={[wx((r.x1 + r.x2) / 2), (r.h0 + r.h1) / 2, wz((r.y1 + r.y2) / 2)]} castShadow receiveShadow>
+          <boxGeometry args={[r.x2 - r.x1, r.h1 - r.h0, r.y2 - r.y1]} /><meshStandardMaterial color={oak} roughness={0.6} />
         </mesh>))}
       {/* slat screen: floor to 250 (ceiling / loft underside) */}
       {STAIR_SLATS.map((t, i) => { const h = CEILING_H; return (
