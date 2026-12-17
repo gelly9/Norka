@@ -6,7 +6,7 @@ import {
   OUTER_WALL as TO, W, L, CEILING_H, DOOR_H,
   ROOM1_W, ROOM1_D, VP_X, VP_T, VP_WALL_TOP, VP_DOOR_W, BOX_X1, BOX_X2, BOX_Y1, BOX_Y2,
   TOP_WINDOW, CORRIDOR_WINDOW, WINDOW_SILL, WINDOW_TOP,
-  INNER_WALL_RECTS, DOOR_LINTELS, BED, BED_HEAD_H, NIGHTSTANDS, MUDROOM, KITCHEN, KITCHEN_RECTS, CORNER_SHELF, CORNER_SHELF_RECT, LIVING, LIVING_RECTS, BATH, BATH_RECTS, BOX_DOOR_Y2, STAIR, STAIR_TREADS, STAIR_RECTS, STAIR_RAIL, STAIR_SCREEN_RECT, STAIR_POST, STAIR_POST_RECT, STOVE, STOVE_RECT, stairTopAt, LOFT, LOFT_RECTS, LOFT_BEAMS, COAT_RACK, COAT_RACK_RECT, roofHeightAt, GABLE_SEGMENTS, GABLE_WIN_H, GABLE_TRANSOM, GABLE_APEX, ENTRANCE_DOOR,
+  INNER_WALL_RECTS, DOOR_LINTELS, INTERIOR_DOORS, DOOR_FRAME, DOOR_CASING, DOOR_LEAF_T, BED, BED_HEAD_H, NIGHTSTANDS, MUDROOM, KITCHEN, KITCHEN_RECTS, CORNER_SHELF, CORNER_SHELF_RECT, LIVING, LIVING_RECTS, BATH, BATH_RECTS, BOX_DOOR_Y2, STAIR, STAIR_TREADS, STAIR_RECTS, STAIR_RAIL, STAIR_SCREEN_RECT, STAIR_POST, STAIR_POST_RECT, STOVE, STOVE_RECT, stairTopAt, LOFT, LOFT_RECTS, LOFT_BEAMS, COAT_RACK, COAT_RACK_RECT, roofHeightAt, GABLE_SEGMENTS, GABLE_WIN_H, GABLE_TRANSOM, GABLE_APEX, ENTRANCE_DOOR,
   ROOF_BASE, ROOF_RIDGE_H, ROOF_LEN, ROOF_PITCH_DEG, ROOF_THICK, SCREED,
 } from './houseData.js'
 
@@ -611,6 +611,47 @@ function Bathroom() {
   )
 }
 
+// ── Interior door (BestImp G01 style, dark brown): frame lining + casings in the opening, leaf open 90°
+// toward −x, hinged on the frame at d.hy. Leaf: 5 frosted strips between ~15 % stiles, lever handle + key. ──
+function InteriorDoor({ d }) {
+  const BROWN = '#4a3121', BROWN_D = '#3b2619', GLASS = '#e8ece8', STEEL = '#b9bcc0'
+  const { x1, x2, y1, y2, leafW, leafH, hy } = d, F = DOOR_FRAME, CA = DOOR_CASING, T = DOOR_LEAF_T, H = DOOR_H
+  const lx0 = x1 - leafW, lx1 = x1                     // leaf spans x (open), at y = hy
+  const stile = leafW * 0.15, sh = 0.05                // strip inset, strip height
+  const strips = [0.125, 0.32, 0.52, 0.72, 0.915].map(f => leafH * (1 - f))
+  const free = lx0 + 0.06                              // handle near the free edge
+  return (
+    <group>
+      {/* frame lining: two jambs + head, full wall depth */}
+      <KBox x1={x1} x2={x2} y1={y1} y2={y1 + F} h0={0} h1={H} color={BROWN_D} rough={0.5} />
+      <KBox x1={x1} x2={x2} y1={y2 - F} y2={y2} h0={0} h1={H} color={BROWN_D} rough={0.5} />
+      <KBox x1={x1} x2={x2} y1={y1} y2={y2} h0={H - F} h1={H} color={BROWN_D} rough={0.5} />
+      {/* casings on both wall faces */}
+      {[[x1 - 0.012, x1], [x2, x2 + 0.012]].map(([a, b], i) => (
+        <group key={i}>
+          <KBox x1={a} x2={b} y1={y1 - CA + F} y2={y1 + F} h0={0} h1={H + CA - F} color={BROWN} rough={0.5} />
+          <KBox x1={a} x2={b} y1={y2 - F} y2={y2 + CA - F} h0={0} h1={H + CA - F} color={BROWN} rough={0.5} />
+          <KBox x1={a} x2={b} y1={y1 - CA + F} y2={y2 + CA - F} h0={H - F} h1={H + CA - F} color={BROWN} rough={0.5} />
+        </group>))}
+      {/* leaf, with the glass strips through it */}
+      <KBox x1={lx0} x2={lx1} y1={hy - T / 2} y2={hy + T / 2} h0={0.01} h1={leafH} color={BROWN} rough={0.55} />
+      {strips.map((h, i) => <KBox key={i} x1={lx0 + stile} x2={lx1 - stile} y1={hy - T / 2 - 0.002} y2={hy + T / 2 + 0.002}
+        h0={h - sh / 2} h1={h + sh / 2} color={GLASS} rough={0.2} opacity={0.85} />)}
+      {/* 3 hinges on the frame side */}
+      {[0.2, leafH / 2, leafH - 0.2].map((h, i) => <KBox key={`h${i}`} x1={x1 - 0.008} x2={x1 + 0.004} y1={hy - 0.012} y2={hy + 0.012}
+        h0={h - 0.05} h1={h + 0.05} color={STEEL} rough={0.3} />)}
+      {/* lever handles + escutcheons on both faces, key below */}
+      {[-1, 1].map(sd => (
+        <group key={sd}>
+          <KBox x1={free - 0.02} x2={free + 0.02} y1={hy + sd * T / 2} y2={hy + sd * (T / 2 + 0.008)} h0={0.92} h1={1.10} color={STEEL} rough={0.3} />
+          <KBox x1={free - 0.005} x2={free + 0.12} y1={hy + sd * (T / 2 + 0.045)} y2={hy + sd * (T / 2 + 0.065)} h0={1.03} h1={1.05} color={STEEL} rough={0.3} />
+          <KBox x1={free - 0.008} x2={free + 0.008} y1={hy + sd * T / 2} y2={hy + sd * (T / 2 + 0.05)} h0={1.03} h1={1.05} color={STEEL} rough={0.3} />
+          <KBox x1={free - 0.006} x2={free + 0.006} y1={hy + sd * (T / 2 + 0.008)} y2={hy + sd * (T / 2 + 0.012)} h0={0.94} h1={0.97} color="#222" />
+        </group>))}
+    </group>
+  )
+}
+
 // ── Pellet stove: BlauTech MS-SP-8, olive green body, black top cover, front faces the glass gable (+y) ──
 function Stove() {
   const { x1, x2, y1, y2, h, w, flueH, flueD } = STOVE
@@ -933,6 +974,7 @@ function Scene({ roof, loft, walk, walkInput, isTouch }) {
       <GableWalls />
       {INNER_WALL_RECTS.map(({ id, ...r }) => <Block key={id} {...r} />)}
       {DOOR_LINTELS.map(({ id, ...r }) => <Block key={id} {...r} h0={DOOR_H} />)}
+      {INTERIOR_DOORS.map(d => <InteriorDoor key={d.id} d={d} />)}
 
       {roof && <Roof inside={walk} />}
       <Bed />
@@ -993,7 +1035,7 @@ function walkSupport(x, y, h, loft = true) {
   if (roofHeightAt(x) < nh + EYE + 0.12) return null
   if (nh < CEILING_H) {
     const rects = nh < 0.5
-      ? [...INNER_WALL_RECTS, BED, ...NIGHTSTANDS, MUDROOM, ...KITCHEN_RECTS, CORNER_SHELF_RECT, ...LIVING_RECTS, ...BATH_RECTS, COAT_RACK_RECT, STAIR_SCREEN_RECT, STAIR_POST_RECT, STOVE_RECT]
+      ? [...INNER_WALL_RECTS, BED, ...NIGHTSTANDS, MUDROOM, ...KITCHEN_RECTS, CORNER_SHELF_RECT, ...LIVING_RECTS, ...BATH_RECTS, COAT_RACK_RECT, STAIR_SCREEN_RECT, STAIR_POST_RECT, STOVE_RECT, ...INTERIOR_DOORS.map(d => d.leafRect)]
       : INNER_WALL_RECTS
     for (const r of rects) {
       const nx = Math.max(r.x1, Math.min(x, r.x2)), ny = Math.max(r.y1, Math.min(y, r.y2))

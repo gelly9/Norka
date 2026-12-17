@@ -279,6 +279,21 @@ export const DOOR_LINTELS = [
   { id: 'bathDoor', x1: BOX_X2, x2: BOX_X2 + BATH_WALL, y1: BOX_DOOR_Y1, y2: BOX_DOOR_Y2 },
 ]
 
+// Interior doors (user, 2026-12-17): BestImp G01 style (MDF, 5 narrow horizontal frosted-glass strips,
+// lever handle + key, 3 hinges), dark brown, sized to the existing openings (the catalogue leaf is
+// 68 × 203 for a 70 × 205 hole). Frame lining 3 cm inside the opening, 6 cm casings on both faces.
+// Shown open 90° into the room, as on the plan: hinge side `hinge` ('y1' | 'y2'), swing toward −x.
+export const DOOR_FRAME = 0.03, DOOR_CASING = 0.06, DOOR_LEAF_T = 0.04
+export const INTERIOR_DOORS = [
+  { id: 'roomDoor', x1: VP_X, x2: VP_X + VP_T, y1: VP_WALL_TOP, y2: VP_WALL_TOP + VP_DOOR_W, hinge: 'y2' },
+  { id: 'bathDoor', x1: BOX_X2, x2: BOX_X2 + BATH_WALL, y1: BOX_DOOR_Y1, y2: BOX_DOOR_Y2, hinge: 'y1' },
+].map(d => {
+  const leafW = d.y2 - d.y1 - 2 * DOOR_FRAME
+  const hy = d.hinge === 'y1' ? d.y1 + DOOR_FRAME + DOOR_LEAF_T / 2 : d.y2 - DOOR_FRAME - DOOR_LEAF_T / 2
+  return { ...d, leafW, leafH: DOOR_H - DOOR_FRAME, hy,
+    leafRect: { x1: d.x1 - leafW, x2: d.x1, y1: hy - DOOR_LEAF_T / 2, y2: hy + DOOR_LEAF_T / 2 } }
+})
+
 // ── Far gable (the 775 wall at the bottom of the plan): windows between 12 cm beams ──
 // 131.5 | beam 12 | 141 | beam 12 | 182 | beam 12 | 141 | beam 12 | 131.5  = 775 (user, 2026-11-30)
 // The last wall piece is derived so the row always closes on W.

@@ -146,12 +146,12 @@ export default function FloorPlan() {
 
         {/* door in the upper partition, swings into room 1 */}
         <line x1={px(VP_X)} y1={py(doorY2)} x2={px(VP_X - VP_DOOR_W)} y2={py(doorY2)}
-              stroke={C.opening} strokeWidth={2} />
+              stroke="#4a3121" strokeWidth={3} />
         <path d={`M ${px(VP_X - VP_DOOR_W)} ${py(doorY2)} A ${VP_DOOR_W * S} ${VP_DOOR_W * S} 0 0 1 ${px(VP_X)} ${py(doorY1)}`}
               fill="none" stroke={C.opening} strokeWidth={1} strokeDasharray="4 3" />
         {/* bathroom door, hinged at the top, swings in */}
         <line x1={px(BOX_X2)} y1={py(BOX_DOOR_Y1)} x2={px(BOX_X2 - (BOX_DOOR_Y2 - BOX_DOOR_Y1))} y2={py(BOX_DOOR_Y1)}
-              stroke={C.opening} strokeWidth={2} />
+              stroke="#4a3121" strokeWidth={3} />
         <path d={`M ${px(BOX_X2 - (BOX_DOOR_Y2 - BOX_DOOR_Y1))} ${py(BOX_DOOR_Y1)} A ${(BOX_DOOR_Y2 - BOX_DOOR_Y1) * S} ${(BOX_DOOR_Y2 - BOX_DOOR_Y1) * S} 0 0 0 ${px(BOX_X2)} ${py(BOX_DOOR_Y2)}`}
               fill="none" stroke={C.opening} strokeWidth={1} strokeDasharray="4 3" />
         <VDim x={BOX_X2 + BATH_WALL} y1={HP_Y - VP_STUB} y2={BOX_DOOR_Y1} off={62} label={`${cm(VP_STUB)}+${cm(HP_T)}+${cm(BOX_DOOR_Y1 - BOX_Y1)}`} />
