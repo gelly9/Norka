@@ -888,7 +888,7 @@ function Scene({ roof, loft, walk, walkInput, isTouch }) {
                         shadow-camera-top={20} shadow-camera-bottom={-20} shadow-camera-far={60} />
       {/* ground; 10 cm screed (finished floor = y 0) */}
       <Yard />
-      <Block x1={-1} x2={W + 1} y1={0} y2={L} h0={-SCREED} h1={0} color="#d9c3a0" />
+      <Block x1={-1} x2={W + 1} y1={0} y2={L} h0={-SCREED} h1={0} color="#f2cf3c" />
 
       <GableWalls />
       {INNER_WALL_RECTS.map(({ id, ...r }) => <Block key={id} {...r} />)}
