@@ -6,7 +6,7 @@ import {
   OUTER_WALL as TO, W, L, CEILING_H, DOOR_H,
   ROOM1_W, ROOM1_D, VP_X, VP_T, VP_WALL_TOP, VP_DOOR_W, BOX_X1, BOX_X2, BOX_Y1, BOX_Y2,
   TOP_WINDOW, CORRIDOR_WINDOW, WINDOW_SILL, WINDOW_TOP,
-  INNER_WALL_RECTS, DOOR_LINTELS, INTERIOR_DOORS, DOOR_FRAME, DOOR_CASING, DOOR_LEAF_T, BED, BED_HEAD_H, NIGHTSTANDS, MUDROOM, KITCHEN, KITCHEN_RECTS, CORNER_SHELF, CORNER_SHELF_RECT, LIVING, LIVING_RECTS, BATH, BATH_RECTS, BOX_DOOR_Y2, STAIR, STAIR_TREADS, STAIR_RECTS, STAIR_POST, STAIR_POST_RECT, SLAT, STAIR_SLATS, STAIR_SLAT_RECTS, STAIR_HANDRAIL, STOVE, STOVE_RECT, stairTopAt, LOFT, LOFT_RECTS, LOFT_BEAMS, COAT_RACK, COAT_RACK_RECT, roofHeightAt, GABLE_SEGMENTS, GABLE_WIN_H, GABLE_TRANSOM, GABLE_APEX, ENTRANCE_DOOR,
+  INNER_WALL_RECTS, DOOR_LINTELS, INTERIOR_DOORS, DOOR_FRAME, DOOR_CASING, DOOR_LEAF_T, BED, BED_HEAD_H, NIGHTSTANDS, MUDROOM, KITCHEN, KITCHEN_RECTS, CORNER_SHELF, CORNER_SHELF_RECT, LIVING, LIVING_RECTS, BATH, BATH_RECTS, BOX_DOOR_Y2, STAIR, STAIR_TREADS, STAIR_RECTS, STAIR_POST, STAIR_POST_RECT, SLAT, STAIR_SLATS, STAIR_SLAT_RECTS, STOVE, STOVE_RECT, stairTopAt, LOFT, LOFT_RECTS, LOFT_BEAMS, COAT_RACK, COAT_RACK_RECT, roofHeightAt, GABLE_SEGMENTS, GABLE_WIN_H, GABLE_TRANSOM, GABLE_APEX, ENTRANCE_DOOR,
   ROOF_BASE, ROOF_RIDGE_H, ROOF_LEN, ROOF_PITCH_DEG, ROOF_THICK, SCREED,
 } from './houseData.js'
 
@@ -688,7 +688,7 @@ function Stove() {
 }
 
 // ── Staircase: 16 open oak treads on two oak stringers per flight, open underneath (user, 2026-12-03);
-// open side: oak slat screen floor to ceiling (reference photo, user 2026-12-17); black handrail on the wall ──
+// open side: oak slat screen floor to ceiling (reference photo, user 2026-12-17); no handrail ──
 function Rod({ a, b, r = 0.022, color, clip = false }) {
   const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b)
   const dir = B.clone().sub(A), len = dir.length()
@@ -748,15 +748,6 @@ function Stair() {
           <boxGeometry args={t.along === 'x' ? [SLAT.w, h, SLAT.d] : [SLAT.d, h, SLAT.w]} />
           <meshStandardMaterial color={oak} roughness={0.55} clippingPlanes={CLIP} clipShadows />
         </mesh>) })}
-      {/* black wall handrail on round brackets */}
-      {STAIR_HANDRAIL.slice(1).map((b, i) => { const a = STAIR_HANDRAIL[i]; return (
-        <Rod key={`hr${i}`} a={[wx(a[0]), a[2], wz(a[1])]} b={[wx(b[0]), b[2], wz(b[1])]} r={0.02} color="#1a1a1a" />) })}
-      {[[0, 0.15], [0, 0.85], [1, 0.5]].map(([seg, t], i) => {
-        const a = STAIR_HANDRAIL[seg], b = STAIR_HANDRAIL[seg + 1]
-        const x = a[0] + (b[0] - a[0]) * t, y = a[1] + (b[1] - a[1]) * t, h = a[2] + (b[2] - a[2]) * t
-        const wall = seg === 0 ? [x, STAIR.py] : [STAIR.px, y]
-        return <Rod key={`hb${i}`} a={[wx(wall[0]), h - 0.04, wz(wall[1])]} b={[wx(x), h - 0.02, wz(y)]} r={0.008} color="#1a1a1a" />
-      })}
       {/* support post on the open edge where the upper flight starts: floor to the underside of the tread above it */}
       {(() => { const h = stairTopAt(STAIR_POST.x, STAIR_POST.y) - BOARD; return (
         <mesh position={[wx(STAIR_POST.x), h / 2, wz(STAIR_POST.y)]} castShadow receiveShadow>
@@ -770,13 +761,11 @@ function Stair() {
 function Loft() {
   const oak = '#b07a45', { y2: Y, top: T, hole } = LOFT
   const xIn = T / TAN                                        // where the roof meets the loft floor; the rail is clipped by the roof
-  const runs = [                                              // gallery rail: [x1, y1, x2, y2] in plan
+  // gallery rail: [x1, y1, x2, y2] in plan. Only the two runs facing the living room's open space are kept;
+  // the ones round the stairwell were removed (user, 2026-12-17).
+  const runs = [
     [xIn, LOFT.westY2 - 0.03, hole.x1 - 0.03, LOFT.westY2 - 0.03],
-    [hole.x1 - 0.03, LOFT.westY2 - 0.03, hole.x1 - 0.03, hole.y1],
-    [hole.x2, Y - 0.03, LOFT.seX + 0.03, Y - 0.03],
-    [LOFT.seX + 0.03, Y - 0.03, LOFT.seX + 0.03, LOFT.westY2 - 0.03],
     [LOFT.seX + 0.03, LOFT.westY2 - 0.03, W - xIn, LOFT.westY2 - 0.03],
-    [hole.x2 + 0.03, hole.y1, hole.x2 + 0.03, Y - 0.03],
   ]
   const RH = 1.0, parts = []
   runs.forEach(([x1, y1, x2, y2], i) => {

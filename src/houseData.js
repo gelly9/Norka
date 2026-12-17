@@ -169,7 +169,7 @@ export const STAIR_SLATS = (() => {
 export const STAIR_SLAT_RECTS = [
   { x1: SLAT_X - SLAT.d / 2, x2: BOX_X2 + BATH_WALL, y1: SLAT_Y - SLAT.d / 2, y2: SLAT_Y + SLAT.d / 2 },
 ]
-// Wall handrail: Ø4 black, 6 cm off the bathroom walls, 90 above the treads; [x, y, h] plan points
+// (Wall handrail REMOVED, user 2026-12-17: no longer drawn.) Wall handrail: Ø4 black, 6 cm off the bathroom walls, 90 above the treads; [x, y, h] plan points
 const HR = 0.06
 export const STAIR_HANDRAIL = [
   [STAIR.startX - 0.05, STAIR.py + HR, STAIR.rise + 0.9],
