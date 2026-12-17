@@ -32,9 +32,10 @@ export const VP_WALL_TOP = HP_Y - VP_STUB - VP_DOOR_W   // 311 − 16 − 91 = 2
 
 // Room window: 322 from the left, 132 wide, 71 to the partition (re-measured, 2026-11-30)
 export const TOP_WINDOW = { x1: 3.22, w: 1.32 }
-// Corridor-end window on the 235 wall: 55 | window 53 | 127; 20 cm above the floor,
-// 16 cm below the ceiling (user, 2026-11-30). x1 is plan x.
-export const CORRIDOR_WINDOW = { x1: ROOM1_W + VP_T + 0.55, w: 0.53, sill: 0.20, top: CEILING_H - 0.16 }
+// Corridor-end window on the 235 wall: 20 cm above the floor, 16 cm below the ceiling (user, 2026-11-30).
+// Was 55 | window 53 | 127; moved 10 cm away from the roof slope (user, 2026-12-17) so its top corner on the
+// slope side stays clear of the roof's inner face (roof there 237 > window top 234): 45 | 53 | 137. x1 is plan x.
+export const CORRIDOR_WINDOW = { x1: ROOM1_W + VP_T + 0.45, w: 0.53, sill: 0.20, top: CEILING_H - 0.16 }
 
 // Small enclosed room below the partition (bathroom?)
 export const BOX = {
