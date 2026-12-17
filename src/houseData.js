@@ -158,12 +158,12 @@ export const STAIR_SCREEN_RECT = { x1: STAIR.px - STAIR.w, x2: BOX_X2 + BATH_WAL
 // ceiling, just outside the open edge along the lower flight (from the corridor line, as before) to the corner.
 // Not on the kitchen (west) side (removed, user 2026-12-17). All stop at 250 (running them up to the
 // roof over the open stairwell was tried and reverted, user 2026-12-17).
-// Black round handrail on the bathroom wall instead.
+// They start at the bottom edge of the open-side stringer / level board: nothing below the stair (user, 2026-12-17).
 export const SLAT = { w: 0.04, d: 0.06, pitch: 0.10 }
 const SLAT_Y = STAIR.py + STAIR.w + SLAT.d / 2, SLAT_X = STAIR.px - STAIR.w - SLAT.d / 2
 export const STAIR_SLATS = (() => {
   const out = [], xA = BOX_X2 + BATH_WALL, nA = Math.round((xA - SLAT_X) / SLAT.pitch)
-  for (let i = 0; i <= nA; i++) out.push({ x: xA - (xA - SLAT_X) * i / nA, y: SLAT_Y, along: 'x' })
+  for (let i = 0; i < nA; i++) out.push({ x: xA - (xA - SLAT_X) * i / nA, y: SLAT_Y, along: 'x' })   // last (corner) one dropped (user, 2026-12-17)
   return out
 })()
 export const STAIR_SLAT_RECTS = [

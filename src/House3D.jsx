@@ -6,7 +6,7 @@ import {
   OUTER_WALL as TO, W, L, CEILING_H, DOOR_H,
   ROOM1_W, ROOM1_D, VP_X, VP_T, VP_WALL_TOP, VP_DOOR_W, BOX_X1, BOX_X2, BOX_Y1, BOX_Y2,
   TOP_WINDOW, CORRIDOR_WINDOW, WINDOW_SILL, WINDOW_TOP,
-  INNER_WALL_RECTS, DOOR_LINTELS, INTERIOR_DOORS, DOOR_FRAME, DOOR_CASING, DOOR_LEAF_T, BED, BED_HEAD_H, NIGHTSTANDS, MUDROOM, KITCHEN, KITCHEN_RECTS, CORNER_SHELF, CORNER_SHELF_RECT, LIVING, LIVING_RECTS, BATH, BATH_RECTS, BOX_DOOR_Y2, STAIR, STAIR_TREADS, STAIR_RECTS, STAIR_POST, STAIR_POST_RECT, SLAT, STAIR_SLATS, STAIR_SLAT_RECTS, STOVE, STOVE_RECT, stairTopAt, LOFT, LOFT_RECTS, LOFT_BEAMS, COAT_RACK, COAT_RACK_RECT, roofHeightAt, GABLE_SEGMENTS, GABLE_WIN_H, GABLE_TRANSOM, GABLE_APEX, ENTRANCE_DOOR,
+  INNER_WALL_RECTS, DOOR_LINTELS, INTERIOR_DOORS, DOOR_FRAME, DOOR_CASING, DOOR_LEAF_T, BED, BED_HEAD_H, NIGHTSTANDS, MUDROOM, KITCHEN, KITCHEN_RECTS, CORNER_SHELF, CORNER_SHELF_RECT, LIVING, LIVING_RECTS, BATH, BATH_RECTS, BOX_DOOR_Y2, STAIR, STAIR_TREADS, STAIR_RECTS, STAIR_POST, STAIR_POST_RECT, SLAT, STAIR_SLATS, STOVE, STOVE_RECT, stairTopAt, LOFT, LOFT_RECTS, LOFT_BEAMS, COAT_RACK, COAT_RACK_RECT, roofHeightAt, GABLE_SEGMENTS, GABLE_WIN_H, GABLE_TRANSOM, GABLE_APEX, ENTRANCE_DOOR,
   ROOF_BASE, ROOF_RIDGE_H, ROOF_LEN, ROOF_PITCH_DEG, ROOF_THICK, SCREED,
 } from './houseData.js'
 
@@ -757,9 +757,12 @@ function Stair() {
         <mesh key={`lv${i}`} position={[wx((r.x1 + r.x2) / 2), (r.h0 + r.h1) / 2, wz((r.y1 + r.y2) / 2)]} castShadow receiveShadow>
           <boxGeometry args={[r.x2 - r.x1, r.h1 - r.h0, r.y2 - r.y1]} /><meshStandardMaterial color={oak} roughness={0.6} />
         </mesh>))}
-      {/* slat screen: floor to 250 (ceiling / loft underside) */}
-      {STAIR_SLATS.map((t, i) => { const h = CEILING_H; return (
-        <mesh key={`sl${i}`} position={[wx(t.x), h / 2, wz(t.y)]} castShadow>
+      {/* slat screen: from the bottom edge of the open-side stringer / level board (nothing under the stair) to 250 */}
+      {STAIR_SLATS.map((t, i) => {
+        const lowTopAt = STAIR_TREADS[0].top - BOARD + (rise / g) * (startX - g - t.x)
+        const h0 = t.x < X - g ? (nLow + 1) * rise - BOARD - SD : Math.max(0, lowTopAt - SD), h = CEILING_H - h0
+        return (
+        <mesh key={`sl${i}`} position={[wx(t.x), h0 + h / 2, wz(t.y)]} castShadow>
           <boxGeometry args={t.along === 'x' ? [SLAT.w, h, SLAT.d] : [SLAT.d, h, SLAT.w]} />
           <meshStandardMaterial color={oak} roughness={0.55} clippingPlanes={CLIP} clipShadows />
         </mesh>) })}
@@ -1023,7 +1026,7 @@ function walkSupport(x, y, h, loft = true) {
   if (roofHeightAt(x) < nh + EYE + 0.12) return null
   if (nh < CEILING_H) {
     const rects = nh < 0.5
-      ? [...INNER_WALL_RECTS, BED, ...NIGHTSTANDS, MUDROOM, ...KITCHEN_RECTS, CORNER_SHELF_RECT, ...LIVING_RECTS, ...BATH_RECTS, COAT_RACK_RECT, ...STAIR_SLAT_RECTS, STAIR_POST_RECT, STOVE_RECT, ...INTERIOR_DOORS.map(d => d.leafRect)]
+      ? [...INNER_WALL_RECTS, BED, ...NIGHTSTANDS, MUDROOM, ...KITCHEN_RECTS, CORNER_SHELF_RECT, ...LIVING_RECTS, ...BATH_RECTS, COAT_RACK_RECT, STAIR_POST_RECT, STOVE_RECT, ...INTERIOR_DOORS.map(d => d.leafRect)]
       : INNER_WALL_RECTS
     for (const r of rects) {
       const nx = Math.max(r.x1, Math.min(x, r.x2)), ny = Math.max(r.y1, Math.min(y, r.y2))
