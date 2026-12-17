@@ -155,20 +155,19 @@ export const STAIR_RAIL = [
 // The bar screen as an obstacle for the walk-through (ground level)
 export const STAIR_SCREEN_RECT = { x1: STAIR.px - STAIR.w, x2: BOX_X2 + BATH_WALL, y1: STAIR.py + STAIR.w - SE - 0.02, y2: STAIR.py + STAIR.w - SE + 0.02 }
 // Slat screen (user, 2026-12-17, reference photo): vertical oak slats 4 × 6 cm on a 10 cm pitch, floor to the
-// ceiling/loft (250), just outside the open edge: along the lower flight (from the corridor line, as before)
-// round the corner and up the west side to the top step. Black round handrail on the bathroom wall instead.
+// ceiling, just outside the open edge along the lower flight (from the corridor line, as before) to the corner.
+// Not on the kitchen (west) side (removed, user 2026-12-17). Under the loft (first steps) they stop at its
+// underside (250); past it, over the open stairwell, they run up to the roof (user, 2026-12-17).
+// Black round handrail on the bathroom wall instead.
 export const SLAT = { w: 0.04, d: 0.06, pitch: 0.10 }
 const SLAT_Y = STAIR.py + STAIR.w + SLAT.d / 2, SLAT_X = STAIR.px - STAIR.w - SLAT.d / 2
 export const STAIR_SLATS = (() => {
   const out = [], xA = BOX_X2 + BATH_WALL, nA = Math.round((xA - SLAT_X) / SLAT.pitch)
   for (let i = 0; i <= nA; i++) out.push({ x: xA - (xA - SLAT_X) * i / nA, y: SLAT_Y, along: 'x' })
-  const nB = Math.round((SLAT_Y - STAIR.endY) / SLAT.pitch)
-  for (let i = 1; i <= nB; i++) out.push({ x: SLAT_X, y: SLAT_Y - (SLAT_Y - STAIR.endY) * i / nB, along: 'y' })
   return out
 })()
 export const STAIR_SLAT_RECTS = [
   { x1: SLAT_X - SLAT.d / 2, x2: BOX_X2 + BATH_WALL, y1: SLAT_Y - SLAT.d / 2, y2: SLAT_Y + SLAT.d / 2 },
-  { x1: SLAT_X - SLAT.d / 2, x2: SLAT_X + SLAT.d / 2, y1: STAIR.endY, y2: SLAT_Y + SLAT.d / 2 },
 ]
 // Wall handrail: Ø4 black, 6 cm off the bathroom walls, 90 above the treads; [x, y, h] plan points
 const HR = 0.06

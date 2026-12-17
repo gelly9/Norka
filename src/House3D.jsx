@@ -742,12 +742,12 @@ function Stair() {
         <mesh key={`s${i}`} geometry={s.geo} position={s.pos} rotation={s.rot} castShadow receiveShadow>
           <meshStandardMaterial color={oak} roughness={0.6} />
         </mesh>))}
-      {/* slat screen: floor to the ceiling / loft slab underside */}
-      {STAIR_SLATS.map((t, i) => (
-        <mesh key={`sl${i}`} position={[wx(t.x), CEILING_H / 2, wz(t.y)]} castShadow>
-          <boxGeometry args={t.along === 'x' ? [SLAT.w, CEILING_H, SLAT.d] : [SLAT.d, CEILING_H, SLAT.w]} />
-          <meshStandardMaterial color={oak} roughness={0.55} />
-        </mesh>))}
+      {/* slat screen: floor to the loft underside where the loft is above, else up to the roof (clipped by it) */}
+      {STAIR_SLATS.map((t, i) => { const h = t.x >= LOFT.seX ? CEILING_H : roofHeightAt(t.x) + 0.3; return (
+        <mesh key={`sl${i}`} position={[wx(t.x), h / 2, wz(t.y)]} castShadow>
+          <boxGeometry args={t.along === 'x' ? [SLAT.w, h, SLAT.d] : [SLAT.d, h, SLAT.w]} />
+          <meshStandardMaterial color={oak} roughness={0.55} clippingPlanes={CLIP} clipShadows />
+        </mesh>) })}
       {/* black wall handrail on round brackets */}
       {STAIR_HANDRAIL.slice(1).map((b, i) => { const a = STAIR_HANDRAIL[i]; return (
         <Rod key={`hr${i}`} a={[wx(a[0]), a[2], wz(a[1])]} b={[wx(b[0]), b[2], wz(b[1])]} r={0.02} color="#1a1a1a" />) })}
