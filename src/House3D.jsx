@@ -759,8 +759,12 @@ function Stair() {
         </mesh>))}
       {/* slat screen: from the bottom edge of the open-side stringer / level board (nothing under the stair) to 250 */}
       {STAIR_SLATS.map((t, i) => {
-        const lowTopAt = STAIR_TREADS[0].top - BOARD + (rise / g) * (startX - g - t.x)
-        const h0 = t.x < X - g ? (nLow + 1) * rise - BOARD - SD : Math.max(0, lowTopAt - SD), h = CEILING_H - h0
+        const hW = (nLow + 1) * rise - BOARD, dY = (nWind - 1) * g
+        const h0 = t.along === 'x'
+          ? (t.x < X - g ? hW - SD : Math.max(0, STAIR_TREADS[0].top - BOARD + (rise / g) * (startX - g - t.x) - SD))
+          : (t.y > Y + dY ? hW - SD : hW + (rise / g) * (Y + dY - t.y) - SD)
+        const h = CEILING_H - h0
+        if (h < 0.03) return null
         return (
         <mesh key={`sl${i}`} position={[wx(t.x), h0 + h / 2, wz(t.y)]} castShadow>
           <boxGeometry args={t.along === 'x' ? [SLAT.w, h, SLAT.d] : [SLAT.d, h, SLAT.w]} />
