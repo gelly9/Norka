@@ -4,7 +4,7 @@ import {
   HP_T, HP_LIVING_T, BATH_WALL, VP_X, VP_T, VP_STUB, CORRIDOR_W, VP_WALL_TOP, VP_DOOR_W, HP_Y, TOP_WINDOW, CORRIDOR_WINDOW,
   BOX, BOX_X1, BOX_X2, BOX_Y1, BOX_Y2, BOX_DOOR_Y1, BOX_DOOR_Y2, LW_X1, LW_X2, LW_Y1, LW_Y2,
   INNER_WALL_RECTS, BED, NIGHTSTANDS, MUDROOM, KITCHEN, KITCHEN_RECTS, CORNER_SHELF, LIVING, BATH, GABLE_SEGMENTS, GABLE_BEAM, GABLE_WIN_H, GABLE_TRANSOM, ENTRANCE_DOOR,
-  STAIR, STAIR_TREADS, STAIR_RAIL, STAIR_POST_RECT, STOVE, LOFT, LOFT_BEAM, LOFT_BEAMS, COAT_RACK,
+  STAIR, STAIR_TREADS, STAIR_POST_RECT, STOVE, LOFT, LOFT_BEAM, LOFT_BEAMS, COAT_RACK,
 } from './houseData.js'
 
 const S = 62                              // px per meter
@@ -222,7 +222,7 @@ export default function FloorPlan() {
           <circle cx={px((STOVE.x1 + STOVE.x2) / 2)} cy={py(STOVE.y1 - 0.12)} r={STOVE.flueD / 2 * S} fill="#222" />
           <text x={px((STOVE.x1 + STOVE.x2) / 2)} y={py(STOVE.y2) + 12} textAnchor="middle" fontSize={10} fill={C.sub} fontFamily={FONT}>pelletkályha</text>
         </g>
-        {/* staircase: 16 wooden steps, walking line with arrow up, handrail on the open side */}
+        {/* staircase: 16 wooden steps, walking line with arrow up, no rail (removed 2026-12-17) */}
         {(() => { const T = STAIR, mid = T.w / 2; return (
           <g>
             <g stroke="#8a5a32" strokeWidth={1} fill="#ecd9c2">
@@ -231,7 +231,6 @@ export default function FloorPlan() {
             {/* support post on the open edge where the upper flight starts (below the treads: dashed) */}
             <rect x={px(STAIR_POST_RECT.x1)} y={py(STAIR_POST_RECT.y1)} width={(STAIR_POST_RECT.x2 - STAIR_POST_RECT.x1) * S}
                   height={(STAIR_POST_RECT.y2 - STAIR_POST_RECT.y1) * S} fill="none" stroke="#5a3a1e" strokeWidth={1} strokeDasharray="3 2" />
-            <polyline points={STAIR_RAIL.map(([x, y]) => `${px(x)},${py(y)}`).join(' ')} fill="none" stroke="#5a3a1e" strokeWidth={2.2} />
             <polyline points={`${px(T.startX - 0.1)},${py(T.py + mid)} ${px(T.px - mid)},${py(T.py + mid)} ${px(T.px - mid)},${py(T.endY + 0.12)}`}
                       fill="none" stroke={C.dim} strokeWidth={1} markerEnd="url(#ar-g)" />
             <circle cx={px(T.startX - 0.1)} cy={py(T.py + mid)} r={3} fill={C.ink} />

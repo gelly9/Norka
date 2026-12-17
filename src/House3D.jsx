@@ -6,7 +6,7 @@ import {
   OUTER_WALL as TO, W, L, CEILING_H, DOOR_H,
   ROOM1_W, ROOM1_D, VP_X, VP_T, VP_WALL_TOP, VP_DOOR_W, BOX_X1, BOX_X2, BOX_Y1, BOX_Y2,
   TOP_WINDOW, CORRIDOR_WINDOW, WINDOW_SILL, WINDOW_TOP,
-  INNER_WALL_RECTS, DOOR_LINTELS, INTERIOR_DOORS, DOOR_FRAME, DOOR_CASING, DOOR_LEAF_T, BED, BED_HEAD_H, NIGHTSTANDS, MUDROOM, KITCHEN, KITCHEN_RECTS, CORNER_SHELF, CORNER_SHELF_RECT, LIVING, LIVING_RECTS, BATH, BATH_RECTS, BOX_DOOR_Y2, STAIR, STAIR_TREADS, STAIR_RECTS, STAIR_RAIL, STAIR_SCREEN_RECT, STAIR_POST, STAIR_POST_RECT, STOVE, STOVE_RECT, stairTopAt, LOFT, LOFT_RECTS, LOFT_BEAMS, COAT_RACK, COAT_RACK_RECT, roofHeightAt, GABLE_SEGMENTS, GABLE_WIN_H, GABLE_TRANSOM, GABLE_APEX, ENTRANCE_DOOR,
+  INNER_WALL_RECTS, DOOR_LINTELS, INTERIOR_DOORS, DOOR_FRAME, DOOR_CASING, DOOR_LEAF_T, BED, BED_HEAD_H, NIGHTSTANDS, MUDROOM, KITCHEN, KITCHEN_RECTS, CORNER_SHELF, CORNER_SHELF_RECT, LIVING, LIVING_RECTS, BATH, BATH_RECTS, BOX_DOOR_Y2, STAIR, STAIR_TREADS, STAIR_RECTS, STAIR_POST, STAIR_POST_RECT, STOVE, STOVE_RECT, stairTopAt, LOFT, LOFT_RECTS, LOFT_BEAMS, COAT_RACK, COAT_RACK_RECT, roofHeightAt, GABLE_SEGMENTS, GABLE_WIN_H, GABLE_TRANSOM, GABLE_APEX, ENTRANCE_DOOR,
   ROOF_BASE, ROOF_RIDGE_H, ROOF_LEN, ROOF_PITCH_DEG, ROOF_THICK, SCREED,
 } from './houseData.js'
 
@@ -688,7 +688,7 @@ function Stove() {
 }
 
 // ── Staircase: 16 open oak treads on two oak stringers per flight, open underneath (user, 2026-12-03);
-// open side: oak bars floor to ceiling with a handrail on them, none on the steps in line with the corridor ──
+// no stair rail / bar screen (removed, user 2026-12-17); the loft's gallery rail stays ──
 function Rod({ a, b, r = 0.022, color, clip = false }) {
   const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b)
   const dir = B.clone().sub(A), len = dir.length()
@@ -700,7 +700,7 @@ function Rod({ a, b, r = 0.022, color, clip = false }) {
   )
 }
 function Stair() {
-  const oak = '#b07a45', BOARD = 0.05, RAIL = 0.9, SD = 0.26, ST = 0.045   // tread, rail, stringer depth/thickness
+  const oak = '#b07a45', BOARD = 0.05, SD = 0.26, ST = 0.045   // tread, stringer depth/thickness
   const { px: X, py: Y, w, going: g, rise, startX, endY, nLow, nWind } = STAIR
   const { treads, stringers } = useMemo(() => {
     const treads = STAIR_TREADS.map(({ pts, top }) => ({
@@ -732,19 +732,6 @@ function Stair() {
       ],
     }
   }, [])
-  // rail height over a plan point = tread top + 90; nudge the path vertices onto their tread
-  const rail = STAIR_RAIL.map(([x, y], i) => {
-    const [nx, ny] = i === 0 ? [x - 0.02, y] : i === STAIR_RAIL.length - 1 ? [x + 0.02, y + 0.02] : [x + 0.02, y - 0.02]
-    return { x, y, h: stairTopAt(nx, ny) + RAIL }
-  })
-  const balusters = []
-  for (let i = 0; i < rail.length - 1; i++) {
-    const a = rail[i], b = rail[i + 1], len = Math.hypot(b.x - a.x, b.y - a.y), n = Math.max(1, Math.round(len / 0.12))
-    for (let k = 1; k < n; k++) {
-      const t = k / n
-      balusters.push({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, h0: 0, h1: CEILING_H })   // floor to ceiling
-    }
-  }
   return (
     <group>
       {treads.map((t, i) => (
@@ -755,29 +742,11 @@ function Stair() {
         <mesh key={`s${i}`} geometry={s.geo} position={s.pos} rotation={s.rot} castShadow receiveShadow>
           <meshStandardMaterial color={oak} roughness={0.6} />
         </mesh>))}
-      {rail.slice(1).map((b, i) => <Rod key={`r${i}`} a={[wx(rail[i].x), rail[i].h, wz(rail[i].y)]} b={[wx(b.x), b.h, wz(b.y)]} r={0.025} color={oak} />)}
-      {/* newels floor to ceiling (they carry the winders), oak header along the top of the bars */}
-      {rail.map((p, i) => (
-        <mesh key={`n${i}`} position={[wx(p.x), CEILING_H / 2, wz(p.y)]} castShadow>
-          <boxGeometry args={[0.07, CEILING_H, 0.07]} /><meshStandardMaterial color={oak} roughness={0.55} />
-        </mesh>))}
-      {rail.slice(1).map((b, i) => {
-        const a = rail[i], len = Math.hypot(b.x - a.x, b.y - a.y)
-        return <mesh key={`hd${i}`} position={[wx((a.x + b.x) / 2), CEILING_H - 0.03, wz((a.y + b.y) / 2)]}
-                     rotation={[0, -Math.atan2(b.y - a.y, b.x - a.x), 0]} castShadow>
-          <boxGeometry args={[len + 0.07, 0.06, 0.07]} /><meshStandardMaterial color={oak} roughness={0.55} />
-        </mesh>
-      })}
       {/* support post on the open edge where the upper flight starts: floor to the underside of the tread above it */}
       {(() => { const h = stairTopAt(STAIR_POST.x, STAIR_POST.y) - BOARD; return (
         <mesh position={[wx(STAIR_POST.x), h / 2, wz(STAIR_POST.y)]} castShadow receiveShadow>
           <boxGeometry args={[STAIR_POST.s, h, STAIR_POST.s]} /><meshStandardMaterial color={oak} roughness={0.55} />
         </mesh>) })()}
-      {balusters.map((b, i) => (
-        <mesh key={`b${i}`} position={[wx(b.x), (b.h0 + b.h1) / 2, wz(b.y)]}>
-          <boxGeometry args={[0.03, b.h1 - b.h0, 0.03]} /><meshStandardMaterial color={oak} roughness={0.55} />
-        </mesh>
-      ))}
     </group>
   )
 }
@@ -1035,7 +1004,7 @@ function walkSupport(x, y, h, loft = true) {
   if (roofHeightAt(x) < nh + EYE + 0.12) return null
   if (nh < CEILING_H) {
     const rects = nh < 0.5
-      ? [...INNER_WALL_RECTS, BED, ...NIGHTSTANDS, MUDROOM, ...KITCHEN_RECTS, CORNER_SHELF_RECT, ...LIVING_RECTS, ...BATH_RECTS, COAT_RACK_RECT, STAIR_SCREEN_RECT, STAIR_POST_RECT, STOVE_RECT, ...INTERIOR_DOORS.map(d => d.leafRect)]
+      ? [...INNER_WALL_RECTS, BED, ...NIGHTSTANDS, MUDROOM, ...KITCHEN_RECTS, CORNER_SHELF_RECT, ...LIVING_RECTS, ...BATH_RECTS, COAT_RACK_RECT, STAIR_POST_RECT, STOVE_RECT, ...INTERIOR_DOORS.map(d => d.leafRect)]
       : INNER_WALL_RECTS
     for (const r of rects) {
       const nx = Math.max(r.x1, Math.min(x, r.x2)), ny = Math.max(r.y1, Math.min(y, r.y2))

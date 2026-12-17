@@ -141,6 +141,7 @@ const inPoly = (x, y, pts) => {
   return c
 }
 export const stairTopAt = (x, y) => STAIR_TREADS.reduce((h, t) => (inPoly(x, y, t.pts) ? Math.max(h, t.top) : h), 0)
+// Stair rail + bar screen REMOVED (user, 2026-12-17): STAIR_RAIL / STAIR_SCREEN_RECT are no longer drawn.
 // Handrail on the open side (4 cm in from the edge): plan points in climbing order; ends at the corner newel
 const SE = 0.04
 // No rail on the steps in line with the corridor (past the bathroom's outer right face); from there on
