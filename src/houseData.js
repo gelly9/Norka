@@ -239,9 +239,10 @@ export const KITCHEN_RECTS = [
 
 // Corridor: floating L-shaped corner shelves (reference photo) in the corner of the 204 wall
 // (corridor side) and the corridor-end wall. The arm along the end wall stays clear of the
-// corridor window, which starts 55 cm from the corner (user, 2026-12-01).
+// corridor window: since the window moved (45 from the corner) the arm is shortened to end 5 cm
+// before it (user, 2026-12-17) → 40.
 export const CORNER_SHELF = {
-  x0: VP_X + VP_T, y0: 0, armX: 0.50, armY: 0.60, depth: 0.25, t: 0.05,
+  x0: VP_X + VP_T, y0: 0, armX: CORRIDOR_WINDOW.x1 - (VP_X + VP_T) - 0.05, armY: 0.60, depth: 0.25, t: 0.05,
   levels: [0.35, 0.72, 1.09, 1.46, 1.83, 2.2],
 }
 export const CORNER_SHELF_RECT = {
