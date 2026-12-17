@@ -722,6 +722,14 @@ function Stair() {
     const low = plank(wx(startX - g), lowTop, wx(X))
     const upFirst = upTop - slope * g                        // carried on to the winder edge y = Y
     const up = plank(-wz(Y), upFirst, -wz(endY))
+    // open-side boards round the winders (user, 2026-12-17): carry the lower flight's open stringer on along
+    // the winders' south edge to the corner, then up their west edge to the upper flight's open stringer,
+    // so the thick boards close the frame all the way round. Straight between the two stringer ends.
+    const hLow = nLow * rise - BOARD, hUp = (nLow + nWind) * rise - BOARD, hC = (nLow + nWind / 2) * rise - BOARD
+    const board = (u0, h0, u1, h1) => new THREE.ExtrudeGeometry(new THREE.Shape(
+      [[u0, h0], [u1, h1], [u1, h1 - SD], [u0, h0 - SD]].map(([u, h]) => new THREE.Vector2(u, h))), { depth: ST, bevelEnabled: false })
+    const windS = board(wx(X - w), hC, wx(X), hLow)
+    const windW = board(-wz(Y + w), hC, -wz(Y), hUp)
     return {
       treads,
       stringers: [
@@ -729,6 +737,8 @@ function Stair() {
         { geo: low, pos: [0, 0, wz(Y + w) - ST], rot: [0, 0, 0] },              // open side
         { geo: up, pos: [wx(X) - ST, 0, 0], rot: [0, Math.PI / 2, 0] },         // wall side (bathroom)
         { geo: up, pos: [wx(X - w), 0, 0], rot: [0, Math.PI / 2, 0] },          // open side
+        { geo: windS, pos: [0, 0, wz(Y + w) - ST], rot: [0, 0, 0] },            // winders, south edge
+        { geo: windW, pos: [wx(X - w), 0, 0], rot: [0, Math.PI / 2, 0] },       // winders, west edge
       ],
     }
   }, [])
