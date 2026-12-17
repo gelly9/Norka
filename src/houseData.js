@@ -156,8 +156,8 @@ export const STAIR_RAIL = [
 export const STAIR_SCREEN_RECT = { x1: STAIR.px - STAIR.w, x2: BOX_X2 + BATH_WALL, y1: STAIR.py + STAIR.w - SE - 0.02, y2: STAIR.py + STAIR.w - SE + 0.02 }
 // Slat screen (user, 2026-12-17, reference photo): vertical oak slats 4 × 6 cm on a 10 cm pitch, floor to the
 // ceiling, just outside the open edge along the lower flight (from the corridor line, as before) to the corner.
-// Not on the kitchen (west) side (removed, user 2026-12-17). Under the loft (first steps) they stop at its
-// underside (250); past it, over the open stairwell, they run up to the roof (user, 2026-12-17).
+// Not on the kitchen (west) side (removed, user 2026-12-17). All stop at 250 (running them up to the
+// roof over the open stairwell was tried and reverted, user 2026-12-17).
 // Black round handrail on the bathroom wall instead.
 export const SLAT = { w: 0.04, d: 0.06, pitch: 0.10 }
 const SLAT_Y = STAIR.py + STAIR.w + SLAT.d / 2, SLAT_X = STAIR.px - STAIR.w - SLAT.d / 2

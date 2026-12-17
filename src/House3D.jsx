@@ -742,8 +742,8 @@ function Stair() {
         <mesh key={`s${i}`} geometry={s.geo} position={s.pos} rotation={s.rot} castShadow receiveShadow>
           <meshStandardMaterial color={oak} roughness={0.6} />
         </mesh>))}
-      {/* slat screen: floor to the loft underside where the loft is above, else up to the roof (clipped by it) */}
-      {STAIR_SLATS.map((t, i) => { const h = t.x >= LOFT.seX ? CEILING_H : roofHeightAt(t.x) + 0.3; return (
+      {/* slat screen: floor to 250 (ceiling / loft underside) */}
+      {STAIR_SLATS.map((t, i) => { const h = CEILING_H; return (
         <mesh key={`sl${i}`} position={[wx(t.x), h / 2, wz(t.y)]} castShadow>
           <boxGeometry args={t.along === 'x' ? [SLAT.w, h, SLAT.d] : [SLAT.d, h, SLAT.w]} />
           <meshStandardMaterial color={oak} roughness={0.55} clippingPlanes={CLIP} clipShadows />
