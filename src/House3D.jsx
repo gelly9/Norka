@@ -6,8 +6,8 @@ import {
   OUTER_WALL as TO, W, L, CEILING_H, DOOR_H,
   ROOM1_W, ROOM1_D, VP_X, VP_T, VP_WALL_TOP, VP_DOOR_W, BOX_X1, BOX_X2, BOX_Y1, BOX_Y2,
   TOP_WINDOW, CORRIDOR_WINDOW, WINDOW_SILL, WINDOW_TOP,
-  INNER_WALL_RECTS, DOOR_LINTELS, INTERIOR_DOORS, DOOR_FRAME, DOOR_CASING, DOOR_LEAF_T, BED, BED_HEAD_H, NIGHTSTANDS, MUDROOM, KITCHEN, KITCHEN_RECTS, CORNER_SHELF, CORNER_SHELF_RECT, LIVING, LIVING_RECTS, BATH, BATH_RECTS, BOX_DOOR_Y2, STAIR, STAIR_TREADS, STAIR_RECTS, STAIR_POST, STAIR_POST_RECT, SLAT, STAIR_SLATS, STOVE, STOVE_RECT, stairTopAt, LOFT, LOFT_RECTS, LOFT_BEAMS, COAT_RACK, COAT_RACK_RECT, roofHeightAt, GABLE_SEGMENTS, GABLE_WIN_H, GABLE_TRANSOM, GABLE_APEX, ENTRANCE_DOOR,
-  ROOF_BASE, ROOF_RIDGE_H, ROOF_LEN, ROOF_PITCH_DEG, ROOF_THICK, SCREED,
+  INNER_WALL_RECTS, DOOR_LINTELS, INTERIOR_DOORS, DOOR_FRAME, DOOR_CASING, DOOR_LEAF_T, BED, BED_HEAD_H, NIGHTSTANDS, MUDROOM, KITCHEN, KITCHEN_RECTS, CORNER_SHELF, CORNER_SHELF_RECT, LIVING, LIVING_RECTS, BATH, BATH_RECTS, BOX_DOOR_Y2, STAIR, STAIR_TREADS, STAIR_RECTS, STAIR_POST, STAIR_POST_RECT, SLAT, STAIR_SLATS, STAIR_SLAT_RECTS, STOVE, STOVE_RECT, stairTopAt, LOFT, LOFT_RECTS, LOFT_BEAMS, COAT_RACK, COAT_RACK_RECT, roofHeightAt, GABLE_SEGMENTS, GABLE_WIN_H, GABLE_TRANSOM, GABLE_APEX, ENTRANCE_DOOR,
+  LW_X2, ROOF_BASE, ROOF_RIDGE_H, ROOF_LEN, ROOF_PITCH_DEG, ROOF_THICK, SCREED,
 } from './houseData.js'
 
 // Plan (x right, y down, origin = top-left interior corner) → world (x, z), y up.
@@ -760,11 +760,11 @@ function Stair() {
       {/* slat screen: from the bottom edge of the open-side stringer / level board (nothing under the stair) to 250 */}
       {STAIR_SLATS.map((t, i) => {
         const hW = (nLow + 1) * rise - BOARD, dY = (nWind - 1) * g
+        // corridor side, up to the 198 wall's end: down to the floor (user, 2026-12-17); else from the board's bottom edge
         const h0 = t.along === 'x'
-          ? (t.x < X - g ? hW - SD : Math.max(0, STAIR_TREADS[0].top - BOARD + (rise / g) * (startX - g - t.x) - SD))
+          ? (t.x >= LW_X2 ? 0 : t.x < X - g ? hW - SD : Math.max(0, STAIR_TREADS[0].top - BOARD + (rise / g) * (startX - g - t.x) - SD))
           : (t.y > Y + dY ? hW - SD : hW + (rise / g) * (Y + dY - t.y) - SD)
-        // kitchen side: past the loft edge right up to the roof (user, 2026-12-17); the rest stop at 250
-        const h = (t.along === 'y' ? roofHeightAt(t.x) + 0.3 : CEILING_H) - h0
+        const h = CEILING_H - h0                                   // all stop at 250 (roof run reverted, user 2026-12-17)
         if (h < 0.03) return null
         return (
         <mesh key={`sl${i}`} position={[wx(t.x), h0 + h / 2, wz(t.y)]} castShadow>
@@ -784,25 +784,22 @@ function Stair() {
 function Loft() {
   const oak = '#b07a45', { y2: Y, top: T, hole } = LOFT
   const xIn = T / TAN                                        // where the roof meets the loft floor; the rail is clipped by the roof
-  // gallery rail: [x1, y1, x2, y2] in plan. Only the two runs facing the living room's open space are kept;
-  // the ones round the stairwell were removed (user, 2026-12-17).
-  const runs = [
-    [xIn, LOFT.westY2 - 0.03, hole.x1 - 0.03, LOFT.westY2 - 0.03],
-    [LOFT.seX + 0.03, LOFT.westY2 - 0.03, W - xIn, LOFT.westY2 - 0.03],
-  ]
-  const RH = 1.0, parts = []
-  runs.forEach(([x1, y1, x2, y2], i) => {
-    parts.push(<Rod key={`lr${i}`} a={[wx(x1), T + RH, wz(y1)]} b={[wx(x2), T + RH, wz(y2)]} r={0.025} color={oak} clip />)
-    const len = Math.hypot(x2 - x1, y2 - y1), n = Math.max(1, Math.round(len / 0.12))
-    for (let k = 0; k <= n; k++) {
-      const x = x1 + (x2 - x1) * k / n, y = y1 + (y2 - y1) * k / n, post = k === 0 || k === n
-      parts.push(<mesh key={`lb${i}-${k}`} position={[wx(x), T + RH / 2, wz(y)]} castShadow>
-        <boxGeometry args={[post ? 0.07 : 0.03, RH, post ? 0.07 : 0.03]} /><meshStandardMaterial color={oak} roughness={0.55} clippingPlanes={CLIP} />
-      </mesh>)
-    }
-  })
+  // gallery rail (user, 2026-12-17): the two runs facing the living room joined into ONE, across the stairwell
+  // (it stands on the beam there), built like the stair screen: 4 × 6 oak slats on a 10 cm pitch, 100 high,
+  // capped by a rail of the same section. Clipped by the roof at both ends.
+  const RH = 1.0, parts = [], ry = LOFT.westY2 - SLAT.d / 2, x1 = xIn, x2 = W - xIn
+  const n = Math.round((x2 - x1) / SLAT.pitch)
+  for (let k = 0; k <= n; k++) {
+    const x = x1 + (x2 - x1) * k / n
+    parts.push(<mesh key={`lb${k}`} position={[wx(x), T + RH / 2, wz(ry)]} castShadow>
+      <boxGeometry args={[SLAT.w, RH, SLAT.d]} /><meshStandardMaterial color={oak} roughness={0.55} clippingPlanes={CLIP} />
+    </mesh>)
+  }
+  parts.push(<mesh key="lcap" position={[wx((x1 + x2) / 2), T + RH + SLAT.w / 2, wz(ry)]} castShadow>
+    <boxGeometry args={[x2 - x1, SLAT.w, SLAT.d]} /><meshStandardMaterial color={oak} roughness={0.55} clippingPlanes={CLIP} />
+  </mesh>)
   // where a run meets the roof: a sloped oak piece along the roof face ties the cut balusters together
-  const d = 0.05, ry = LOFT.westY2 - 0.03
+  const d = 0.05
   ;[[xIn + d, (T + RH) / TAN + d], [W - xIn - d, W - (T + RH) / TAN - d]].forEach(([xa, xb], i) =>
     parts.push(<Rod key={`ls${i}`} a={[wx(xa), T, wz(ry)]} b={[wx(xb), T + RH, wz(ry)]} r={0.03} color={oak} />))
   return (
@@ -1031,7 +1028,7 @@ function walkSupport(x, y, h, loft = true) {
   if (roofHeightAt(x) < nh + EYE + 0.12) return null
   if (nh < CEILING_H) {
     const rects = nh < 0.5
-      ? [...INNER_WALL_RECTS, BED, ...NIGHTSTANDS, MUDROOM, ...KITCHEN_RECTS, CORNER_SHELF_RECT, ...LIVING_RECTS, ...BATH_RECTS, COAT_RACK_RECT, STAIR_POST_RECT, STOVE_RECT, ...INTERIOR_DOORS.map(d => d.leafRect)]
+      ? [...INNER_WALL_RECTS, BED, ...NIGHTSTANDS, MUDROOM, ...KITCHEN_RECTS, CORNER_SHELF_RECT, ...LIVING_RECTS, ...BATH_RECTS, COAT_RACK_RECT, ...STAIR_SLAT_RECTS, STAIR_POST_RECT, STOVE_RECT, ...INTERIOR_DOORS.map(d => d.leafRect)]
       : INNER_WALL_RECTS
     for (const r of rects) {
       const nx = Math.max(r.x1, Math.min(x, r.x2)), ny = Math.max(r.y1, Math.min(y, r.y2))

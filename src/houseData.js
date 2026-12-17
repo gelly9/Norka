@@ -165,13 +165,13 @@ export const STAIR_SLATS = (() => {
   const out = [], xA = BOX_X2 + BATH_WALL, nA = Math.round((xA - SLAT_X) / SLAT.pitch)
   for (let i = 0; i < nA; i++) out.push({ x: xA - (xA - SLAT_X) * i / nA, y: SLAT_Y, along: 'x' })   // last (corner) one dropped (user, 2026-12-17)
   // kitchen (west) side of the winders + upper flight, back again (user, 2026-12-17): from the corner (its own
-  // slat stays dropped) to the top step, above the open stringer right up to the roof (through the loft edge)
+  // slat stays dropped) to the top step, above the open stringer up to 250 (roof run reverted)
   const nB = Math.round((SLAT_Y - STAIR.endY) / SLAT.pitch)
   for (let i = 1; i <= nB; i++) out.push({ x: SLAT_X, y: SLAT_Y - (SLAT_Y - STAIR.endY) * i / nB, along: 'y' })
   return out
 })()
 export const STAIR_SLAT_RECTS = [
-  { x1: SLAT_X - SLAT.d / 2, x2: BOX_X2 + BATH_WALL, y1: SLAT_Y - SLAT.d / 2, y2: SLAT_Y + SLAT.d / 2 },
+  { x1: LW_X2, x2: BOX_X2 + BATH_WALL, y1: SLAT_Y - SLAT.d / 2, y2: SLAT_Y + SLAT.d / 2 },   // the floor-length part
 ]
 // (Wall handrail REMOVED, user 2026-12-17: no longer drawn.) Wall handrail: Ø4 black, 6 cm off the bathroom walls, 90 above the treads; [x, y, h] plan points
 const HR = 0.06
