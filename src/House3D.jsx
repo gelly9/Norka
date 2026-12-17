@@ -6,7 +6,7 @@ import {
   OUTER_WALL as TO, W, L, CEILING_H, DOOR_H,
   ROOM1_W, ROOM1_D, VP_X, VP_T, VP_WALL_TOP, VP_DOOR_W, BOX_X1, BOX_X2, BOX_Y1, BOX_Y2,
   TOP_WINDOW, CORRIDOR_WINDOW, WINDOW_SILL, WINDOW_TOP,
-  INNER_WALL_RECTS, DOOR_LINTELS, BED, BED_HEAD_H, NIGHTSTANDS, MUDROOM, KITCHEN, KITCHEN_RECTS, CORNER_SHELF, CORNER_SHELF_RECT, LIVING, LIVING_RECTS, BATH, BATH_RECTS, BOX_DOOR_Y2, STAIR, STAIR_TREADS, STAIR_RECTS, STAIR_RAIL, STAIR_SCREEN_RECT, stairTopAt, LOFT, LOFT_RECTS, LOFT_BEAMS, COAT_RACK, COAT_RACK_RECT, roofHeightAt, GABLE_SEGMENTS, GABLE_WIN_H, GABLE_TRANSOM, GABLE_APEX, ENTRANCE_DOOR,
+  INNER_WALL_RECTS, DOOR_LINTELS, BED, BED_HEAD_H, NIGHTSTANDS, MUDROOM, KITCHEN, KITCHEN_RECTS, CORNER_SHELF, CORNER_SHELF_RECT, LIVING, LIVING_RECTS, BATH, BATH_RECTS, BOX_DOOR_Y2, STAIR, STAIR_TREADS, STAIR_RECTS, STAIR_RAIL, STAIR_SCREEN_RECT, STAIR_POST, STAIR_POST_RECT, stairTopAt, LOFT, LOFT_RECTS, LOFT_BEAMS, COAT_RACK, COAT_RACK_RECT, roofHeightAt, GABLE_SEGMENTS, GABLE_WIN_H, GABLE_TRANSOM, GABLE_APEX, ENTRANCE_DOOR,
   ROOF_BASE, ROOF_RIDGE_H, ROOF_LEN, ROOF_PITCH_DEG, ROOF_THICK, SCREED,
 } from './houseData.js'
 
@@ -692,6 +692,11 @@ function Stair() {
           <boxGeometry args={[len + 0.07, 0.06, 0.07]} /><meshStandardMaterial color={oak} roughness={0.55} />
         </mesh>
       })}
+      {/* support post under the winders: floor to the underside of the winder above it */}
+      {(() => { const h = stairTopAt(STAIR_POST.x, STAIR_POST.y) - BOARD; return (
+        <mesh position={[wx(STAIR_POST.x), h / 2, wz(STAIR_POST.y)]} castShadow receiveShadow>
+          <boxGeometry args={[STAIR_POST.s, h, STAIR_POST.s]} /><meshStandardMaterial color={oak} roughness={0.55} />
+        </mesh>) })()}
       {balusters.map((b, i) => (
         <mesh key={`b${i}`} position={[wx(b.x), (b.h0 + b.h1) / 2, wz(b.y)]}>
           <boxGeometry args={[0.03, b.h1 - b.h0, 0.03]} /><meshStandardMaterial color={oak} roughness={0.55} />
@@ -952,7 +957,7 @@ function walkSupport(x, y, h, loft = true) {
   if (roofHeightAt(x) < nh + EYE + 0.12) return null
   if (nh < CEILING_H) {
     const rects = nh < 0.5
-      ? [...INNER_WALL_RECTS, BED, ...NIGHTSTANDS, MUDROOM, ...KITCHEN_RECTS, CORNER_SHELF_RECT, ...LIVING_RECTS, ...BATH_RECTS, COAT_RACK_RECT, STAIR_SCREEN_RECT]
+      ? [...INNER_WALL_RECTS, BED, ...NIGHTSTANDS, MUDROOM, ...KITCHEN_RECTS, CORNER_SHELF_RECT, ...LIVING_RECTS, ...BATH_RECTS, COAT_RACK_RECT, STAIR_SCREEN_RECT, STAIR_POST_RECT]
       : INNER_WALL_RECTS
     for (const r of rects) {
       const nx = Math.max(r.x1, Math.min(x, r.x2)), ny = Math.max(r.y1, Math.min(y, r.y2))
