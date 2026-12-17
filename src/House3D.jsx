@@ -29,6 +29,57 @@ const IN_FOOT = W / 2 + SCREED / TAN                         // inner face at th
 const OUT_FOOT = ROOF_BASE / 2                               // outer face at the screed bottom
 const OUT_RIDGE = ROOF_RIDGE_H + ROOF_THICK / Math.cos(PITCH)
 
+// ── SPC floor, walnut brown (user, 2026-12-17): 180 × 1220 mm planks, staggered, running along the house.
+// One procedural texture; UVs are world plan coords so it runs on seamlessly across every floor patch. ──
+const PLANK_W = 0.18, PLANK_L = 1.22, TEX_COLS = 8, TEX_ROWS = 2
+let spcTex = null
+function spcTexture() {
+  if (spcTex) return spcTex
+  const cw = 1024, ch = 1024 * (TEX_ROWS * PLANK_L) / (TEX_COLS * PLANK_W) | 0
+  const c = document.createElement('canvas'); c.width = cw; c.height = ch
+  const g = c.getContext('2d'); let seed = 7
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647
+  const pw = cw / TEX_COLS, pl = ch / TEX_ROWS
+  for (let i = 0; i < TEX_COLS; i++) {
+    const off = ((i * 0.37) % 1) * pl                    // stagger the end joints per row
+    for (let k = -1; k < TEX_ROWS; k++) {
+      const y0 = off + k * pl, tone = 0.85 + rnd() * 0.3
+      g.fillStyle = `rgb(${(92 * tone) | 0},${(62 * tone) | 0},${(42 * tone) | 0})`
+      g.fillRect(i * pw, y0, pw, pl)
+      for (let j = 0; j < 14; j++) {                     // grain
+        g.strokeStyle = `rgba(${rnd() < 0.5 ? '40,24,14' : '130,92,62'},${0.15 + rnd() * 0.2})`
+        g.lineWidth = 1 + rnd() * 2; g.beginPath()
+        const x = i * pw + rnd() * pw; g.moveTo(x, y0)
+        g.bezierCurveTo(x + (rnd() - 0.5) * 12, y0 + pl / 3, x + (rnd() - 0.5) * 12, y0 + 2 * pl / 3, x + (rnd() - 0.5) * 6, y0 + pl)
+        g.stroke()
+      }
+      g.fillStyle = 'rgba(25,15,8,0.7)'; g.fillRect(i * pw, y0, pw, 2)   // end joint
+    }
+    g.fillStyle = 'rgba(25,15,8,0.7)'; g.fillRect(i * pw, 0, 2, ch)       // long joint
+  }
+  spcTex = new THREE.CanvasTexture(c)
+  spcTex.wrapS = spcTex.wrapT = THREE.RepeatWrapping
+  spcTex.colorSpace = THREE.SRGBColorSpace
+  spcTex.anisotropy = 8
+  return spcTex
+}
+function SpcFloor({ x1, x2, y1, y2, h = 0.002 }) {
+  const geo = useMemo(() => {
+    const gm = new THREE.PlaneGeometry(x2 - x1, y2 - y1)
+    const pos = gm.attributes.position, uv = gm.attributes.uv
+    for (let i = 0; i < pos.count; i++) {
+      const px = (x1 + x2) / 2 + pos.getX(i), py = (y1 + y2) / 2 - pos.getY(i)
+      uv.setXY(i, px / (TEX_COLS * PLANK_W), py / (TEX_ROWS * PLANK_L))
+    }
+    return gm
+  }, [x1, x2, y1, y2])
+  return (
+    <mesh geometry={geo} rotation={[-Math.PI / 2, 0, 0]} position={[wx((x1 + x2) / 2), h, wz((y1 + y2) / 2)]} receiveShadow>
+      <meshStandardMaterial map={spcTexture()} roughness={0.6} clippingPlanes={CLIP} />
+    </mesh>
+  )
+}
+
 function Block({ x1, x2, y1, y2, h0 = 0, h1 = CEILING_H, color = '#e9e4da', opacity = 1 }) {
   const w = x2 - x1, d = y2 - y1, h = h1 - h0
   if (w <= 0 || d <= 0 || h <= 0) return null
@@ -547,8 +598,8 @@ function Bathroom() {
   const tile = M('#7d7a55', 0.35), black = M('#1b1b1b', 0.4), oak = M('#8a5a32', 0.6), stone = M('#d8cbb3', 0.8)
   const glow = M('#ffe2b0', 0.5, { emissive: '#ffb35c', emissiveIntensity: 1.4 })
   const parts = []
-  // floor tile + shower step
-  parts.push(box(BOX_X1, BOX_X2, BOX_Y1, BOX_Y2, 0, 0.006, M('#d9cfbf', 0.8), 'fl'))
+  // shower step
+  // (floor: the house-wide SPC runs through the bathroom too, user 2026-12-17)
   parts.push(box(BOX_X1, BOX_X2, sy, BOX_Y2, 0.006, 0.03, M('#cfc4b2', 0.8), 'sfl'))
   // olive vertical tiles on the three shower walls (with joint lines)
   parts.push(box(BOX_X1, BOX_X2, BOX_Y2 - 0.008, BOX_Y2, 0, 2.3, tile, 'tB'))
@@ -807,6 +858,7 @@ function Loft() {
       {LOFT_RECTS.map(({ id, ...r }) => <group key={id}>
         <Block {...r} h0={LOFT.bottom} h1={T - 0.02} color="#efe9df" />
         <Block {...r} h0={T - 0.02} h1={T} color="#c69a68" />
+        <SpcFloor {...r} h={T + 0.001} />
       </group>)}
       {parts}
     </group>
@@ -963,6 +1015,7 @@ function Scene({ roof, loft, walk, walkInput, isTouch }) {
       {/* ground; 10 cm screed (finished floor = y 0) */}
       <Yard />
       <Block x1={-1} x2={W + 1} y1={0} y2={L} h0={-SCREED} h1={0} color="#d9c3a0" />
+      <SpcFloor x1={0} x2={W} y1={0} y2={L} />
 
       <GableWalls />
       {INNER_WALL_RECTS.map(({ id, ...r }) => <Block key={id} {...r} />)}
