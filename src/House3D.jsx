@@ -763,7 +763,8 @@ function Stair() {
         const h0 = t.along === 'x'
           ? (t.x < X - g ? hW - SD : Math.max(0, STAIR_TREADS[0].top - BOARD + (rise / g) * (startX - g - t.x) - SD))
           : (t.y > Y + dY ? hW - SD : hW + (rise / g) * (Y + dY - t.y) - SD)
-        const h = CEILING_H - h0
+        // kitchen side: past the loft edge right up to the roof (user, 2026-12-17); the rest stop at 250
+        const h = (t.along === 'y' ? roofHeightAt(t.x) + 0.3 : CEILING_H) - h0
         if (h < 0.03) return null
         return (
         <mesh key={`sl${i}`} position={[wx(t.x), h0 + h / 2, wz(t.y)]} castShadow>

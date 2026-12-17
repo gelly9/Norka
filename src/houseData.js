@@ -165,7 +165,7 @@ export const STAIR_SLATS = (() => {
   const out = [], xA = BOX_X2 + BATH_WALL, nA = Math.round((xA - SLAT_X) / SLAT.pitch)
   for (let i = 0; i < nA; i++) out.push({ x: xA - (xA - SLAT_X) * i / nA, y: SLAT_Y, along: 'x' })   // last (corner) one dropped (user, 2026-12-17)
   // kitchen (west) side of the winders + upper flight, back again (user, 2026-12-17): from the corner (its own
-  // slat stays dropped) to the top step, above the open stringer up to the ceiling
+  // slat stays dropped) to the top step, above the open stringer right up to the roof (through the loft edge)
   const nB = Math.round((SLAT_Y - STAIR.endY) / SLAT.pitch)
   for (let i = 1; i <= nB; i++) out.push({ x: SLAT_X, y: SLAT_Y - (SLAT_Y - STAIR.endY) * i / nB, along: 'y' })
   return out
