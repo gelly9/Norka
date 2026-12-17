@@ -4,7 +4,7 @@ import {
   HP_T, HP_LIVING_T, BATH_WALL, VP_X, VP_T, VP_STUB, CORRIDOR_W, VP_WALL_TOP, VP_DOOR_W, HP_Y, TOP_WINDOW, CORRIDOR_WINDOW,
   BOX, BOX_X1, BOX_X2, BOX_Y1, BOX_Y2, BOX_DOOR_Y1, BOX_DOOR_Y2, LW_X1, LW_X2, LW_Y1, LW_Y2,
   INNER_WALL_RECTS, BED, NIGHTSTANDS, MUDROOM, KITCHEN, KITCHEN_RECTS, CORNER_SHELF, LIVING, BATH, GABLE_SEGMENTS, GABLE_BEAM, GABLE_WIN_H, GABLE_TRANSOM, ENTRANCE_DOOR,
-  STAIR, STAIR_TREADS, STAIR_POST_RECT, STOVE, LOFT, LOFT_BEAM, LOFT_BEAMS, COAT_RACK,
+  STAIR, STAIR_TREADS, STAIR_SLATS, SLAT, STAIR_HANDRAIL, STAIR_POST_RECT, STOVE, LOFT, LOFT_BEAM, LOFT_BEAMS, COAT_RACK,
 } from './houseData.js'
 
 const S = 62                              // px per meter
@@ -222,12 +222,16 @@ export default function FloorPlan() {
           <circle cx={px((STOVE.x1 + STOVE.x2) / 2)} cy={py(STOVE.y1 - 0.12)} r={STOVE.flueD / 2 * S} fill="#222" />
           <text x={px((STOVE.x1 + STOVE.x2) / 2)} y={py(STOVE.y2) + 12} textAnchor="middle" fontSize={10} fill={C.sub} fontFamily={FONT}>pelletkályha</text>
         </g>
-        {/* staircase: 16 wooden steps, walking line with arrow up, no rail (removed 2026-12-17) */}
+        {/* staircase: 16 wooden steps, walking line with arrow up, slat screen + wall handrail */}
         {(() => { const T = STAIR, mid = T.w / 2; return (
           <g>
             <g stroke="#8a5a32" strokeWidth={1} fill="#ecd9c2">
               {STAIR_TREADS.map((t, i) => <polygon key={i} points={t.pts.map(([x, y]) => `${px(x)},${py(y)}`).join(' ')} />)}
             </g>
+            {/* oak slat screen on the open side, black handrail on the bathroom wall */}
+            {STAIR_SLATS.map((t, i) => { const [dx, dy] = t.along === 'x' ? [SLAT.w, SLAT.d] : [SLAT.d, SLAT.w]; return (
+              <rect key={`sl${i}`} x={px(t.x - dx / 2)} y={py(t.y - dy / 2)} width={dx * S} height={dy * S} fill="#b07a45" stroke="none" />) })}
+            <polyline points={STAIR_HANDRAIL.map(([x, y]) => `${px(x)},${py(y)}`).join(' ')} fill="none" stroke="#1a1a1a" strokeWidth={1.5} />
             {/* support post on the open edge where the upper flight starts (below the treads: dashed) */}
             <rect x={px(STAIR_POST_RECT.x1)} y={py(STAIR_POST_RECT.y1)} width={(STAIR_POST_RECT.x2 - STAIR_POST_RECT.x1) * S}
                   height={(STAIR_POST_RECT.y2 - STAIR_POST_RECT.y1) * S} fill="none" stroke="#5a3a1e" strokeWidth={1} strokeDasharray="3 2" />
