@@ -153,9 +153,10 @@ export const STAIR_RAIL = [
 ]
 // The bar screen as an obstacle for the walk-through (ground level)
 export const STAIR_SCREEN_RECT = { x1: STAIR.px - STAIR.w, x2: BOX_X2 + BATH_WALL, y1: STAIR.py + STAIR.w - SE - 0.02, y2: STAIR.py + STAIR.w - SE + 0.02 }
-// Support post under the winders (user, 2026-12-17): 12×12 oak, floor to the underside of the
-// winder above it, in the middle of the turn where the two flights meet.
-export const STAIR_POST = { x: STAIR.px - STAIR.w / 2, y: STAIR.py + STAIR.w / 2, s: 0.12 }
+// Support post under the stair (user, 2026-12-17): 12×12 oak, on the open (kitchen-side) edge, at the
+// corner where the upper flight starts (y = STAIR.py), flush with the edge; floor to the tread above it.
+const POST_S = 0.12
+export const STAIR_POST = { x: STAIR.px - STAIR.w + POST_S / 2, y: STAIR.py + POST_S / 2, s: POST_S }
 export const STAIR_POST_RECT = { x1: STAIR_POST.x - STAIR_POST.s / 2, x2: STAIR_POST.x + STAIR_POST.s / 2,
   y1: STAIR_POST.y - STAIR_POST.s / 2, y2: STAIR_POST.y + STAIR_POST.s / 2 }
 

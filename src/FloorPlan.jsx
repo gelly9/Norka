@@ -222,7 +222,7 @@ export default function FloorPlan() {
             <g stroke="#8a5a32" strokeWidth={1} fill="#ecd9c2">
               {STAIR_TREADS.map((t, i) => <polygon key={i} points={t.pts.map(([x, y]) => `${px(x)},${py(y)}`).join(' ')} />)}
             </g>
-            {/* support post under the winders (hidden below the treads: dashed) */}
+            {/* support post on the open edge where the upper flight starts (below the treads: dashed) */}
             <rect x={px(STAIR_POST_RECT.x1)} y={py(STAIR_POST_RECT.y1)} width={(STAIR_POST_RECT.x2 - STAIR_POST_RECT.x1) * S}
                   height={(STAIR_POST_RECT.y2 - STAIR_POST_RECT.y1) * S} fill="none" stroke="#5a3a1e" strokeWidth={1} strokeDasharray="3 2" />
             <polyline points={STAIR_RAIL.map(([x, y]) => `${px(x)},${py(y)}`).join(' ')} fill="none" stroke="#5a3a1e" strokeWidth={2.2} />

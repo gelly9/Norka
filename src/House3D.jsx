@@ -692,7 +692,7 @@ function Stair() {
           <boxGeometry args={[len + 0.07, 0.06, 0.07]} /><meshStandardMaterial color={oak} roughness={0.55} />
         </mesh>
       })}
-      {/* support post under the winders: floor to the underside of the winder above it */}
+      {/* support post on the open edge where the upper flight starts: floor to the underside of the tread above it */}
       {(() => { const h = stairTopAt(STAIR_POST.x, STAIR_POST.y) - BOARD; return (
         <mesh position={[wx(STAIR_POST.x), h / 2, wz(STAIR_POST.y)]} castShadow receiveShadow>
           <boxGeometry args={[STAIR_POST.s, h, STAIR_POST.s]} /><meshStandardMaterial color={oak} roughness={0.55} />
