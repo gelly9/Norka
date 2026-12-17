@@ -235,7 +235,8 @@ export const LIVING = {
   lamp:   { x: W - 0.97, y: 10.72 },                          // between the sofa end and the glass
 }
 // Pellet stove (user, 2026-12-17): BlauTech MS-SP-8, 8 kW hot air, olive green ("verde oliv"),
-// black top cover. 515 W × 524 D × 1065 H, Ø80 flue at the back (height not published: assumed 30).
+// black top cover. 515 W × 524 D × 1065 H, Ø80 flue at the back (height not published: assumed 30);
+// it turns down into the concrete base and is led out under the floor (user, 2026-12-17).
 // In front of the 198 wall on the living-room side, centered, 25 cm off the wall (maker's rear clearance).
 export const STOVE = { w: 0.515, d: 0.524, h: 1.065, gap: 0.25, flueH: 0.30, flueD: 0.08 }
 STOVE.x1 = (LW_X1 + LW_X2) / 2 - STOVE.w / 2

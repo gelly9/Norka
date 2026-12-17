@@ -639,9 +639,9 @@ function Stove() {
       <KBox x1={dx0} x2={dx0 + FR} y1={f - 0.006} y2={f + 0.014} h0={dh0} h1={dh1} color={BLACK} />
       <KBox x1={dx1 - FR} x2={dx1} y1={f - 0.006} y2={f + 0.014} h0={dh0} h1={dh1} color={BLACK} />
       <KBox x1={dx1 - 0.012} x2={dx1 - 0.004} y1={f + 0.014} y2={f + 0.026} h0={dh0 + 0.12} h1={dh1 - 0.12} color="#8a8a8a" rough={0.3} /> {/* handle */}
-      {/* Ø80 flue: out the back, tee, then up through the roof (clipped at the roof's inner face) */}
+      {/* Ø80 flue: out the back, elbow, then straight down into the concrete base (led out under the floor) */}
       <Rod a={[wx(xm), flueH, wz(y1)]} b={[wx(xm), flueH, wz(y1 - 0.12)]} r={flueD / 2} color={BLACK} />
-      <Rod a={[wx(xm), flueH - 0.12, wz(y1 - 0.12)]} b={[wx(xm), ROOF_RIDGE_H + 1, wz(y1 - 0.12)]} r={flueD / 2} color={BLACK} clip />
+      <Rod a={[wx(xm), flueH + flueD / 2, wz(y1 - 0.12)]} b={[wx(xm), -SCREED, wz(y1 - 0.12)]} r={flueD / 2} color={BLACK} />
     </group>
   )
 }
