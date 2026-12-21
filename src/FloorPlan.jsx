@@ -4,7 +4,7 @@ import {
   HP_T, HP_LIVING_T, BATH_WALL, VP_X, VP_T, VP_STUB, CORRIDOR_W, VP_WALL_TOP, VP_DOOR_W, HP_Y, TOP_WINDOW, CORRIDOR_WINDOW,
   BOX, BOX_X1, BOX_X2, BOX_Y1, BOX_Y2, BOX_DOOR_Y1, BOX_DOOR_Y2, LW_X1, LW_X2, LW_Y1, LW_Y2,
   INNER_WALL_RECTS, BED, NIGHTSTANDS, MUDROOM, KITCHEN, KITCHEN_RECTS, CORNER_SHELF, LIVING, BATH, GABLE_SEGMENTS, GABLE_BEAM, GABLE_WIN_H, GABLE_TRANSOM, ENTRANCE_DOOR,
-  STAIR, STAIR_TREADS, STAIR_SLATS, SLAT, STAIR_POST_RECT, STOVE, LOFT, LOFT_BEAM, LOFT_BEAMS, PURLIN, LIGHTS, SWITCHES, SOCKETS, COAT_RACK,
+  STAIR, STAIR_TREADS, STAIR_SLATS, SLAT, STAIR_POST_RECT, STOVE, LOFT, LOFT_BEAM, LOFT_BEAMS, PURLIN, COAT_RACK,
 } from './houseData.js'
 
 const S = 62                              // px per meter
@@ -342,41 +342,6 @@ export default function FloorPlan() {
         <HDim x1={BOX_X1} x2={BOX_X2} y={BOX_Y1 + 0.17} off={0} />
         <VDim x={BOX_X1 + 1.0} y1={BOX_Y1} y2={BOX_Y2} off={0} />
 
-        {/* electrics: lights (circle with a cross), switches (dot + tick), sockets (half circle), floor boxes (square) */}
-        <g>
-          {LIGHTS.filter(l => l.type !== 'purlinLed').map(l => {
-            const x = px(l.x), y = py(Math.min(l.y, L)), r = l.type === 'cluster' ? 9 : l.type === 'drum' ? 8 : 5
-            return <g key={l.id} stroke="#d08a1c" strokeWidth={1.2} fill="#fff7e6">
-              <circle cx={x} cy={y} r={r} />
-              <line x1={x - r * 0.7} y1={y - r * 0.7} x2={x + r * 0.7} y2={y + r * 0.7} />
-              <line x1={x - r * 0.7} y1={y + r * 0.7} x2={x + r * 0.7} y2={y - r * 0.7} />
-            </g>
-          })}
-          {LIGHTS.filter(l => l.type === 'purlinLed').map(l => {
-            const x = l.side < 0 ? 0.45 : W - 0.45
-            return <line key={l.id} x1={px(x)} y1={py(l.y1)} x2={px(x)} y2={py(l.y2)} stroke="#d08a1c" strokeWidth={1.5} strokeDasharray="2 3" />
-          })}
-          {SWITCHES.map(sw => {
-            const x = px(sw.x), y = py(sw.y), d = sw.face[0] === '+' ? 1 : -1, ax = sw.face[1] === 'x'
-            const tx = ax ? x + d * 9 : x, ty = ax ? y : y + d * 9
-            return <g key={sw.id} stroke="#1f5fa8" fill="#1f5fa8">
-              <line x1={x} y1={y} x2={tx} y2={ty} strokeWidth={1.2} />
-              <circle cx={tx} cy={ty} r={3} />
-              <line x1={tx} y1={ty} x2={tx + (ax ? 0 : 5)} y2={ty - (ax ? 5 : 0)} strokeWidth={1.2} />
-            </g>
-          })}
-          {SOCKETS.map((so, i) => {
-            const x = px(so.x), y = py(Math.min(so.y, L + 0.2))
-            if (so.floor) return <rect key={i} x={x - 4} y={y - 4} width={8} height={8} fill="none" stroke="#2e8b57" strokeWidth={1.3} />
-            const d = so.face[0] === '+' ? 1 : -1, ax = so.face[1] === 'x'
-            const cx = ax ? x + d * 5 : x, cy = ax ? y : y + d * 5
-            const a0 = ax ? (d > 0 ? -90 : 90) : (d > 0 ? 180 : 0)
-            const rad = t => (t * Math.PI) / 180
-            const p1 = [cx + 5 * Math.cos(rad(a0)), cy + 5 * Math.sin(rad(a0))], p2 = [cx + 5 * Math.cos(rad(a0 + 180)), cy + 5 * Math.sin(rad(a0 + 180))]
-            return <path key={i} d={`M ${p1[0]} ${p1[1]} A 5 5 0 0 1 ${p2[0]} ${p2[1]} Z`} fill={so.ip ? '#bfe3cc' : '#fff'} stroke="#2e8b57" strokeWidth={1.3} />
-          })}
-        </g>
-
         {/* notes */}
         <g fontFamily={FONT} fontSize={11} fill={C.sub}>
           <text x={ML} y={svgH - 124}>Galéria padló +{cm(STAIR.top)} (szaggatott): mindkét oldalon a gerendáig (198-as fal síkja); a lépcső fölött nyitott, kivéve az alsó {LOFT.overSteps} fokot (belmagasság az {LOFT.overSteps}. fok fölött {cm(LOFT.bottom - LOFT.overSteps * STAIR.rise)}).</text>
@@ -385,7 +350,6 @@ export default function FloorPlan() {
           <text x={ML} y={svgH - 70}>Belmagasság {cm(CEILING_H)} és ajtómagasság {cm(DOOR_H)} a 10 cm-es esztrich tetejétől mérve.</text>
           <text x={ML} y={svgH - 52}>Tető: A-frame, 60° — a hosszanti oldalfalak maga a tető, az esztrich aljáig fut le.</text>
           <text x={ML} y={svgH - 34} fill={C.unsure}>Narancs: a rajzról nem egyértelmű, egyeztetni kell.</text>
-          <text x={ML} y={svgH - 16}>Villany: <tspan fill="#d08a1c">⊗ lámpa (pontozott: LED a szelemenen)</tspan> · <tspan fill="#1f5fa8">● kapcsoló</tspan> · <tspan fill="#2e8b57">◗ konnektor (zöld: IP44), □ padlódoboz</tspan></text>
         </g>
       </svg>
     </div>
