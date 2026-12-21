@@ -7,7 +7,7 @@ import {
   ROOM1_W, ROOM1_D, VP_X, VP_T, VP_WALL_TOP, VP_DOOR_W, BOX_X1, BOX_X2, BOX_Y1, BOX_Y2,
   TOP_WINDOW, CORRIDOR_WINDOW, WINDOW_SILL, WINDOW_TOP,
   INNER_WALL_RECTS, DOOR_LINTELS, INTERIOR_DOORS, DOOR_FRAME, DOOR_CASING, DOOR_LEAF_T, BED, BED_HEAD_H, NIGHTSTANDS, MUDROOM, KITCHEN, KITCHEN_RECTS, CORNER_SHELF, CORNER_SHELF_RECT, LIVING, LIVING_RECTS, BATH, BATH_RECTS, BOX_DOOR_Y2, STAIR, STAIR_TREADS, STAIR_RECTS, STAIR_POST, STAIR_POST_RECT, SLAT, STAIR_SLATS, STAIR_SLAT_RECTS, STOVE, STOVE_RECT, stairTopAt, LOFT, LOFT_RECTS, LOFT_BEAMS, COAT_RACK, COAT_RACK_RECT, roofHeightAt, GABLE_SEGMENTS, GABLE_WIN_H, GABLE_TRANSOM, GABLE_APEX, ENTRANCE_DOOR,
-  LW_X2, ROOF_BASE, ROOF_RIDGE_H, ROOF_LEN, END_RAFTER, FOUNDATION_H, ROOF_PITCH_DEG, ROOF_THICK, SCREED,
+  LW_X2, ROOF_BASE, ROOF_RIDGE_H, ROOF_LEN, END_RAFTER, FOUNDATION_H, ROOF_OVERHANG, ROOF_PITCH_DEG, ROOF_THICK, SCREED,
 } from './houseData.js'
 
 // Plan (x right, y down, origin = top-left interior corner) → world (x, z), y up.
@@ -126,6 +126,47 @@ function WindowFrame({ x1, x2, h0, h1, yc, bottom = true, split = false }) {
   )
 }
 
+// ── Exterior wood cladding (user, 2026-12-21): horizontal boards, two coats of walnut-brown lasur.
+// One procedural texture; UVs are metres (1 m × 1.4 m per tile, 10 boards of 14 cm). ──
+const LASUR = '#4e321e', BOARD_H = 0.14, SID_U = 1.0, SID_V = 1.4
+let sidTex = null
+function sidingTexture() {
+  if (sidTex) return sidTex
+  const cw = 512, ch = Math.round(512 * SID_V / SID_U), c = document.createElement('canvas'); c.width = cw; c.height = ch
+  const g = c.getContext('2d'); let seed = 11
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647
+  const bh = ch * BOARD_H / SID_V
+  for (let k = 0; k * bh < ch; k++) {
+    const y0 = k * bh, t = 0.85 + rnd() * 0.25
+    g.fillStyle = `rgb(${(96 * t) | 0},${(62 * t) | 0},${(38 * t) | 0})`; g.fillRect(0, y0, cw, bh)
+    for (let j = 0; j < 10; j++) {
+      g.strokeStyle = `rgba(${rnd() < 0.5 ? '45,26,14' : '140,95,60'},${0.12 + rnd() * 0.18})`; g.lineWidth = 1 + rnd() * 1.5
+      const yy = y0 + 4 + rnd() * (bh - 8); g.beginPath(); g.moveTo(0, yy)
+      g.bezierCurveTo(cw / 3, yy + (rnd() - 0.5) * 6, 2 * cw / 3, yy + (rnd() - 0.5) * 6, cw, yy); g.stroke()
+    }
+    g.fillStyle = 'rgba(20,12,6,0.85)'; g.fillRect(0, y0 + bh - 3, cw, 3)        // shadow groove
+    g.fillStyle = 'rgba(160,115,75,0.35)'; g.fillRect(0, y0, cw, 1.5)            // top edge catch-light
+  }
+  sidTex = new THREE.CanvasTexture(c)
+  sidTex.wrapS = sidTex.wrapT = THREE.RepeatWrapping
+  sidTex.repeat.set(1 / SID_U, 1 / SID_V)
+  sidTex.colorSpace = THREE.SRGBColorSpace
+  sidTex.anisotropy = 8
+  return sidTex
+}
+const sidingMat = () => <meshStandardMaterial map={sidingTexture()} roughness={0.7} clippingPlanes={CLIP} side={THREE.DoubleSide} />
+// flat cladding on a gable face (world z), plan x1..x2 × h0..h1, with rectangular holes {x1,x2,h0,h1}
+function SidingFace({ x1, x2, h0, h1, z, holes = [] }) {
+  const geo = useMemo(() => {
+    const sh = new THREE.Shape()
+    sh.moveTo(wx(x1), h0); sh.lineTo(wx(x2), h0); sh.lineTo(wx(x2), h1); sh.lineTo(wx(x1), h1); sh.closePath()
+    holes.forEach(o => { const p = new THREE.Path(); p.moveTo(wx(o.x1), o.h0); p.lineTo(wx(o.x1), o.h1); p.lineTo(wx(o.x2), o.h1); p.lineTo(wx(o.x2), o.h0); p.closePath(); sh.holes.push(p) })
+    return new THREE.ShapeGeometry(sh)
+  }, [x1, x2, h0, h1, JSON.stringify(holes)])
+  return <mesh geometry={geo} position={[0, 0, z]} receiveShadow>{sidingMat()}</mesh>
+}
+const Trim = ({ x1, x2, y1, y2, h0, h1 }) => <Block x1={x1} x2={x2} y1={y1} y2={y2} h0={h0} h1={h1} color={LASUR} />
+
 function GableWalls() {
   // Only the two short ends have walls; the long sides are the roof itself.
   // Drawn wide and clipped to the roof's inner face; they stand on the screed bottom.
@@ -142,15 +183,24 @@ function GableWalls() {
         const parts = []
         let x = X0
         ops.forEach((o, i) => {
-          parts.push(<Block key={`w${i}`} x1={x} x2={o.x1} y1={-TO} y2={0} h0={h0} color={c} />)
+          parts.push(<Block key={`w${i}`} x1={x} x2={o.x1} y1={-TO} y2={0} h0={h0} h1={ROOF_RIDGE_H} color={c} />)
           parts.push(<Block key={`s${i}`} x1={o.x1} x2={o.x2} y1={-TO} y2={0} h0={h0} h1={o.sill} color={c} />)
-          parts.push(<Block key={`h${i}`} x1={o.x1} x2={o.x2} y1={-TO} y2={0} h0={o.top} color={c} />)
+          parts.push(<Block key={`h${i}`} x1={o.x1} x2={o.x2} y1={-TO} y2={0} h0={o.top} h1={ROOF_RIDGE_H} color={c} />)
+          // 7 cm lasured casing round the window on the cladding
+          const K = 0.07, y1 = -TO - 0.022, y2 = -TO - 0.002
+          parts.push(<Trim key={`kl${i}`} x1={o.x1 - K} x2={o.x1} y1={y1} y2={y2} h0={o.sill - K} h1={o.top + K} />,
+                     <Trim key={`kr${i}`} x1={o.x2} x2={o.x2 + K} y1={y1} y2={y2} h0={o.sill - K} h1={o.top + K} />,
+                     <Trim key={`kb${i}`} x1={o.x1} x2={o.x2} y1={y1} y2={y2} h0={o.sill - K} h1={o.sill} />,
+                     <Trim key={`kt${i}`} x1={o.x1} x2={o.x2} y1={y1} y2={y2} h0={o.top} h1={o.top + K} />)
           parts.push(<Block key={`g${i}`} x1={o.x1} x2={o.x2} y1={-TO / 2 - 0.01} y2={-TO / 2 + 0.01} h0={o.sill} h1={o.top}
                             color="#9cc7e0" opacity={0.35} />)
           parts.push(<WindowFrame key={`f${i}`} x1={o.x1} x2={o.x2} h0={o.sill} h1={o.top} yc={-TO / 2} split={i === 0} />)   // bedroom window: two parts
           x = o.x2
         })
-        parts.push(<Block key="end" x1={x} x2={X1} y1={-TO} y2={0} h0={h0} color={c} />)
+        parts.push(<Block key="end" x1={x} x2={X1} y1={-TO} y2={0} h0={h0} h1={ROOF_RIDGE_H} color={c} />)
+        // the whole back clad in horizontal boards, round the window openings
+        parts.push(<SidingFace key="sid" x1={X0} x2={X1} h0={h0} h1={ROOF_RIDGE_H + 0.5} z={wz(-TO) - 0.002}
+                               holes={ops.map(o => ({ x1: o.x1, x2: o.x2, h0: o.sill, h1: o.top }))} />)
         return parts
       })()}
       {/* far gable: wall | beam | window | beam | window | beam | window | beam | wall */}
@@ -207,6 +257,33 @@ function GableWalls() {
              h0={GABLE_APEX.transomH0} h1={GABLE_APEX.transomH1} color="#8b6b4a" />
       <Block x1={GABLE_APEX.postX1} x2={GABLE_APEX.postX2} y1={L} y2={L + TO}
              h0={GABLE_APEX.transomH1} h1={ROOF_RIDGE_H} color="#8b6b4a" />
+      {/* glass gable: beams, transoms, ridge post and the band under the windows clad in the same boards;
+          3 × 3 cm lasured battens along every window edge */}
+      {(() => {
+        const z = wz(L + TO) + 0.002, T = GABLE_TRANSOM, A = GABLE_APEX, S = GABLE_SEGMENTS, out = []
+        const b0 = L + TO, b1 = L + TO + 0.03, B = 0.03
+        S.forEach((g, i) => {
+          if (g.type === 'beam') {
+            out.push(<SidingFace key={`cb${i}a`} x1={g.x1} x2={g.x2} h0={-SCREED} h1={T.h0} z={z} />,
+                     <SidingFace key={`cb${i}b`} x1={g.x1} x2={g.x2} h0={T.h1} h1={ROOF_RIDGE_H} z={z} />,
+                     <Trim key={`vb${i}a`} x1={g.x1} x2={g.x1 + B} y1={b0} y2={b1} h0={0} h1={ROOF_RIDGE_H} />,
+                     <Trim key={`vb${i}b`} x1={g.x2 - B} x2={g.x2} y1={b0} y2={b1} h0={0} h1={ROOF_RIDGE_H} />)
+          } else {
+            out.push(<SidingFace key={`cw${i}`} x1={i === 0 ? -1 : g.x1} x2={i === S.length - 1 ? W + 1 : g.x2} h0={-SCREED} h1={0} z={z} />)
+          }
+        })
+        out.push(<SidingFace key="ct" x1={-1} x2={W + 1} h0={T.h0} h1={T.h1} z={z} />,
+                 <Trim key="tb" x1={-1} x2={W + 1} y1={b0} y2={b1} h0={T.h0} h1={T.h0 + B} />,
+                 <Trim key="tt" x1={-1} x2={W + 1} y1={b0} y2={b1} h0={T.h1 - B} h1={T.h1} />,
+                 <Trim key="sill" x1={-1} x2={W + 1} y1={b0} y2={b1} h0={-B} h1={0} />,
+                 <SidingFace key="ca" x1={S[3].x2} x2={S[5].x1} h0={A.transomH0} h1={A.transomH1} z={z} />,
+                 <Trim key="ab" x1={S[3].x2} x2={S[5].x1} y1={b0} y2={b1} h0={A.transomH0} h1={A.transomH0 + B} />,
+                 <Trim key="at" x1={S[3].x2} x2={S[5].x1} y1={b0} y2={b1} h0={A.transomH1 - B} h1={A.transomH1} />,
+                 <SidingFace key="cp" x1={A.postX1} x2={A.postX2} h0={A.transomH1} h1={ROOF_RIDGE_H} z={z} />,
+                 <Trim key="pa" x1={A.postX1} x2={A.postX1 + B} y1={b0} y2={b1} h0={A.transomH1} h1={ROOF_RIDGE_H} />,
+                 <Trim key="pb" x1={A.postX2 - B} x2={A.postX2} y1={b0} y2={b1} h0={A.transomH1} h1={ROOF_RIDGE_H} />)
+        return out
+      })()}
       {/* frames of the upper bays (windows 9, 10, the middle bay, 11, 12) */}
       {(() => {
         const S = GABLE_SEGMENTS, yc = L + TO / 2, t = GABLE_TRANSOM.h1
@@ -227,7 +304,7 @@ function GableWalls() {
 // 75 cm eaves at both gables, closed by 25 cm end rafters. Solid; the "Tető" button hides it to look inside from the orbit view.
 const RAL7024 = '#474a51'
 function Roof() {
-  const { slab, rafter, gable, Ls } = useMemo(() => {
+  const { slab, rafter, soffit, gable, Ls } = useMemo(() => {
     const side = s => {
       const sh = new THREE.Shape()
       sh.moveTo(s * IN_FOOT, -SCREED); sh.lineTo(0, ROOF_RIDGE_H)
@@ -244,7 +321,15 @@ function Roof() {
     r.moveTo(-OUT_FOOT, -SCREED); r.lineTo(0, OUT_RIDGE); r.lineTo(0, OUT_RIDGE - d / Math.cos(PITCH))
     r.lineTo(-OUT_FOOT + d / Math.sin(PITCH), -SCREED); r.closePath()
     const rafter = new THREE.ExtrudeGeometry(r, { depth: END_RAFTER.t, bevelEnabled: false })
-    return { slab, rafter, gable: new THREE.ShapeGeometry(g), Ls: Math.hypot(OUT_FOOT, OUT_RIDGE + SCREED) }
+    // soffit boards: plane in the roof's inner face over the overhang; UVs in metres, u along the eaves (z)
+    const LsIn = Math.hypot(IN_FOOT, ROOF_RIDGE_H + SCREED)
+    const soffit = [-1, 1].map(e => {
+      const pg = new THREE.PlaneGeometry(LsIn, ROOF_OVERHANG); pg.rotateX(-Math.PI / 2); pg.translate(LsIn / 2, 0, 0)
+      const pos = pg.attributes.position, uv = pg.attributes.uv, zc = e * (L / 2 + TO + ROOF_OVERHANG / 2)
+      for (let i = 0; i < pos.count; i++) uv.setXY(i, zc + pos.getZ(i), pos.getX(i))
+      return pg
+    })
+    return { slab, rafter, soffit, gable: new THREE.ShapeGeometry(g), Ls: Math.hypot(OUT_FOOT, OUT_RIDGE + SCREED) }
   }, [])
   const seams = []
   for (let z = -ROOF_LEN / 2 + 0.25; z < ROOF_LEN / 2; z += 0.5) seams.push(z)
@@ -263,11 +348,18 @@ function Roof() {
       </mesh>
       <group>{cladding}</group>
       <group scale={[-1, 1, 1]}>{cladding}</group>
+      {/* eaves soffits clad in the horizontal boards (running along the eaves), both ends, both slopes */}
+      {[-1, 1].flatMap(e => [1, -1].map(m => (
+        <group key={`so${e}${m}`} scale={[m, 1, 1]}>
+          <group position={[-IN_FOOT, -SCREED, e * (L / 2 + TO + ROOF_OVERHANG / 2)]} rotation={[0, 0, PITCH]}>
+            <mesh geometry={soffit[e > 0 ? 1 : 0]} position={[0, -0.006, 0]} receiveShadow>{sidingMat()}</mesh>
+          </group>
+        </group>)))}
       {/* end rafters closing the 75 cm eaves at both ends, both slopes */}
       {[-1, 1].flatMap(e => [1, -1].map(m => (
         <mesh key={`er${e}${m}`} geometry={rafter} scale={[m, 1, 1]}
               position={[0, 0, e > 0 ? ROOF_LEN / 2 - END_RAFTER.t : -ROOF_LEN / 2]} castShadow receiveShadow>
-          <meshStandardMaterial color="#8b6b4a" roughness={0.6} side={THREE.DoubleSide} />
+          <meshStandardMaterial color={LASUR} roughness={0.7} side={THREE.DoubleSide} />
         </mesh>)))}
       {/* ridge cap */}
       {[-1, 1].map(s => (
@@ -275,7 +367,7 @@ function Roof() {
               rotation={[0, 0, -s * PITCH]} castShadow>
           <boxGeometry args={[0.16, 0.012, ROOF_LEN + 0.04]} />{sheet}
         </mesh>))}
-      {[-1, 1].map(s => (
+      {[1].map(s => (   /* glass gable only: the back is a clad wall now */
         <mesh key={s} geometry={gable} position={[0, 0, s * (L / 2 + TO + 0.01)]}>
           <meshStandardMaterial color="#9cc7e0" transparent opacity={0.18} depthWrite={false}
                                 side={THREE.DoubleSide} />
