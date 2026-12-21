@@ -152,10 +152,10 @@ function GableWalls() {
   )
 }
 
-// Roof = the sloped side walls (user, 2026-12-21): painted white inside; outside clad in RAL 7012
-// (basalt grey) standing-seam metal sheet: seams every 50 cm running eave to ridge, a ridge cap on top.
+// Roof = the sloped side walls (user, 2026-12-21): painted white inside; outside clad in RAL 7024
+// (graphite / anthracite grey; was 7012) standing-seam metal sheet: seams every 50 cm eave to ridge, ridge cap on top.
 // Solid now; the "Tető" button hides it to look inside from the orbit view.
-const RAL7012 = '#575d5e'
+const RAL7024 = '#474a51'
 function Roof() {
   const { slab, gable, Ls } = useMemo(() => {
     const side = s => {
@@ -172,7 +172,7 @@ function Roof() {
   }, [])
   const seams = []
   for (let z = -ROOF_LEN / 2 + 0.25; z < ROOF_LEN / 2; z += 0.5) seams.push(z)
-  const sheet = <meshStandardMaterial color={RAL7012} roughness={0.45} metalness={0.35} />
+  const sheet = <meshStandardMaterial color={RAL7024} roughness={0.45} metalness={0.35} />
   // one side built in a frame at its outer foot: local x up the slope, local y = outward normal; mirrored for the other
   const cladding = (
     <group position={[-OUT_FOOT, -SCREED, 0]} rotation={[0, 0, PITCH]}>
