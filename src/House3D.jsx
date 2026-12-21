@@ -267,6 +267,17 @@ function GableWalls() {
              h0={GABLE_APEX.transomH0} h1={GABLE_APEX.transomH1} color="#8b6b4a" />
       <Block x1={GABLE_APEX.postX1} x2={GABLE_APEX.postX2} y1={L} y2={L + TO}
              h0={GABLE_APEX.transomH1} h1={ROOF_RIDGE_H} color="#8b6b4a" />
+      {/* inside: the glass gable's beams, transoms and ridge post cased in white plasterboard (12.5 mm) on the
+          room face and the reveals, back to the window frames (user, 2026-12-21) */}
+      {(() => {
+        const P = 0.0125, y1 = L - P, y2 = L + TO / 2 - FD / 2, T = GABLE_TRANSOM, A = GABLE_APEX, S = GABLE_SEGMENTS, GK = '#f4f2ee'
+        const out = S.filter(g => g.type === 'beam').map((g, i) =>
+          <Block key={`gk${i}`} x1={g.x1 - P} x2={g.x2 + P} y1={y1} y2={y2} h0={0} h1={ROOF_RIDGE_H} color={GK} />)
+        out.push(<Block key="gkt" x1={X0} x2={X1} y1={y1} y2={y2} h0={T.h0 - P} h1={T.h1 - 0.021 + P} color={GK} />,
+                 <Block key="gka" x1={S[3].x2} x2={S[5].x1} y1={y1} y2={y2} h0={A.transomH0 - P} h1={A.transomH1 + P} color={GK} />,
+                 <Block key="gkp" x1={A.postX1 - P} x2={A.postX2 + P} y1={y1} y2={y2} h0={A.transomH1} h1={ROOF_RIDGE_H} color={GK} />)
+        return out
+      })()}
       {/* glass gable: beams, transoms, ridge post and the band under the windows clad in the same boards;
           3 × 3 cm lasured battens round each window frame only */}
       {(() => {
