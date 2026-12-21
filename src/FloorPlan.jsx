@@ -130,7 +130,14 @@ export default function FloorPlan() {
               <line key={f} x1={px(g.x1)} x2={px(g.x2)} y1={py(L + TO * f)} y2={py(L + TO * f)}
                     stroke={C.opening} strokeWidth={1.5} />
             ))}
-            {i === 4 && <R x1={ENTRANCE_DOOR.mid - ENTRANCE_DOOR.mullion / 2} y1={L} x2={ENTRANCE_DOOR.mid + ENTRANCE_DOOR.mullion / 2} y2={L + TO} fill="#3b3e42" />}
+            {i === 4 && (() => { const D = ENTRANCE_DOOR, hw = D.mid - D.x1; return (
+              /* double entrance door: two leaves swinging in, active (handle) leaf on the left seen from outside */
+              <g fill="none" stroke={C.opening}>
+                <line x1={px(D.x1)} y1={py(L)} x2={px(D.x1)} y2={py(L - hw)} strokeWidth={2} />
+                <line x1={px(D.x2)} y1={py(L)} x2={px(D.x2)} y2={py(L - hw)} strokeWidth={2} />
+                <path d={`M ${px(D.x1)} ${py(L - hw)} A ${hw * S} ${hw * S} 0 0 1 ${px(D.mid)} ${py(L)}`} strokeWidth={1} strokeDasharray="4 3" />
+                <path d={`M ${px(D.x2)} ${py(L - hw)} A ${hw * S} ${hw * S} 0 0 0 ${px(D.mid)} ${py(L)}`} strokeWidth={1} strokeDasharray="4 3" />
+              </g>) })()}
           </g>
         ) : g.type === 'beam' ? <R key={i} x1={g.x1} y1={L} x2={g.x2} y2={L + TO} fill="#8b6b4a" /> : null)}
 

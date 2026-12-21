@@ -167,13 +167,36 @@ function GableWalls() {
           </group>
         )
       })}
-      {/* entrance door (middle bay): two leaves on an anthracite mullion, a pull handle on each */}
-      <Block x1={ENTRANCE_DOOR.mid - ENTRANCE_DOOR.mullion / 2} x2={ENTRANCE_DOOR.mid + ENTRANCE_DOOR.mullion / 2}
-             y1={L + 0.02} y2={L + TO - 0.02} h0={0} h1={ENTRANCE_DOOR.h} color="#3b3e42" />
-      {[-1, 1].map(s => [-0.03, TO + 0.03].map((dy, k) => (
-        <Block key={`hd${s}${k}`} x1={ENTRANCE_DOOR.mid + s * 0.10 - 0.015} x2={ENTRANCE_DOOR.mid + s * 0.10 + 0.015}
-               y1={L + dy - 0.015} y2={L + dy + 0.015} h0={0.75} h1={1.35} color="#2a2c2f" />
-      )))}
+      {/* entrance: double door in the middle bay, two glazed anthracite leaves meeting in the middle;
+          active leaf on the left seen from outside (plan x < mid) with lever + cylinder lock both sides */}
+      {(() => {
+        const D = ENTRANCE_DOOR, yc = L + TO / 2, d = D.leafD, gap = 0.004, top = D.h - FR
+        const leaves = [[D.x1 + FR, D.mid - gap], [D.mid + gap, D.x2 - FR]]
+        const bar = (k, x1, x2, h0, h1) => <Block key={k} x1={x1} x2={x2} y1={yc - d / 2} y2={yc + d / 2} h0={h0} h1={h1} color={FRAME_C} />
+        const out = []
+        leaves.forEach(([a, b], i) => {
+          out.push(bar(`ls${i}a`, a, a + D.stile, 0, top), bar(`ls${i}b`, b - D.stile, b, 0, top),
+                   bar(`lt${i}`, a, b, top - D.topRail, top), bar(`lb${i}`, a, b, 0, D.bottomRail))
+          // glazing bead line round the glass, slightly proud on both faces
+          for (const f of [-1, 1]) out.push(
+            <Block key={`gb${i}${f}`} x1={a + D.stile} x2={b - D.stile} y1={yc + f * d / 2} y2={yc + f * (d / 2 + 0.006)}
+                   h0={D.bottomRail} h1={D.bottomRail + 0.02} color="#2f3136" />)
+        })
+        // active leaf (left from outside): lever handle + escutcheon with cylinder, outside (y > yc) and inside
+        const hx = D.mid - gap - D.stile / 2
+        for (const f of [-1, 1]) {
+          const y0 = yc + f * d / 2
+          out.push(<Block key={`es${f}`} x1={hx - 0.022} x2={hx + 0.022} y1={Math.min(y0, y0 + f * 0.012)} y2={Math.max(y0, y0 + f * 0.012)}
+                          h0={0.93} h1={1.20} color="#b9bcc0" />)
+          out.push(<Block key={`lv${f}`} x1={hx - 0.14} x2={hx + 0.01} y1={Math.min(y0 + f * 0.05, y0 + f * 0.07)} y2={Math.max(y0 + f * 0.05, y0 + f * 0.07)}
+                          h0={1.08} h1={1.10} color="#b9bcc0" />)
+          out.push(<Block key={`ln${f}`} x1={hx - 0.008} x2={hx + 0.008} y1={Math.min(y0, y0 + f * 0.06)} y2={Math.max(y0, y0 + f * 0.06)}
+                          h0={1.08} h1={1.10} color="#b9bcc0" />)
+          out.push(<Block key={`cy${f}`} x1={hx - 0.008} x2={hx + 0.008} y1={Math.min(y0 + f * 0.012, y0 + f * 0.016)} y2={Math.max(y0 + f * 0.012, y0 + f * 0.016)}
+                          h0={0.96} h1={0.99} color="#222" />)
+        }
+        return out
+      })()}
       {/* upper glass gable: beam like the living-room ones on the lower row, roof to roof; above it
           the outer bays (windows 9, 10) and the middle bay, up to the apex transom + ridge post (11, 12) */}
       <Block x1={X0} x2={X1} y1={L} y2={L + TO} h0={GABLE_TRANSOM.h0} h1={GABLE_TRANSOM.h1 - 0.021} color="#9c6b3c" />

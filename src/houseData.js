@@ -389,7 +389,10 @@ export const GABLE_UPPER_WINDOWS = [
   { id: 11, w: 0.73, h: 1.28 }, { id: 12, w: 0.73, h: 1.28 },
 ]
 
-// Entrance door = the middle bay of the lower row (offer window 4: 1800 × 2570, two 900 leaves on a
-// mullion, anthracite) — split in two (user, 2026-12-09)
+// Entrance door = the middle bay of the lower row (offer window 4: 1800 × 2570, anthracite).
+// A proper double entrance door (user, 2026-12-21): two glazed leaves meeting in the middle, no fixed
+// mullion, swinging in. Active leaf = the LEFT one seen from outside (room side, plan x < mid): lever
+// handle + cylinder lock on it; the right leaf is the passive one (bolted, no handle outside).
 const ENTRY_BAY = GABLE_SEGMENTS[4]
-export const ENTRANCE_DOOR = { x1: ENTRY_BAY.x1, x2: ENTRY_BAY.x2, mid: (ENTRY_BAY.x1 + ENTRY_BAY.x2) / 2, mullion: 0.07, h: GABLE_WIN_H }
+export const ENTRANCE_DOOR = { x1: ENTRY_BAY.x1, x2: ENTRY_BAY.x2, mid: (ENTRY_BAY.x1 + ENTRY_BAY.x2) / 2, h: GABLE_WIN_H,
+  stile: 0.12, topRail: 0.12, bottomRail: 0.20, leafD: 0.07 }
