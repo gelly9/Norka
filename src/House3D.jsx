@@ -92,6 +92,39 @@ function Block({ x1, x2, y1, y2, h0 = 0, h1 = CEILING_H, color = '#e9e4da', opac
   )
 }
 
+// ── Window frames (user, 2026-12-21): VEKA-type PVC profiles everywhere, RAL 7024 anthracite like the roof.
+// 7 cm face, 8 cm deep, centred on the glass. Bars running past the roof are clipped by it; where the roof
+// cuts a window, a bar along the roof's inner face closes the frame. ──
+const FRAME_C = '#474a51', FR = 0.07, FD = 0.08
+function FrameBar({ x1, x2, yc, h0, h1 }) {
+  return <Block x1={x1} x2={x2} y1={yc - FD / 2} y2={yc + FD / 2} h0={h0} h1={h1} color={FRAME_C} />
+}
+function SlopeBar({ x1, x2, yc }) {             // along the roof's inner face over plan x1..x2 (split at the ridge)
+  const parts = []
+  const seg = (a, b, k) => {
+    if (b - a < 0.01) return
+    const xm = (a + b) / 2, h = roofHeightAt(xm), left = xm < W / 2, len = (b - a) / Math.cos(PITCH)
+    parts.push(<mesh key={k} position={[wx(xm), h, wz(yc)]} rotation={[0, 0, left ? PITCH : -PITCH]}>
+      <boxGeometry args={[len, 2 * FR, FD]} /><meshStandardMaterial color={FRAME_C} clippingPlanes={CLIP} side={THREE.DoubleSide} />
+    </mesh>)
+  }
+  seg(x1, Math.min(x2, W / 2), 'l'); seg(Math.max(x1, W / 2), x2, 'r')
+  return <>{parts}</>
+}
+// full frame round an opening x1..x2 × h0..h1 in the wall plane yc; the top follows the roof where it is lower
+function WindowFrame({ x1, x2, h0, h1, yc, bottom = true }) {
+  const cut = Math.min(roofHeightAt(Math.max(0, x1)), roofHeightAt(Math.min(W, x2))) < h1 + 0.01
+  return (
+    <group>
+      <FrameBar x1={x1} x2={x1 + FR} yc={yc} h0={h0} h1={h1} />
+      <FrameBar x1={x2 - FR} x2={x2} yc={yc} h0={h0} h1={h1} />
+      {bottom && <FrameBar x1={x1} x2={x2} yc={yc} h0={h0} h1={h0 + FR} />}
+      <FrameBar x1={x1} x2={x2} yc={yc} h0={h1 - FR} h1={h1} />
+      {cut && <SlopeBar x1={x1} x2={x2} yc={yc} />}
+    </group>
+  )
+}
+
 function GableWalls() {
   // Only the two short ends have walls; the long sides are the roof itself.
   // Drawn wide and clipped to the roof's inner face; they stand on the screed bottom.
@@ -113,6 +146,7 @@ function GableWalls() {
           parts.push(<Block key={`h${i}`} x1={o.x1} x2={o.x2} y1={-TO} y2={0} h0={o.top} color={c} />)
           parts.push(<Block key={`g${i}`} x1={o.x1} x2={o.x2} y1={-TO / 2 - 0.01} y2={-TO / 2 + 0.01} h0={o.sill} h1={o.top}
                             color="#9cc7e0" opacity={0.35} />)
+          parts.push(<WindowFrame key={`f${i}`} x1={o.x1} x2={o.x2} h0={o.sill} h1={o.top} yc={-TO / 2} />)
           x = o.x2
         })
         parts.push(<Block key="end" x1={x} x2={X1} y1={-TO} y2={0} h0={h0} color={c} />)
@@ -129,6 +163,7 @@ function GableWalls() {
             <Block x1={x1} x2={x2} y1={L} y2={L + TO} h0={GABLE_WIN_H} color={c} />
             <Block x1={x1} x2={x2} y1={L + TO / 2 - 0.01} y2={L + TO / 2 + 0.01} h0={0} h1={GABLE_WIN_H}
                    color="#9cc7e0" opacity={0.35} />
+            <WindowFrame x1={g.x1} x2={g.x2} h0={0} h1={GABLE_WIN_H} yc={L + TO / 2} />
           </group>
         )
       })}
@@ -148,6 +183,17 @@ function GableWalls() {
              h0={GABLE_APEX.transomH0} h1={GABLE_APEX.transomH1} color="#8b6b4a" />
       <Block x1={GABLE_APEX.postX1} x2={GABLE_APEX.postX2} y1={L} y2={L + TO}
              h0={GABLE_APEX.transomH1} h1={ROOF_RIDGE_H} color="#8b6b4a" />
+      {/* frames of the upper bays (windows 9, 10, the middle bay, 11, 12) */}
+      {(() => {
+        const S = GABLE_SEGMENTS, yc = L + TO / 2, t = GABLE_TRANSOM.h1
+        const bays = [[0, S[1].x1], [S[1].x2, S[3].x1], [S[5].x2, S[7].x1], [S[7].x2, W]]
+        return <>
+          {bays.map(([a, b], i) => <WindowFrame key={`ub${i}`} x1={a} x2={b} h0={t} h1={ROOF_RIDGE_H} yc={yc} />)}
+          <WindowFrame x1={S[3].x2} x2={S[5].x1} h0={t} h1={GABLE_APEX.transomH0} yc={yc} />
+          <WindowFrame x1={S[3].x2} x2={GABLE_APEX.postX1} h0={GABLE_APEX.transomH1} h1={ROOF_RIDGE_H} yc={yc} />
+          <WindowFrame x1={GABLE_APEX.postX2} x2={S[5].x1} h0={GABLE_APEX.transomH1} h1={ROOF_RIDGE_H} yc={yc} />
+        </>
+      })()}
     </group>
   )
 }
