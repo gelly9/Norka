@@ -310,7 +310,7 @@ function GableWalls() {
 // 75 cm eaves at both gables, closed by 25 cm end rafters. Solid; the "Tető" button hides it to look inside from the orbit view.
 const RAL7024 = '#474a51'
 function Roof() {
-  const { slab, rafter, soffit, gable, Ls } = useMemo(() => {
+  const { slab, rafter, flash, soffit, gable, Ls } = useMemo(() => {
     const side = s => {
       const sh = new THREE.Shape()
       sh.moveTo(s * IN_FOOT, -SCREED); sh.lineTo(0, ROOF_RIDGE_H)
@@ -327,6 +327,7 @@ function Roof() {
     const r = new THREE.Shape()
     r.moveTo(-OUT_FOOT, -SCREED); r.lineTo(0, OUT_RIDGE); r.lineTo(0, ROOF_RIDGE_H); r.lineTo(-IN_FOOT, -SCREED); r.closePath()
     const rafter = new THREE.ExtrudeGeometry(r, { depth: END_RAFTER.t, bevelEnabled: false })
+    const flash = new THREE.ExtrudeGeometry(r, { depth: 0.003, bevelEnabled: false })   // sheet on the rafter's outer face
     // soffit boards: plane in the roof's inner face over the overhang; UVs in metres, u along the eaves (z)
     const LsIn = Math.hypot(IN_FOOT, ROOF_RIDGE_H + SCREED)
     const soffit = [-1, 1].map(e => {
@@ -335,7 +336,7 @@ function Roof() {
       for (let i = 0; i < pos.count; i++) uv.setXY(i, zc + pos.getZ(i), pos.getX(i))
       return pg
     })
-    return { slab, rafter, soffit, gable: new THREE.ShapeGeometry(g), Ls: Math.hypot(OUT_FOOT, OUT_RIDGE + SCREED) }
+    return { slab, rafter, flash, soffit, gable: new THREE.ShapeGeometry(g), Ls: Math.hypot(OUT_FOOT, OUT_RIDGE + SCREED) }
   }, [])
   const seams = []
   for (let z = -ROOF_LEN / 2 + 0.25; z < ROOF_LEN / 2; z += 0.5) seams.push(z)
@@ -366,6 +367,12 @@ function Roof() {
         <mesh key={`er${e}${m}`} geometry={rafter} scale={[m, 1, 1]}
               position={[0, 0, e > 0 ? ROOF_LEN / 2 - END_RAFTER.t : -ROOF_LEN / 2]} castShadow receiveShadow>
           <meshStandardMaterial color={LASUR} roughness={0.7} side={THREE.DoubleSide} />
+        </mesh>)))}
+      {/* the end rafters' outer faces covered in the RAL 7024 sheet (user, 2026-12-21) */}
+      {[-1, 1].flatMap(e => [1, -1].map(m => (
+        <mesh key={`ef${e}${m}`} geometry={flash} scale={[m, 1, 1]}
+              position={[0, 0, e > 0 ? ROOF_LEN / 2 : -ROOF_LEN / 2 - 0.003]} castShadow>
+          <meshStandardMaterial color={RAL7024} roughness={0.45} metalness={0.35} side={THREE.DoubleSide} />
         </mesh>)))}
       {/* ridge cap */}
       {[-1, 1].map(s => (
