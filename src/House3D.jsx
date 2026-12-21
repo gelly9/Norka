@@ -93,9 +93,9 @@ function Block({ x1, x2, y1, y2, h0 = 0, h1 = CEILING_H, color = '#e9e4da', opac
 }
 
 // ── Window frames (user, 2026-12-21): VEKA-type PVC profiles everywhere, RAL 7024 anthracite like the roof.
-// 7 cm face, 8 cm deep, centred on the glass. Bars running past the roof are clipped by it; where the roof
+// 10 cm face, 8 cm deep, centred on the glass; `split` adds a centre mullion (two-part windows). Bars running past the roof are clipped by it; where the roof
 // cuts a window, a bar along the roof's inner face closes the frame. ──
-const FRAME_C = '#474a51', FR = 0.07, FD = 0.08
+const FRAME_C = '#474a51', FR = 0.10, FD = 0.08           // face 10 cm (thickened, user 2026-12-21; door stiles 12)
 function FrameBar({ x1, x2, yc, h0, h1 }) {
   return <Block x1={x1} x2={x2} y1={yc - FD / 2} y2={yc + FD / 2} h0={h0} h1={h1} color={FRAME_C} />
 }
@@ -112,7 +112,7 @@ function SlopeBar({ x1, x2, yc }) {             // along the roof's inner face o
   return <>{parts}</>
 }
 // full frame round an opening x1..x2 × h0..h1 in the wall plane yc; the top follows the roof where it is lower
-function WindowFrame({ x1, x2, h0, h1, yc, bottom = true }) {
+function WindowFrame({ x1, x2, h0, h1, yc, bottom = true, split = false }) {
   const cut = Math.min(roofHeightAt(Math.max(0, x1)), roofHeightAt(Math.min(W, x2))) < h1 + 0.01
   return (
     <group>
@@ -121,6 +121,7 @@ function WindowFrame({ x1, x2, h0, h1, yc, bottom = true }) {
       {bottom && <FrameBar x1={x1} x2={x2} yc={yc} h0={h0} h1={h0 + FR} />}
       <FrameBar x1={x1} x2={x2} yc={yc} h0={h1 - FR} h1={h1} />
       {cut && <SlopeBar x1={x1} x2={x2} yc={yc} />}
+      {split && <FrameBar x1={(x1 + x2) / 2 - FR / 2} x2={(x1 + x2) / 2 + FR / 2} yc={yc} h0={h0} h1={h1} />}
     </group>
   )
 }
@@ -146,7 +147,7 @@ function GableWalls() {
           parts.push(<Block key={`h${i}`} x1={o.x1} x2={o.x2} y1={-TO} y2={0} h0={o.top} color={c} />)
           parts.push(<Block key={`g${i}`} x1={o.x1} x2={o.x2} y1={-TO / 2 - 0.01} y2={-TO / 2 + 0.01} h0={o.sill} h1={o.top}
                             color="#9cc7e0" opacity={0.35} />)
-          parts.push(<WindowFrame key={`f${i}`} x1={o.x1} x2={o.x2} h0={o.sill} h1={o.top} yc={-TO / 2} />)
+          parts.push(<WindowFrame key={`f${i}`} x1={o.x1} x2={o.x2} h0={o.sill} h1={o.top} yc={-TO / 2} split={i === 0} />)   // bedroom window: two parts
           x = o.x2
         })
         parts.push(<Block key="end" x1={x} x2={X1} y1={-TO} y2={0} h0={h0} color={c} />)
@@ -212,7 +213,7 @@ function GableWalls() {
         const bays = [[0, S[1].x1], [S[1].x2, S[3].x1], [S[5].x2, S[7].x1], [S[7].x2, W]]
         return <>
           {bays.map(([a, b], i) => <WindowFrame key={`ub${i}`} x1={a} x2={b} h0={t} h1={ROOF_RIDGE_H} yc={yc} />)}
-          <WindowFrame x1={S[3].x2} x2={S[5].x1} h0={t} h1={GABLE_APEX.transomH0} yc={yc} />
+          <WindowFrame x1={S[3].x2} x2={S[5].x1} h0={t} h1={GABLE_APEX.transomH0} yc={yc} split />   {/* over the entrance: two parts */}
           <WindowFrame x1={S[3].x2} x2={GABLE_APEX.postX1} h0={GABLE_APEX.transomH1} h1={ROOF_RIDGE_H} yc={yc} />
           <WindowFrame x1={GABLE_APEX.postX2} x2={S[5].x1} h0={GABLE_APEX.transomH1} h1={ROOF_RIDGE_H} yc={yc} />
         </>
