@@ -200,6 +200,14 @@ function GableWalls() {
           x = o.x2
         })
         parts.push(<Block key="end" x1={x} x2={X1} y1={-TO} y2={0} h0={h0} h1={ROOF_RIDGE_H} color={c} />)
+        // Z-shaped drip flashing in the RAL 7024 sheet between the cladding and the plinth (user, 2026-12-21):
+        // upper leg up behind the boards, ledge out past the plinth face (2 cm proud of the wall), drip leg down
+        {
+          const F = '#474a51', yb = -TO - 0.002, out = -TO - 0.045, hb = -SCREED
+          parts.push(<Block key="zU" x1={X0} x2={X1} y1={yb + 0.0005} y2={-TO} h0={hb} h1={hb + 0.06} color={F} />,
+                     <Block key="zH" x1={X0} x2={X1} y1={out} y2={yb} h0={hb} h1={hb + 0.004} color={F} />,
+                     <Block key="zD" x1={X0} x2={X1} y1={out} y2={out + 0.004} h0={hb - 0.035} h1={hb + 0.004} color={F} />)
+        }
         // the whole back clad in horizontal boards, round the window openings
         parts.push(<SidingFace key="sid" x1={X0} x2={X1} h0={h0} h1={ROOF_RIDGE_H + 0.5} z={wz(-TO) - 0.002}
                                holes={ops.map(o => ({ x1: o.x1, x2: o.x2, h0: o.sill, h1: o.top }))} />)
