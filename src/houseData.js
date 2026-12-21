@@ -260,7 +260,7 @@ export const LIVING = {
   sofa:   { x1: W - 1.39, x2: W - 0.47, y1: 7.80 + LIV_DY, y2: 9.90 + LIV_DY },
   rug:    { x1: W - 3.85, x2: W - 1.20, y1: 7.40 + LIV_DY, y2: 10.30 + LIV_DY },
   table:  { x: W - 2.35, y: 8.85 + LIV_DY, r: 0.30 },
-  chairs: [{ x: W - 3.30, y: 8.05 + LIV_DY, rot: 0.35 }, { x: W - 3.30, y: 9.65 + LIV_DY, rot: -0.35 }],
+  chairs: [],                                                 // the two armchairs removed (user, 2026-12-21)
   side:   { x: W - 0.92, y: 7.52 + LIV_DY, r: 0.22 },
   lamp:   { x: W - 0.97, y: 10.72 },                          // between the sofa end and the glass
 }
