@@ -203,7 +203,7 @@ function GableWalls() {
 // 75 cm eaves at both gables, closed by 25 cm end rafters. Solid; the "Tető" button hides it to look inside from the orbit view.
 const RAL7024 = '#474a51'
 function Roof() {
-  const { slab, gable, Ls } = useMemo(() => {
+  const { slab, rafter, gable, Ls } = useMemo(() => {
     const side = s => {
       const sh = new THREE.Shape()
       sh.moveTo(s * IN_FOOT, -SCREED); sh.lineTo(0, ROOF_RIDGE_H)
@@ -214,7 +214,13 @@ function Roof() {
     slab.translate(0, 0, -ROOF_LEN / 2)
     const g = new THREE.Shape()
     g.moveTo(-IN_FOOT, -SCREED); g.lineTo(IN_FOOT, -SCREED); g.lineTo(0, ROOF_RIDGE_H); g.closePath()
-    return { slab, gable: new THREE.ShapeGeometry(g), Ls: Math.hypot(OUT_FOOT, OUT_RIDGE + SCREED) }
+    // end rafter (left slope, world x/y): 25 cm deep under the outer face, plumb-cut at the ridge line (x 0)
+    // so it ends exactly at the roof's apex, level-cut at the foot
+    const d = END_RAFTER.d, r = new THREE.Shape()
+    r.moveTo(-OUT_FOOT, -SCREED); r.lineTo(0, OUT_RIDGE); r.lineTo(0, OUT_RIDGE - d / Math.cos(PITCH))
+    r.lineTo(-OUT_FOOT + d / Math.sin(PITCH), -SCREED); r.closePath()
+    const rafter = new THREE.ExtrudeGeometry(r, { depth: END_RAFTER.t, bevelEnabled: false })
+    return { slab, rafter, gable: new THREE.ShapeGeometry(g), Ls: Math.hypot(OUT_FOOT, OUT_RIDGE + SCREED) }
   }, [])
   const seams = []
   for (let z = -ROOF_LEN / 2 + 0.25; z < ROOF_LEN / 2; z += 0.5) seams.push(z)
@@ -224,11 +230,6 @@ function Roof() {
     <group position={[-OUT_FOOT, -SCREED, 0]} rotation={[0, 0, PITCH]}>
       <mesh position={[Ls / 2, 0.004, 0]} castShadow receiveShadow><boxGeometry args={[Ls, 0.008, ROOF_LEN]} />{sheet}</mesh>
       {seams.map(z => <mesh key={z} position={[Ls / 2, 0.02, z]} castShadow><boxGeometry args={[Ls, 0.03, 0.012]} />{sheet}</mesh>)}
-      {/* end rafters closing the 75 cm eaves, under the sheet, flush with the roof's ends */}
-      {[-1, 1].map(e => (
-        <mesh key={`er${e}`} position={[Ls / 2, -END_RAFTER.d / 2, e * (ROOF_LEN / 2 - END_RAFTER.t / 2)]} castShadow receiveShadow>
-          <boxGeometry args={[Ls, END_RAFTER.d, END_RAFTER.t]} /><meshStandardMaterial color="#8b6b4a" roughness={0.6} />
-        </mesh>))}
     </group>
   )
   return (
@@ -238,6 +239,12 @@ function Roof() {
       </mesh>
       <group>{cladding}</group>
       <group scale={[-1, 1, 1]}>{cladding}</group>
+      {/* end rafters closing the 75 cm eaves at both ends, both slopes */}
+      {[-1, 1].flatMap(e => [1, -1].map(m => (
+        <mesh key={`er${e}${m}`} geometry={rafter} scale={[m, 1, 1]}
+              position={[0, 0, e > 0 ? ROOF_LEN / 2 - END_RAFTER.t : -ROOF_LEN / 2]} castShadow receiveShadow>
+          <meshStandardMaterial color="#8b6b4a" roughness={0.6} side={THREE.DoubleSide} />
+        </mesh>)))}
       {/* ridge cap */}
       {[-1, 1].map(s => (
         <mesh key={`rc${s}`} position={[s * 0.07 * Math.cos(PITCH), OUT_RIDGE + 0.03 - 0.07 * Math.sin(PITCH), 0]}
@@ -990,7 +997,7 @@ function rng(seed) { let a = seed; return () => { a = (a * 1664525 + 1013904223)
 // Sloping ground (user, 2026-12-21): the foundation stands FOUNDATION_H out of the ground at the house corners
 // (roof footprint corners); bilinear between them, carried on outside with the same gentle trend (clamped)
 // plus a small fall away from the house so water runs off.
-const FX = ROOF_BASE / 2, FZ = ROOF_LEN / 2
+const FX = ROOF_BASE / 2, FZ = L / 2 + TO                       // foundation = under the house only, not the eaves
 function groundY(x, z) {
   const u = Math.max(-1, Math.min(2, (x + FX) / (2 * FX))), v = Math.max(-0.6, Math.min(1.6, (z + FZ) / (2 * FZ)))
   const { backRoom: a, backCorr: b, frontRoom: c, frontCorr: d } = FOUNDATION_H
@@ -1040,7 +1047,7 @@ function Yard() {
       if (!nearHouseOrPath(x, z, 1)) flowers.push({ x, z, c: ['#f4f0e6', '#e8c84a', '#d98aa8'][Math.floor(rand() * 3)] })
     }
     // shrubs flanking the path at the gable + a few by the corners
-    ;[[-1.6, FZ + 0.6], [1.6, FZ + 0.6], [-HOUSE_HX, -L / 2 - 0.5], [HOUSE_HX, -L / 2 - 0.5], [-2.4, FZ + 1.1], [2.4, FZ + 1.1]].forEach(([x, z], i) =>
+    ;[[-1.6, ROOF_LEN / 2 + 0.6], [1.6, ROOF_LEN / 2 + 0.6], [-HOUSE_HX, -L / 2 - 0.5], [HOUSE_HX, -L / 2 - 0.5], [-2.4, ROOF_LEN / 2 + 1.1], [2.4, ROOF_LEN / 2 + 1.1]].forEach(([x, z], i) =>
       shrubs.push({ x, z, r: 0.4 + (i % 3) * 0.12 }))
     return { grass, flowers, shrubs, lawnGeo: terrainGeo(80, 80, 160, 160), gravelGeo: terrainGeo(2 * HOUSE_HX, 2 * HOUSE_HZ, 40, 80, 0.006) }
   }, [])
@@ -1048,7 +1055,7 @@ function Yard() {
     <group>
       {/* lawn, following the slope */}
       <mesh geometry={lawnGeo} receiveShadow><meshStandardMaterial color="#74a04d" roughness={1} /></mesh>
-      {/* concrete foundation under the whole roof footprint: top at the screed bottom, into the ground */}
+      {/* concrete foundation under the house only (gable to gable, not under the eaves): top at the screed bottom */}
       <mesh position={[0, -SCREED - 0.75, 0]} castShadow receiveShadow>
         <boxGeometry args={[2 * FX + 0.04, 1.5, 2 * FZ + 0.04]} /><meshStandardMaterial color="#a8a49c" roughness={0.9} />
       </mesh>
