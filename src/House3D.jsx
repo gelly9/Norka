@@ -942,7 +942,7 @@ function CoatRack() {
 // ── Yard (user, 2026-12-03): lawn with grass tufts (trees removed on request), shrubs, flowers, stepping-stone path to the glass gable ──
 function rng(seed) { let a = seed; return () => { a = (a * 1664525 + 1013904223) % 4294967296; return a / 4294967296 } }
 const G0 = -SCREED - 0.005                                    // ground level
-const HOUSE_HX = ROOF_BASE / 2 + 0.6, HOUSE_HZ = L / 2 + TO + 0.6
+const HOUSE_HX = ROOF_BASE / 2 + 0.6, HOUSE_HZ = ROOF_LEN / 2 + 0.3   // gravel strip incl. the 75 cm eaves
 const PATH = Array.from({ length: 11 }, (_, i) => ({ x: Math.sin(i * 0.5) * 0.35, z: L / 2 + TO + 0.7 + i * 0.75, rot: i * 0.7 }))
 const nearHouseOrPath = (x, z, m = 0) =>
   (Math.abs(x) < HOUSE_HX + m && Math.abs(z) < HOUSE_HZ + m) || PATH.some(p => (x - p.x) ** 2 + (z - p.z) ** 2 < (0.45 + m) ** 2)
