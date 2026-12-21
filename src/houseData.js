@@ -360,6 +360,10 @@ export const ROOF_RIDGE_H = (W / 2) * TAN            // inner ridge above the fl
 export const ROOF_BASE = W + 2 * (SCREED / TAN + ROOF_THICK / Math.sin((ROOF_PITCH_DEG * Math.PI) / 180))
 // Eaves: the roof runs on 75 cm past both gables (front and back), closed at the very end by a
 // 25 cm deep rafter (8 cm thick) on each slope (user, 2026-12-21).
+// Foundation height above the ground at the house's corners (user, 2026-12-21). Back = the corridor-window
+// wall (plan y 0), front = the glass gable (y L); room side = plan x 0, corridor side = x W.
+// (Front seen from outside: left = room side 100, right = corridor side 60.)
+export const FOUNDATION_H = { backRoom: 0.60, backCorr: 0.40, frontRoom: 1.00, frontCorr: 0.60 }
 export const ROOF_OVERHANG = 0.75
 export const END_RAFTER = { d: 0.25, t: 0.08 }
 export const ROOF_LEN = L + 2 * OUTER_WALL + 2 * ROOF_OVERHANG

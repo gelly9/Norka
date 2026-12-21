@@ -7,7 +7,7 @@ import {
   ROOM1_W, ROOM1_D, VP_X, VP_T, VP_WALL_TOP, VP_DOOR_W, BOX_X1, BOX_X2, BOX_Y1, BOX_Y2,
   TOP_WINDOW, CORRIDOR_WINDOW, WINDOW_SILL, WINDOW_TOP,
   INNER_WALL_RECTS, DOOR_LINTELS, INTERIOR_DOORS, DOOR_FRAME, DOOR_CASING, DOOR_LEAF_T, BED, BED_HEAD_H, NIGHTSTANDS, MUDROOM, KITCHEN, KITCHEN_RECTS, CORNER_SHELF, CORNER_SHELF_RECT, LIVING, LIVING_RECTS, BATH, BATH_RECTS, BOX_DOOR_Y2, STAIR, STAIR_TREADS, STAIR_RECTS, STAIR_POST, STAIR_POST_RECT, SLAT, STAIR_SLATS, STAIR_SLAT_RECTS, STOVE, STOVE_RECT, stairTopAt, LOFT, LOFT_RECTS, LOFT_BEAMS, COAT_RACK, COAT_RACK_RECT, roofHeightAt, GABLE_SEGMENTS, GABLE_WIN_H, GABLE_TRANSOM, GABLE_APEX, ENTRANCE_DOOR,
-  LW_X2, ROOF_BASE, ROOF_RIDGE_H, ROOF_LEN, END_RAFTER, ROOF_PITCH_DEG, ROOF_THICK, SCREED,
+  LW_X2, ROOF_BASE, ROOF_RIDGE_H, ROOF_LEN, END_RAFTER, FOUNDATION_H, ROOF_PITCH_DEG, ROOF_THICK, SCREED,
 } from './houseData.js'
 
 // Plan (x right, y down, origin = top-left interior corner) → world (x, z), y up.
@@ -941,14 +941,32 @@ function CoatRack() {
 
 // ── Yard (user, 2026-12-03): lawn with grass tufts (trees removed on request), shrubs, flowers, stepping-stone path to the glass gable ──
 function rng(seed) { let a = seed; return () => { a = (a * 1664525 + 1013904223) % 4294967296; return a / 4294967296 } }
-const G0 = -SCREED - 0.005                                    // ground level
+// Sloping ground (user, 2026-12-21): the foundation stands FOUNDATION_H out of the ground at the house corners
+// (roof footprint corners); bilinear between them, carried on outside with the same gentle trend (clamped)
+// plus a small fall away from the house so water runs off.
+const FX = ROOF_BASE / 2, FZ = ROOF_LEN / 2
+function groundY(x, z) {
+  const u = Math.max(-1, Math.min(2, (x + FX) / (2 * FX))), v = Math.max(-0.6, Math.min(1.6, (z + FZ) / (2 * FZ)))
+  const { backRoom: a, backCorr: b, frontRoom: c, frontCorr: d } = FOUNDATION_H
+  const H = a * (1 - u) * (1 - v) + b * u * (1 - v) + c * (1 - u) * v + d * u * v
+  const out = Math.hypot(Math.max(0, Math.abs(x) - FX), Math.max(0, Math.abs(z) - FZ))
+  return -SCREED - H - Math.min(0.3, 0.03 * out)
+}
+// plane in the ground's shape: w × d centred on the origin, n × m segments, lifted by `lift`
+function terrainGeo(w, d, n, m, lift = 0) {
+  const g = new THREE.PlaneGeometry(w, d, n, m); g.rotateX(-Math.PI / 2)
+  const p = g.attributes.position
+  for (let i = 0; i < p.count; i++) p.setY(i, groundY(p.getX(i), p.getZ(i)) + lift)
+  g.computeVertexNormals()
+  return g
+}
 const HOUSE_HX = ROOF_BASE / 2 + 0.6, HOUSE_HZ = ROOF_LEN / 2 + 0.3   // gravel strip incl. the 75 cm eaves
-const PATH = Array.from({ length: 11 }, (_, i) => ({ x: Math.sin(i * 0.5) * 0.35, z: L / 2 + TO + 0.7 + i * 0.75, rot: i * 0.7 }))
+const PATH = Array.from({ length: 11 }, (_, i) => ({ x: Math.sin(i * 0.5) * 0.35, z: ROOF_LEN / 2 + 0.45 + i * 0.75, rot: i * 0.7 }))
 const nearHouseOrPath = (x, z, m = 0) =>
   (Math.abs(x) < HOUSE_HX + m && Math.abs(z) < HOUSE_HZ + m) || PATH.some(p => (x - p.x) ** 2 + (z - p.z) ** 2 < (0.45 + m) ** 2)
 
 function Yard() {
-  const { grass, flowers, shrubs } = useMemo(() => {
+  const { grass, flowers, shrubs, lawnGeo, gravelGeo } = useMemo(() => {
     const rand = rng(7)
     // grass tufts: thin cones, varied green, scattered over the lawn but not under the house or on the path
     const N = 9000, geo = new THREE.ConeGeometry(0.025, 1, 3); geo.translate(0, 0.5, 0)
@@ -961,7 +979,7 @@ function Yard() {
       if (nearHouseOrPath(x, z, -0.3)) continue
       const hgt = 0.08 + rand() * 0.14
       e.set((rand() - 0.5) * 0.5, rand() * Math.PI, (rand() - 0.5) * 0.5); q.setFromEuler(e)
-      m.compose(new THREE.Vector3(x, G0, z), q, new THREE.Vector3(1, hgt, 1))
+      m.compose(new THREE.Vector3(x, groundY(x, z), z), q, new THREE.Vector3(1, hgt, 1))
       grass.setMatrixAt(n, m)
       grass.setColorAt(n, c.setHSL(0.26 + rand() * 0.06, 0.45 + rand() * 0.2, 0.32 + rand() * 0.14))
       n++
@@ -976,35 +994,32 @@ function Yard() {
       if (!nearHouseOrPath(x, z, 1)) flowers.push({ x, z, c: ['#f4f0e6', '#e8c84a', '#d98aa8'][Math.floor(rand() * 3)] })
     }
     // shrubs flanking the path at the gable + a few by the corners
-    ;[[-1.6, L / 2 + 0.9], [1.6, L / 2 + 0.9], [-HOUSE_HX, -L / 2 - 0.5], [HOUSE_HX, -L / 2 - 0.5], [-2.4, L / 2 + 1.4], [2.4, L / 2 + 1.4]].forEach(([x, z], i) =>
+    ;[[-1.6, FZ + 0.6], [1.6, FZ + 0.6], [-HOUSE_HX, -L / 2 - 0.5], [HOUSE_HX, -L / 2 - 0.5], [-2.4, FZ + 1.1], [2.4, FZ + 1.1]].forEach(([x, z], i) =>
       shrubs.push({ x, z, r: 0.4 + (i % 3) * 0.12 }))
-    return { grass, flowers, shrubs }
+    return { grass, flowers, shrubs, lawnGeo: terrainGeo(80, 80, 160, 160), gravelGeo: terrainGeo(2 * HOUSE_HX, 2 * HOUSE_HZ, 40, 80, 0.006) }
   }, [])
   return (
     <group>
-      {/* lawn */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, G0, 0]} receiveShadow>
-        <planeGeometry args={[80, 80]} /><meshStandardMaterial color="#6f9a4a" roughness={1} />
-      </mesh>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, G0 + 0.002, 0]} receiveShadow>
-        <circleGeometry args={[19, 48]} /><meshStandardMaterial color="#7aa852" roughness={1} />
+      {/* lawn, following the slope */}
+      <mesh geometry={lawnGeo} receiveShadow><meshStandardMaterial color="#74a04d" roughness={1} /></mesh>
+      {/* concrete foundation under the whole roof footprint: top at the screed bottom, into the ground */}
+      <mesh position={[0, -SCREED - 0.75, 0]} castShadow receiveShadow>
+        <boxGeometry args={[2 * FX + 0.04, 1.5, 2 * FZ + 0.04]} /><meshStandardMaterial color="#a8a49c" roughness={0.9} />
       </mesh>
       <primitive object={grass} receiveShadow />
       {/* stepping-stone path to the glass gable */}
       {PATH.map((p, i) => (
-        <mesh key={i} position={[p.x, G0 + 0.02, p.z]} rotation={[0, p.rot, 0]} scale={[1, 1, 0.75]} receiveShadow>
+        <mesh key={i} position={[p.x, groundY(p.x, p.z) + 0.02, p.z]} rotation={[0, p.rot, 0]} scale={[1, 1, 0.75]} receiveShadow>
           <cylinderGeometry args={[0.32, 0.34, 0.04, 9]} /><meshStandardMaterial color={i % 2 ? '#bdb6a8' : '#c9c2b4'} roughness={0.9} />
         </mesh>))}
       {/* gravel strip around the house */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, G0 + 0.004, 0]} receiveShadow>
-        <planeGeometry args={[2 * HOUSE_HX, 2 * HOUSE_HZ]} /><meshStandardMaterial color="#cfc8b8" roughness={1} />
-      </mesh>
+      <mesh geometry={gravelGeo} receiveShadow><meshStandardMaterial color="#cfc8b8" roughness={1} /></mesh>
       {shrubs.map((b, i) => (
-        <mesh key={`sh${i}`} position={[b.x, G0 + b.r * 0.7, b.z]} scale={[1, 0.8, 1]} castShadow>
+        <mesh key={`sh${i}`} position={[b.x, groundY(b.x, b.z) + b.r * 0.7, b.z]} scale={[1, 0.8, 1]} castShadow>
           <icosahedronGeometry args={[b.r, 1]} /><meshStandardMaterial color={i % 2 ? '#4a7a3c' : '#56874a'} roughness={0.95} />
         </mesh>))}
       {flowers.map((f, i) => (
-        <group key={`fl${i}`} position={[f.x, G0, f.z]}>
+        <group key={`fl${i}`} position={[f.x, groundY(f.x, f.z), f.z]}>
           <mesh position={[0, 0.12, 0]}><cylinderGeometry args={[0.006, 0.006, 0.24, 4]} /><meshStandardMaterial color="#4f7a3c" /></mesh>
           <mesh position={[0, 0.25, 0]}><sphereGeometry args={[0.035, 8, 6]} /><meshStandardMaterial color={f.c} roughness={0.8} /></mesh>
         </group>))}
