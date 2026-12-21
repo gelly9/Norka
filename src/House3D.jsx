@@ -1147,8 +1147,8 @@ const PATH = Array.from({ length: 11 }, (_, i) => ({ x: Math.sin(i * 0.5) * 0.35
 const nearHouseOrPath = (x, z, m = 0) =>
   (Math.abs(x) < HOUSE_HX + m && Math.abs(z) < HOUSE_HZ + m) || PATH.some(p => (x - p.x) ** 2 + (z - p.z) ** 2 < (0.45 + m) ** 2)
 
-// Brick-slip cladding for the plinth: 24 × 6.5 cm slips, 1 cm dark grey joints, half-bond; mottled graphite
-// with a slight brown cast (user, 2026-12-21).
+// Brick-slip cladding for the plinth: 24 × 6.5 cm slips, 1 cm anthracite joints, half-bond; mottled light
+// brown slips (user, 2026-12-21).
 // Tile = 1 m × 0.30 m (4 courses); UVs in metres.
 const SLIP_U = 1.0, SLIP_V = 0.30
 let slipTex = null
@@ -1158,12 +1158,12 @@ function slipTexture() {
   const g = c.getContext('2d'); let seed = 23
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647
   const k = cw / SLIP_U, J = 0.01 * k, BL = 0.25 * k, BH = 0.075 * k
-  g.fillStyle = '#3d3e40'; g.fillRect(0, 0, cw, ch)                         // dark grey joints (user, 2026-12-21)
+  g.fillStyle = '#3d3e40'; g.fillRect(0, 0, cw, ch)                         // anthracite joints (user, 2026-12-21)
   for (let r = 0; r < 4; r++) {
     const off = (r % 2) * BL / 2
     for (let i = -1; i < 5; i++) {
       const x0 = off + i * BL + J / 2, y0 = r * BH + J / 2, w = BL - J, h = BH - J
-      const t = rnd(), base = [66 + t * 30, 62 + t * 26, 58 + t * 22], warm = 4 + rnd() * 12   // graphite, slightly brown
+      const t = rnd(), base = [150 + t * 34, 118 + t * 28, 88 + t * 22], warm = rnd() * 12   // light brown (user, 2026-12-21)
       g.fillStyle = `rgb(${(base[0] + warm) | 0},${base[1] | 0},${(base[2] - warm / 2) | 0})`
       g.fillRect(x0, y0, w, h)
       for (let n = 0; n < 260; n++) {                                         // mottled, rough face
