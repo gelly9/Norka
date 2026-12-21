@@ -128,7 +128,7 @@ function WindowFrame({ x1, x2, h0, h1, yc, bottom = true, split = false }) {
 
 // ── Exterior wood cladding (user, 2026-12-21): horizontal boards, two coats of walnut-brown lasur.
 // One procedural texture; UVs are metres (1 m × 1.4 m per tile, 10 boards of 14 cm). ──
-const LASUR = '#7d5634', BOARD_H = 0.14, SID_U = 1.0, SID_V = 1.4
+const LASUR = '#a77a4c', BOARD_H = 0.14, SID_U = 1.0, SID_V = 1.4
 let sidTex = null
 function sidingTexture() {
   if (sidTex) return sidTex
@@ -138,14 +138,14 @@ function sidingTexture() {
   const bh = ch * BOARD_H / SID_V
   for (let k = 0; k * bh < ch; k++) {
     const y0 = k * bh, t = 0.85 + rnd() * 0.25
-    g.fillStyle = `rgb(${(150 * t) | 0},${(101 * t) | 0},${(62 * t) | 0})`; g.fillRect(0, y0, cw, bh)
+    g.fillStyle = `rgb(${(188 * t) | 0},${(138 * t) | 0},${(90 * t) | 0})`; g.fillRect(0, y0, cw, bh)
     for (let j = 0; j < 10; j++) {
-      g.strokeStyle = `rgba(${rnd() < 0.5 ? '85,52,28' : '190,140,95'},${0.12 + rnd() * 0.18})`; g.lineWidth = 1 + rnd() * 1.5
+      g.strokeStyle = `rgba(${rnd() < 0.5 ? '120,82,48' : '220,175,125'},${0.12 + rnd() * 0.18})`; g.lineWidth = 1 + rnd() * 1.5
       const yy = y0 + 4 + rnd() * (bh - 8); g.beginPath(); g.moveTo(0, yy)
       g.bezierCurveTo(cw / 3, yy + (rnd() - 0.5) * 6, 2 * cw / 3, yy + (rnd() - 0.5) * 6, cw, yy); g.stroke()
     }
-    g.fillStyle = 'rgba(40,24,12,0.8)'; g.fillRect(0, y0 + bh - 3, cw, 3)         // shadow groove
-    g.fillStyle = 'rgba(215,170,120,0.35)'; g.fillRect(0, y0, cw, 1.5)            // top edge catch-light
+    g.fillStyle = 'rgba(70,45,24,0.75)'; g.fillRect(0, y0 + bh - 3, cw, 3)         // shadow groove
+    g.fillStyle = 'rgba(240,205,160,0.35)'; g.fillRect(0, y0, cw, 1.5)            // top edge catch-light
   }
   sidTex = new THREE.CanvasTexture(c)
   sidTex.wrapS = sidTex.wrapT = THREE.RepeatWrapping
@@ -260,30 +260,34 @@ function GableWalls() {
       <Block x1={GABLE_APEX.postX1} x2={GABLE_APEX.postX2} y1={L} y2={L + TO}
              h0={GABLE_APEX.transomH1} h1={ROOF_RIDGE_H} color="#8b6b4a" />
       {/* glass gable: beams, transoms, ridge post and the band under the windows clad in the same boards;
-          3 × 3 cm lasured battens along every window edge */}
+          3 × 3 cm lasured battens round each window frame only */}
       {(() => {
         const z = wz(L + TO) + 0.02, T = GABLE_TRANSOM, A = GABLE_APEX, S = GABLE_SEGMENTS, out = []
         const b0 = L + TO + 0.02, b1 = L + TO + 0.05, B = 0.03         // battens fixed over the boards
         S.forEach((g, i) => {
           if (g.type === 'beam') {
             out.push(<SidingFace key={`cb${i}a`} x1={g.x1} x2={g.x2} h0={-SCREED} h1={T.h0} z={z} />,
-                     <SidingFace key={`cb${i}b`} x1={g.x1} x2={g.x2} h0={T.h1} h1={ROOF_RIDGE_H} z={z} />,
-                     <Trim key={`vb${i}a`} x1={g.x1} x2={g.x1 + B} y1={b0} y2={b1} h0={0} h1={ROOF_RIDGE_H} />,
-                     <Trim key={`vb${i}b`} x1={g.x2 - B} x2={g.x2} y1={b0} y2={b1} h0={0} h1={ROOF_RIDGE_H} />)
+                     <SidingFace key={`cb${i}b`} x1={g.x1} x2={g.x2} h0={T.h1} h1={ROOF_RIDGE_H} z={z} />)
           } else {
             out.push(<SidingFace key={`cw${i}`} x1={i === 0 ? -1 : g.x1} x2={i === S.length - 1 ? W + 1 : g.x2} h0={-SCREED} h1={0} z={z} />)
           }
         })
+        // horizontal beams: the transom over the lower row and the apex transom, plus the ridge post
         out.push(<SidingFace key="ct" x1={-1} x2={W + 1} h0={T.h0} h1={T.h1} z={z} />,
-                 <Trim key="tb" x1={-1} x2={W + 1} y1={b0} y2={b1} h0={T.h0} h1={T.h0 + B} />,
-                 <Trim key="tt" x1={-1} x2={W + 1} y1={b0} y2={b1} h0={T.h1 - B} h1={T.h1} />,
-                 <Trim key="sill" x1={-1} x2={W + 1} y1={b0} y2={b1} h0={-B} h1={0} />,
                  <SidingFace key="ca" x1={S[3].x2} x2={S[5].x1} h0={A.transomH0} h1={A.transomH1} z={z} />,
-                 <Trim key="ab" x1={S[3].x2} x2={S[5].x1} y1={b0} y2={b1} h0={A.transomH0} h1={A.transomH0 + B} />,
-                 <Trim key="at" x1={S[3].x2} x2={S[5].x1} y1={b0} y2={b1} h0={A.transomH1 - B} h1={A.transomH1} />,
-                 <SidingFace key="cp" x1={A.postX1} x2={A.postX2} h0={A.transomH1} h1={ROOF_RIDGE_H} z={z} />,
-                 <Trim key="pa" x1={A.postX1} x2={A.postX1 + B} y1={b0} y2={b1} h0={A.transomH1} h1={ROOF_RIDGE_H} />,
-                 <Trim key="pb" x1={A.postX2 - B} x2={A.postX2} y1={b0} y2={b1} h0={A.transomH1} h1={ROOF_RIDGE_H} />)
+                 <SidingFace key="cp" x1={A.postX1} x2={A.postX2} h0={A.transomH1} h1={ROOF_RIDGE_H} z={z} />)
+        // 3 × 3 battens only round the window frames (user, 2026-12-21), not running on along the beams
+        const wins = [
+          ...S.filter(g => g.type === 'window').map(g => [g.x1, g.x2, 0, GABLE_WIN_H]),
+          ...[[0, S[1].x1], [S[1].x2, S[3].x1], [S[5].x2, S[7].x1], [S[7].x2, W]].map(([a, b]) => [a, b, T.h1, ROOF_RIDGE_H]),
+          [S[3].x2, S[5].x1, T.h1, A.transomH0],
+          [S[3].x2, A.postX1, A.transomH1, ROOF_RIDGE_H], [A.postX2, S[5].x1, A.transomH1, ROOF_RIDGE_H],
+        ]
+        wins.forEach(([x1, x2, h0, h1], k) => out.push(
+          <Trim key={`wl${k}`} x1={x1} x2={x1 + B} y1={b0} y2={b1} h0={h0} h1={h1} />,
+          <Trim key={`wr${k}`} x1={x2 - B} x2={x2} y1={b0} y2={b1} h0={h0} h1={h1} />,
+          <Trim key={`wb${k}`} x1={x1} x2={x2} y1={b0} y2={b1} h0={h0} h1={h0 + B} />,
+          <Trim key={`wt${k}`} x1={x1} x2={x2} y1={b0} y2={b1} h0={h1 - B} h1={h1} />))
         return out
       })()}
       {/* frames of the upper bays (windows 9, 10, the middle bay, 11, 12) */}
