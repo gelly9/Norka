@@ -7,7 +7,7 @@ import {
   ROOM1_W, ROOM1_D, VP_X, VP_T, VP_WALL_TOP, VP_DOOR_W, BOX_X1, BOX_X2, BOX_Y1, BOX_Y2,
   TOP_WINDOW, CORRIDOR_WINDOW, WINDOW_SILL, WINDOW_TOP,
   INNER_WALL_RECTS, DOOR_LINTELS, INTERIOR_DOORS, DOOR_FRAME, DOOR_CASING, DOOR_LEAF_T, BED, BED_HEAD_H, NIGHTSTANDS, MUDROOM, KITCHEN, KITCHEN_RECTS, CORNER_SHELF, CORNER_SHELF_RECT, LIVING, LIVING_RECTS, BATH, BATH_RECTS, BOX_DOOR_Y2, STAIR, STAIR_TREADS, STAIR_RECTS, STAIR_POST, STAIR_POST_RECT, SLAT, STAIR_SLATS, STAIR_SLAT_RECTS, STOVE, STOVE_RECT, stairTopAt, LOFT, LOFT_RECTS, LOFT_BEAMS, COAT_RACK, COAT_RACK_RECT, roofHeightAt, GABLE_SEGMENTS, GABLE_WIN_H, GABLE_TRANSOM, GABLE_APEX, ENTRANCE_DOOR,
-  LW_X2, ROOF_BASE, ROOF_RIDGE_H, ROOF_LEN, END_RAFTER, FOUNDATION_H, ROOF_OVERHANG, PURLIN, ROOF_PITCH_DEG, ROOF_THICK, SCREED,
+  LW_X2, ROOF_BASE, ROOF_RIDGE_H, ROOF_LEN, END_RAFTER, FOUNDATION_H, ROOF_OVERHANG, PURLIN, LIGHTS, SWITCHES, SOCKETS, ROOF_PITCH_DEG, ROOF_THICK, SCREED,
 } from './houseData.js'
 
 // Plan (x right, y down, origin = top-left interior corner) → world (x, z), y up.
@@ -414,6 +414,80 @@ function Roof() {
       ))}
     </group>
   )
+}
+
+// ── Electrics (user, 2026-12-21): lights, switches, sockets from houseData ──
+// A plate on a wall: plan point (x, y) on the wall surface, `face` = the direction it faces.
+function WallPlate({ x, y, face, h, w, hh, d = 0.01, color = '#f6f5f2', children }) {
+  const ax = face[1] === 'x', sg = face[0] === '+' ? 1 : -1
+  const [x1, x2] = ax ? [x, x + sg * d].sort((a, b) => a - b) : [x - w / 2, x + w / 2]
+  const [y1, y2] = ax ? [y - w / 2, y + w / 2] : [y, y + sg * d].sort((a, b) => a - b)
+  return <><Block x1={x1} x2={x2} y1={y1} y2={y2} h0={h - hh / 2} h1={h + hh / 2} color={color} />{children}</>
+}
+// small dark detail on a plate's face: offset `o` along the wall, size s × sh
+function PlateMark({ x, y, face, h, o = 0, s = 0.035, sh = 0.035, color = '#2a2a2a', d = 0.012, emissive }) {
+  const ax = face[1] === 'x', sg = face[0] === '+' ? 1 : -1
+  const [x1, x2] = ax ? [x, x + sg * d].sort((a, b) => a - b) : [x + o - s / 2, x + o + s / 2]
+  const [y1, y2] = ax ? [y + o - s / 2, y + o + s / 2] : [y, y + sg * d].sort((a, b) => a - b)
+  return <KBox x1={x1} x2={x2} y1={y1} y2={y2} h0={h - sh / 2} h1={h + sh / 2} color={color} emissive={emissive} />
+}
+const GLOW = { color: '#fff3d6', emissive: '#ffcf8a', emissiveIntensity: 1.6 }
+function Electrics() {
+  const out = []
+  SWITCHES.forEach(sw => {
+    const w = 0.086 + (sw.gangs - 1) * 0.071
+    out.push(<WallPlate key={`sw${sw.id}`} {...sw} w={w} hh={0.086} />)
+    for (let g = 0; g < sw.gangs; g++)
+      out.push(<PlateMark key={`sw${sw.id}${g}`} {...sw} o={(g - (sw.gangs - 1) / 2) * 0.071} s={0.05} sh={0.055} color="#e9e7e2" d={0.014} />)
+  })
+  SOCKETS.forEach((so, i) => {
+    if (so.floor) {      // brushed-steel floor box
+      out.push(<KBox key={`fb${i}`} x1={so.x - 0.09} x2={so.x + 0.09} y1={so.y - 0.06 * so.n} y2={so.y + 0.06 * so.n} h0={0.002} h1={0.008} color="#9a9a96" rough={0.35} />)
+      return
+    }
+    const w = 0.086 + (so.n - 1) * 0.071, col = so.ip ? '#d9d9d4' : '#f6f5f2'
+    out.push(<WallPlate key={`so${i}`} {...so} w={w} hh={0.086} color={col} d={so.ip ? 0.03 : 0.01} />)
+    for (let g = 0; g < so.n; g++)
+      out.push(<PlateMark key={`so${i}${g}`} {...so} o={(g - (so.n - 1) / 2) * 0.071} d={so.ip ? 0.032 : 0.012} color="#cfcdc7" />)
+  })
+  LIGHTS.forEach(l => {
+    const k = l.id
+    if (l.type === 'down') out.push(
+      <mesh key={k} position={[wx(l.x), CEILING_H - 0.004, wz(l.y)]}><cylinderGeometry args={[0.045, 0.045, 0.008, 20]} /><meshStandardMaterial color="#f4f2ee" /></mesh>,
+      <mesh key={`${k}g`} position={[wx(l.x), CEILING_H - 0.009, wz(l.y)]}><cylinderGeometry args={[0.03, 0.03, 0.002, 20]} /><meshStandardMaterial {...GLOW} /></mesh>)
+    if (l.type === 'drum') out.push(
+      <mesh key={k} position={[wx(l.x), CEILING_H - 0.08, wz(l.y)]}><cylinderGeometry args={[0.28, 0.28, 0.16, 32, 1, true]} /><meshStandardMaterial color="#e8dfcf" side={THREE.DoubleSide} roughness={1} /></mesh>,
+      <mesh key={`${k}g`} position={[wx(l.x), CEILING_H - 0.15, wz(l.y)]}><cylinderGeometry args={[0.27, 0.27, 0.004, 32]} /><meshStandardMaterial {...GLOW} emissiveIntensity={0.9} /></mesh>)
+    if (l.type === 'cluster') {
+      const top = roofHeightAt(l.x)
+      ;[[0, 0, 2.35, 0.15], [0.32, -0.22, 2.6, 0.12], [-0.26, 0.28, 2.8, 0.1]].forEach(([dx, dy, h, r], j) => out.push(
+        <mesh key={`${k}c${j}`} position={[wx(l.x + dx), (h + r + top) / 2, wz(l.y + dy)]}><cylinderGeometry args={[0.003, 0.003, top - h - r, 4]} /><meshStandardMaterial color="#222" /></mesh>,
+        <mesh key={`${k}b${j}`} position={[wx(l.x + dx), h, wz(l.y + dy)]}><sphereGeometry args={[r, 24, 16]} /><meshStandardMaterial {...GLOW} emissiveIntensity={1.1} /></mesh>))
+    }
+    if (l.type === 'purlinLed') {
+      const x = l.side < 0 ? PURLIN.xIn + 0.006 : W - PURLIN.xIn - 0.006
+      out.push(<KBox key={k} x1={x - 0.006} x2={x + 0.006} y1={l.y1} y2={l.y2} h0={PURLIN.h1 - 0.012} h1={PURLIN.h1} color="#fff3d6" emissive="#ffcf8a" />)
+    }
+    if (l.type === 'step') {
+      out.push(<WallPlate key={k} x={l.x} y={l.y} face={l.face} h={l.h} w={0.1} hh={0.06} color="#3a3c40" d={0.012} />,
+               <PlateMark key={`${k}g`} x={l.x} y={l.y} face={l.face} h={l.h - 0.01} s={0.07} sh={0.015} d={0.014} color="#fff3d6" emissive="#ffcf8a" />)
+    }
+    if (l.type === 'bulb') {
+      const top = roofHeightAt(l.x)
+      out.push(<mesh key={`${k}c`} position={[wx(l.x), (l.h + top) / 2, wz(l.y)]}><cylinderGeometry args={[0.003, 0.003, top - l.h, 4]} /><meshStandardMaterial color="#222" /></mesh>,
+               <mesh key={k} position={[wx(l.x), l.h - 0.05, wz(l.y)]}><sphereGeometry args={[0.06, 16, 12]} /><meshStandardMaterial {...GLOW} /></mesh>)
+    }
+    if (l.type === 'sconce') {
+      out.push(<mesh key={k} position={[wx(l.x), l.h, wz(l.y + 0.06)]}><cylinderGeometry args={[0.04, 0.04, 0.22, 20]} /><meshStandardMaterial color="#474a51" metalness={0.4} roughness={0.4} /></mesh>,
+               <mesh key={`${k}u`} position={[wx(l.x), l.h + 0.112, wz(l.y + 0.06)]}><cylinderGeometry args={[0.03, 0.03, 0.004, 16]} /><meshStandardMaterial {...GLOW} /></mesh>,
+               <mesh key={`${k}d`} position={[wx(l.x), l.h - 0.112, wz(l.y + 0.06)]}><cylinderGeometry args={[0.03, 0.03, 0.004, 16]} /><meshStandardMaterial {...GLOW} /></mesh>,
+               <KBox key={`${k}b`} x1={l.x - 0.02} x2={l.x + 0.02} y1={l.y} y2={l.y + 0.02} h0={l.h - 0.03} h1={l.h + 0.03} color="#474a51" />)
+    }
+    if (l.type === 'soffit') {
+      out.push(<mesh key={k} position={[wx(l.x), roofHeightAt(l.x) - 0.01, wz(l.y)]}><sphereGeometry args={[0.035, 12, 8]} /><meshStandardMaterial {...GLOW} /></mesh>)
+    }
+  })
+  return <group>{out}</group>
 }
 
 // ── Bedroom bed: low oak platform (like the reference photo), 200 × 200 ──
@@ -1326,6 +1400,7 @@ function Scene({ roof, loft, walk, walkInput, isTouch }) {
       <CoatRack />
       <Stair />
       <Stove />
+      <Electrics />
       {loft && <Loft />}
       {/* beams: on top of the 198 wall + two more toward the entrance gable (structural: shown even with the loft floor hidden); 5 mm proud of the slab */}
       {LOFT_BEAMS.map((b, i) => <Block key={`beam${i}`} x1={b.x1} x2={b.x2} y1={b.y1 - 0.005} y2={b.y2 + 0.005}
