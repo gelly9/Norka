@@ -1147,6 +1147,50 @@ const PATH = Array.from({ length: 11 }, (_, i) => ({ x: Math.sin(i * 0.5) * 0.35
 const nearHouseOrPath = (x, z, m = 0) =>
   (Math.abs(x) < HOUSE_HX + m && Math.abs(z) < HOUSE_HZ + m) || PATH.some(p => (x - p.x) ** 2 + (z - p.z) ** 2 < (0.45 + m) ** 2)
 
+// Brick-slip cladding for the plinth: 24 × 6.5 cm slips, 1 cm light joints, half-bond; mottled grey-brown.
+// Tile = 1 m × 0.30 m (4 courses); UVs in metres.
+const SLIP_U = 1.0, SLIP_V = 0.30
+let slipTex = null
+function slipTexture() {
+  if (slipTex) return slipTex
+  const cw = 1024, ch = Math.round(cw * SLIP_V / SLIP_U), c = document.createElement('canvas'); c.width = cw; c.height = ch
+  const g = c.getContext('2d'); let seed = 23
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647
+  const k = cw / SLIP_U, J = 0.01 * k, BL = 0.25 * k, BH = 0.075 * k
+  g.fillStyle = '#dcd9d2'; g.fillRect(0, 0, cw, ch)                         // joints
+  for (let r = 0; r < 4; r++) {
+    const off = (r % 2) * BL / 2
+    for (let i = -1; i < 5; i++) {
+      const x0 = off + i * BL + J / 2, y0 = r * BH + J / 2, w = BL - J, h = BH - J
+      const t = rnd(), base = [100 + t * 45, 92 + t * 40, 80 + t * 34], warm = rnd() * 14
+      g.fillStyle = `rgb(${(base[0] + warm) | 0},${base[1] | 0},${(base[2] - warm / 2) | 0})`
+      g.fillRect(x0, y0, w, h)
+      for (let n = 0; n < 260; n++) {                                         // mottled, rough face
+        const l = rnd() < 0.5 ? 0 : 255
+        g.fillStyle = `rgba(${l},${l},${l},${0.05 + rnd() * 0.1})`
+        g.fillRect(x0 + rnd() * w, y0 + rnd() * h, 2 + rnd() * 7, 1 + rnd() * 3)
+      }
+      g.fillStyle = 'rgba(0,0,0,0.18)'; g.fillRect(x0, y0 + h - 2, w, 2)       // lower edge shadow
+    }
+  }
+  slipTex = new THREE.CanvasTexture(c)
+  slipTex.wrapS = slipTex.wrapT = THREE.RepeatWrapping
+  slipTex.repeat.set(1 / SLIP_U, 1 / SLIP_V)
+  slipTex.colorSpace = THREE.SRGBColorSpace
+  slipTex.anisotropy = 8
+  return slipTex
+}
+// the plinth box with UVs in metres (u along the face, v up) so the slips keep their size on every side
+const plinthGeo = (() => {
+  const gm = new THREE.BoxGeometry(2 * FX + 0.04, 1.5, 2 * FZ + 0.04)
+  const p = gm.attributes.position, n = gm.attributes.normal, uv = gm.attributes.uv
+  for (let i = 0; i < p.count; i++) {
+    const ax = Math.abs(n.getX(i)) > 0.5, y = p.getY(i) + 0.75          // v from the plinth's top
+    uv.setXY(i, ax ? p.getZ(i) : p.getX(i), y)
+  }
+  return gm
+})()
+
 function Yard() {
   const { grass, flowers, shrubs, lawnGeo, gravelGeo } = useMemo(() => {
     const rand = rng(7)
@@ -1185,8 +1229,9 @@ function Yard() {
       {/* lawn, following the slope */}
       <mesh geometry={lawnGeo} receiveShadow><meshStandardMaterial color="#74a04d" roughness={1} /></mesh>
       {/* concrete foundation under the house only (gable to gable, not under the eaves): top at the screed bottom */}
-      <mesh position={[0, -SCREED - 0.75, 0]} castShadow receiveShadow>
-        <boxGeometry args={[2 * FX + 0.04, 1.5, 2 * FZ + 0.04]} /><meshStandardMaterial color="#a8a49c" roughness={0.9} />
+      {/* clad in grey-brown brick slips (reference photo, user 2026-12-21), light joints */}
+      <mesh geometry={plinthGeo} position={[0, -SCREED - 0.75, 0]} castShadow receiveShadow>
+        <meshStandardMaterial map={slipTexture()} roughness={0.95} />
       </mesh>
       <primitive object={grass} receiveShadow />
       {/* stepping-stone path to the glass gable */}
