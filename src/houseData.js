@@ -359,7 +359,8 @@ export const ROOF_RIDGE_H = (W / 2) * TAN            // inner ridge above the fl
 // Outer foot-to-foot width at the screed bottom
 export const ROOF_BASE = W + 2 * (SCREED / TAN + ROOF_THICK / Math.sin((ROOF_PITCH_DEG * Math.PI) / 180))
 // Eaves: the roof runs on 75 cm past both gables (front and back), closed at the very end by a
-// 25 cm deep rafter (8 cm thick) on each slope (user, 2026-12-21).
+// rafter (8 cm thick) on each slope (user, 2026-12-21): 25 cm asked; drawn flush with the roof's 20 cm
+// section so its inner corners don't show below the soffit (d kept for reference).
 // Foundation height above the ground at the house's corners (user, 2026-12-21). Back = the corridor-window
 // wall (plan y 0), front = the glass gable (y L); room side = plan x 0, corridor side = x W.
 // (Front seen from outside: left = room side 100, right = corridor side 60.)

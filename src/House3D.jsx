@@ -317,11 +317,11 @@ function Roof() {
     slab.translate(0, 0, -ROOF_LEN / 2)
     const g = new THREE.Shape()
     g.moveTo(-IN_FOOT, -SCREED); g.lineTo(IN_FOOT, -SCREED); g.lineTo(0, ROOF_RIDGE_H); g.closePath()
-    // end rafter (left slope, world x/y): 25 cm deep under the outer face, plumb-cut at the ridge line (x 0)
-    // so it ends exactly at the roof's apex, level-cut at the foot
-    const d = END_RAFTER.d, r = new THREE.Shape()
-    r.moveTo(-OUT_FOOT, -SCREED); r.lineTo(0, OUT_RIDGE); r.lineTo(0, OUT_RIDGE - d / Math.cos(PITCH))
-    r.lineTo(-OUT_FOOT + d / Math.sin(PITCH), -SCREED); r.closePath()
+    // end rafter (left slope, world x/y): fills the roof section exactly, outer face to inner face, so its
+    // inner corners meet at the inner apex and nothing pokes below the soffit (user, 2026-12-21: they showed at
+    // the eaves and, through the glass gable, from the living room); plumb-cut at the ridge, level-cut at the foot
+    const r = new THREE.Shape()
+    r.moveTo(-OUT_FOOT, -SCREED); r.lineTo(0, OUT_RIDGE); r.lineTo(0, ROOF_RIDGE_H); r.lineTo(-IN_FOOT, -SCREED); r.closePath()
     const rafter = new THREE.ExtrudeGeometry(r, { depth: END_RAFTER.t, bevelEnabled: false })
     // soffit boards: plane in the roof's inner face over the overhang; UVs in metres, u along the eaves (z)
     const LsIn = Math.hypot(IN_FOOT, ROOF_RIDGE_H + SCREED)
