@@ -358,7 +358,11 @@ export const roofHeightAt = x => (W / 2 - Math.abs(x - W / 2)) * TAN
 export const ROOF_RIDGE_H = (W / 2) * TAN            // inner ridge above the floor
 // Outer foot-to-foot width at the screed bottom
 export const ROOF_BASE = W + 2 * (SCREED / TAN + ROOF_THICK / Math.sin((ROOF_PITCH_DEG * Math.PI) / 180))
-export const ROOF_LEN = L + 2 * OUTER_WALL           // follows the house (gable to gable)
+// Eaves: the roof runs on 75 cm past both gables (front and back), closed at the very end by a
+// 25 cm deep rafter (8 cm thick) on each slope (user, 2026-12-21).
+export const ROOF_OVERHANG = 0.75
+export const END_RAFTER = { d: 0.25, t: 0.08 }
+export const ROOF_LEN = L + 2 * OUTER_WALL + 2 * ROOF_OVERHANG
 
 // ── Glass gable, upper part (user, 2026-12-09; offer "319 Andras", windows 9–12) ──
 // On top of the lower window row: a beam like the living-room ones (LOFT_BEAM profile, 250 → 272),

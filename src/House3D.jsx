@@ -7,7 +7,7 @@ import {
   ROOM1_W, ROOM1_D, VP_X, VP_T, VP_WALL_TOP, VP_DOOR_W, BOX_X1, BOX_X2, BOX_Y1, BOX_Y2,
   TOP_WINDOW, CORRIDOR_WINDOW, WINDOW_SILL, WINDOW_TOP,
   INNER_WALL_RECTS, DOOR_LINTELS, INTERIOR_DOORS, DOOR_FRAME, DOOR_CASING, DOOR_LEAF_T, BED, BED_HEAD_H, NIGHTSTANDS, MUDROOM, KITCHEN, KITCHEN_RECTS, CORNER_SHELF, CORNER_SHELF_RECT, LIVING, LIVING_RECTS, BATH, BATH_RECTS, BOX_DOOR_Y2, STAIR, STAIR_TREADS, STAIR_RECTS, STAIR_POST, STAIR_POST_RECT, SLAT, STAIR_SLATS, STAIR_SLAT_RECTS, STOVE, STOVE_RECT, stairTopAt, LOFT, LOFT_RECTS, LOFT_BEAMS, COAT_RACK, COAT_RACK_RECT, roofHeightAt, GABLE_SEGMENTS, GABLE_WIN_H, GABLE_TRANSOM, GABLE_APEX, ENTRANCE_DOOR,
-  LW_X2, ROOF_BASE, ROOF_RIDGE_H, ROOF_LEN, ROOF_PITCH_DEG, ROOF_THICK, SCREED,
+  LW_X2, ROOF_BASE, ROOF_RIDGE_H, ROOF_LEN, END_RAFTER, ROOF_PITCH_DEG, ROOF_THICK, SCREED,
 } from './houseData.js'
 
 // Plan (x right, y down, origin = top-left interior corner) → world (x, z), y up.
@@ -154,7 +154,7 @@ function GableWalls() {
 
 // Roof = the sloped side walls (user, 2026-12-21): painted white inside; outside clad in RAL 7024
 // (graphite / anthracite grey; was 7012) standing-seam metal sheet: seams every 50 cm eave to ridge, ridge cap on top.
-// Solid now; the "Tető" button hides it to look inside from the orbit view.
+// 75 cm eaves at both gables, closed by 25 cm end rafters. Solid; the "Tető" button hides it to look inside from the orbit view.
 const RAL7024 = '#474a51'
 function Roof() {
   const { slab, gable, Ls } = useMemo(() => {
@@ -178,6 +178,11 @@ function Roof() {
     <group position={[-OUT_FOOT, -SCREED, 0]} rotation={[0, 0, PITCH]}>
       <mesh position={[Ls / 2, 0.004, 0]} castShadow receiveShadow><boxGeometry args={[Ls, 0.008, ROOF_LEN]} />{sheet}</mesh>
       {seams.map(z => <mesh key={z} position={[Ls / 2, 0.02, z]} castShadow><boxGeometry args={[Ls, 0.03, 0.012]} />{sheet}</mesh>)}
+      {/* end rafters closing the 75 cm eaves, under the sheet, flush with the roof's ends */}
+      {[-1, 1].map(e => (
+        <mesh key={`er${e}`} position={[Ls / 2, -END_RAFTER.d / 2, e * (ROOF_LEN / 2 - END_RAFTER.t / 2)]} castShadow receiveShadow>
+          <boxGeometry args={[Ls, END_RAFTER.d, END_RAFTER.t]} /><meshStandardMaterial color="#8b6b4a" roughness={0.6} />
+        </mesh>))}
     </group>
   )
   return (
@@ -194,7 +199,7 @@ function Roof() {
           <boxGeometry args={[0.16, 0.012, ROOF_LEN + 0.04]} />{sheet}
         </mesh>))}
       {[-1, 1].map(s => (
-        <mesh key={s} geometry={gable} position={[0, 0, s * (ROOF_LEN / 2 + 0.01)]}>
+        <mesh key={s} geometry={gable} position={[0, 0, s * (L / 2 + TO + 0.01)]}>
           <meshStandardMaterial color="#9cc7e0" transparent opacity={0.18} depthWrite={false}
                                 side={THREE.DoubleSide} />
         </mesh>
