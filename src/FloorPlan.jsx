@@ -4,7 +4,7 @@ import {
   HP_T, HP_LIVING_T, BATH_WALL, VP_X, VP_T, VP_STUB, CORRIDOR_W, VP_WALL_TOP, VP_DOOR_W, HP_Y, TOP_WINDOW, CORRIDOR_WINDOW,
   BOX, BOX_X1, BOX_X2, BOX_Y1, BOX_Y2, BOX_DOOR_Y1, BOX_DOOR_Y2, LW_X1, LW_X2, LW_Y1, LW_Y2,
   INNER_WALL_RECTS, BED, NIGHTSTANDS, MUDROOM, KITCHEN, KITCHEN_RECTS, CORNER_SHELF, LIVING, BATH, GABLE_SEGMENTS, GABLE_BEAM, GABLE_WIN_H, GABLE_TRANSOM, ENTRANCE_DOOR,
-  STAIR, STAIR_TREADS, STAIR_SLATS, SLAT, STAIR_POST_RECT, STOVE, LOFT, LOFT_BEAM, LOFT_BEAMS, COAT_RACK,
+  STAIR, STAIR_TREADS, STAIR_SLATS, SLAT, STAIR_POST_RECT, STOVE, LOFT, LOFT_BEAM, LOFT_BEAMS, PURLIN, COAT_RACK,
 } from './houseData.js'
 
 const S = 62                              // px per meter
@@ -255,6 +255,9 @@ export default function FloorPlan() {
               fill="none" stroke="#9c6b3c" strokeWidth={1.2} strokeDasharray="3 3" />)}
         {LOFT_BEAMS.slice(1).map((b, i) => <text key={i} x={px(0.3)} y={py(b.y1) - 4} fontSize={9.5} fill="#9c6b3c" fontFamily={FONT}>gerenda</text>)}
         <text x={px(0.3)} y={py(LOFT_BEAM.y2) + 12} fontSize={9.5} fill="#9c6b3c" fontFamily={FONT}>gerenda a 198-as fal tetején, végig a nappali oldalig</text>
+        {/* side purlins 20 × 25 along both slopes (in the roof; only their inner corner shows), dashed */}
+        {[PURLIN.xIn, W - PURLIN.xIn].map((x, i) => <line key={`pu${i}`} x1={px(x)} y1={py(0)} x2={px(x)} y2={py(L)}
+              stroke="#9c6b3c" strokeWidth={1.2} strokeDasharray="8 4" />)}
         {/* loft (gallery) edge, dashed */}
         {(() => { const F = LOFT, h = F.hole; return (
           <polyline points={[[0, F.westY2], [h.x1, F.westY2], [h.x1, h.y1], [h.x2, h.y1], [h.x2, F.y2], [F.seX, F.y2], [F.seX, F.westY2], [W, F.westY2]].map(([x, y]) => `${px(x)},${py(y)}`).join(' ')}

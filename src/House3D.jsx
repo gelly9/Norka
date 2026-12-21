@@ -7,7 +7,7 @@ import {
   ROOM1_W, ROOM1_D, VP_X, VP_T, VP_WALL_TOP, VP_DOOR_W, BOX_X1, BOX_X2, BOX_Y1, BOX_Y2,
   TOP_WINDOW, CORRIDOR_WINDOW, WINDOW_SILL, WINDOW_TOP,
   INNER_WALL_RECTS, DOOR_LINTELS, INTERIOR_DOORS, DOOR_FRAME, DOOR_CASING, DOOR_LEAF_T, BED, BED_HEAD_H, NIGHTSTANDS, MUDROOM, KITCHEN, KITCHEN_RECTS, CORNER_SHELF, CORNER_SHELF_RECT, LIVING, LIVING_RECTS, BATH, BATH_RECTS, BOX_DOOR_Y2, STAIR, STAIR_TREADS, STAIR_RECTS, STAIR_POST, STAIR_POST_RECT, SLAT, STAIR_SLATS, STAIR_SLAT_RECTS, STOVE, STOVE_RECT, stairTopAt, LOFT, LOFT_RECTS, LOFT_BEAMS, COAT_RACK, COAT_RACK_RECT, roofHeightAt, GABLE_SEGMENTS, GABLE_WIN_H, GABLE_TRANSOM, GABLE_APEX, ENTRANCE_DOOR,
-  LW_X2, ROOF_BASE, ROOF_RIDGE_H, ROOF_LEN, END_RAFTER, FOUNDATION_H, ROOF_OVERHANG, ROOF_PITCH_DEG, ROOF_THICK, SCREED,
+  LW_X2, ROOF_BASE, ROOF_RIDGE_H, ROOF_LEN, END_RAFTER, FOUNDATION_H, ROOF_OVERHANG, PURLIN, ROOF_PITCH_DEG, ROOF_THICK, SCREED,
 } from './houseData.js'
 
 // Plan (x right, y down, origin = top-left interior corner) → world (x, z), y up.
@@ -382,6 +382,13 @@ function Roof() {
               position={[0, 0, e > 0 ? ROOF_LEN / 2 : -ROOF_LEN / 2 - 0.003]} castShadow>
           <meshStandardMaterial color={RAL7024} roughness={0.45} metalness={0.35} side={THREE.DoubleSide} />
         </mesh>)))}
+      {/* side purlins 20 × 25, full roof length, set into the roof: only their inner corner shows */}
+      {[-1, 1].map(m => {
+        const xc = m < 0 ? wx(PURLIN.xIn - PURLIN.w / 2) : wx(W - PURLIN.xIn + PURLIN.w / 2)
+        return <mesh key={`pu${m}`} position={[xc, (PURLIN.h0 + PURLIN.h1) / 2, 0]} castShadow receiveShadow>
+          <boxGeometry args={[PURLIN.w, PURLIN.h, ROOF_LEN]} /><meshStandardMaterial color="#9c6b3c" roughness={0.6} />
+        </mesh>
+      })}
       {/* ridge cap */}
       {[-1, 1].map(s => (
         <mesh key={`rc${s}`} position={[s * 0.07 * Math.cos(PITCH), OUT_RIDGE + 0.03 - 0.07 * Math.sin(PITCH), 0]}

@@ -369,6 +369,13 @@ export const ROOF_OVERHANG = 0.75
 export const END_RAFTER = { d: 0.25, t: 0.08 }
 export const ROOF_LEN = L + 2 * OUTER_WALL + 2 * ROOF_OVERHANG
 
+// Side purlins (user, 2026-12-21): two 20 × 25 cm beams running the whole roof length (eaves included), one
+// each side, in line with the loft (bottom 250, top 275). Set into the roof: the beam's inner top corner sits on
+// the roof's inner face, so only a wedge of its inner (lower) corner shows in the rooms and under the eaves.
+export const PURLIN = { w: 0.20, h: 0.25, h0: CEILING_H }
+PURLIN.h1 = PURLIN.h0 + PURLIN.h
+PURLIN.xIn = PURLIN.h1 / TAN                       // plan x of its inner face (room side x 0; mirrored at W − xIn)
+
 // ── Glass gable, upper part (user, 2026-12-09; offer "319 Andras", windows 9–12) ──
 // On top of the lower window row: a beam like the living-room ones (LOFT_BEAM profile, 250 → 272),
 // roof slope to roof slope. The 12 cm vertical beams run on up to the roof (only the inner two reach
