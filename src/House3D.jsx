@@ -152,9 +152,12 @@ function GableWalls() {
   )
 }
 
-function Roof({ inside }) {
-  const see = !inside   // outside: always see-through; inside the walk: solid, painted white inside
-  const { slab, gable } = useMemo(() => {
+// Roof = the sloped side walls (user, 2026-12-21): painted white inside; outside clad in RAL 7012
+// (basalt grey) standing-seam metal sheet: seams every 50 cm running eave to ridge, a ridge cap on top.
+// Solid now; the "Tető" button hides it to look inside from the orbit view.
+const RAL7012 = '#575d5e'
+function Roof() {
+  const { slab, gable, Ls } = useMemo(() => {
     const side = s => {
       const sh = new THREE.Shape()
       sh.moveTo(s * IN_FOOT, -SCREED); sh.lineTo(0, ROOF_RIDGE_H)
@@ -165,14 +168,31 @@ function Roof({ inside }) {
     slab.translate(0, 0, -ROOF_LEN / 2)
     const g = new THREE.Shape()
     g.moveTo(-IN_FOOT, -SCREED); g.lineTo(IN_FOOT, -SCREED); g.lineTo(0, ROOF_RIDGE_H); g.closePath()
-    return { slab, gable: new THREE.ShapeGeometry(g) }
+    return { slab, gable: new THREE.ShapeGeometry(g), Ls: Math.hypot(OUT_FOOT, OUT_RIDGE + SCREED) }
   }, [])
+  const seams = []
+  for (let z = -ROOF_LEN / 2 + 0.25; z < ROOF_LEN / 2; z += 0.5) seams.push(z)
+  const sheet = <meshStandardMaterial color={RAL7012} roughness={0.45} metalness={0.35} />
+  // one side built in a frame at its outer foot: local x up the slope, local y = outward normal; mirrored for the other
+  const cladding = (
+    <group position={[-OUT_FOOT, -SCREED, 0]} rotation={[0, 0, PITCH]}>
+      <mesh position={[Ls / 2, 0.004, 0]} castShadow receiveShadow><boxGeometry args={[Ls, 0.008, ROOF_LEN]} />{sheet}</mesh>
+      {seams.map(z => <mesh key={z} position={[Ls / 2, 0.02, z]} castShadow><boxGeometry args={[Ls, 0.03, 0.012]} />{sheet}</mesh>)}
+    </group>
+  )
   return (
     <group>
-      <mesh geometry={slab} castShadow={!see} receiveShadow>
-        <meshStandardMaterial color={see ? '#8d8178' : '#f2f0ec'} transparent={see} opacity={see ? 0.18 : 1}
-                              depthWrite={!see} side={THREE.DoubleSide} />
+      <mesh geometry={slab} castShadow receiveShadow>
+        <meshStandardMaterial color="#f2f0ec" side={THREE.DoubleSide} />
       </mesh>
+      <group>{cladding}</group>
+      <group scale={[-1, 1, 1]}>{cladding}</group>
+      {/* ridge cap */}
+      {[-1, 1].map(s => (
+        <mesh key={`rc${s}`} position={[s * 0.07 * Math.cos(PITCH), OUT_RIDGE + 0.03 - 0.07 * Math.sin(PITCH), 0]}
+              rotation={[0, 0, -s * PITCH]} castShadow>
+          <boxGeometry args={[0.16, 0.012, ROOF_LEN + 0.04]} />{sheet}
+        </mesh>))}
       {[-1, 1].map(s => (
         <mesh key={s} geometry={gable} position={[0, 0, s * (ROOF_LEN / 2 + 0.01)]}>
           <meshStandardMaterial color="#9cc7e0" transparent opacity={0.18} depthWrite={false}
@@ -1022,7 +1042,7 @@ function Scene({ roof, loft, walk, walkInput, isTouch }) {
       {DOOR_LINTELS.map(({ id, ...r }) => <Block key={id} {...r} h0={DOOR_H} />)}
       {INTERIOR_DOORS.map(d => <InteriorDoor key={d.id} d={d} />)}
 
-      {roof && <Roof inside={walk} />}
+      {roof && <Roof />}
       <Bed />
       <Mudroom />
       <Kitchen />
