@@ -128,7 +128,7 @@ function WindowFrame({ x1, x2, h0, h1, yc, bottom = true, split = false }) {
 
 // ── Exterior wood cladding (user, 2026-12-21): horizontal boards, two coats of walnut-brown lasur.
 // One procedural texture; UVs are metres (1 m × 1.4 m per tile, 10 boards of 14 cm). ──
-const LASUR = '#4e321e', BOARD_H = 0.14, SID_U = 1.0, SID_V = 1.4
+const LASUR = '#7d5634', BOARD_H = 0.14, SID_U = 1.0, SID_V = 1.4
 let sidTex = null
 function sidingTexture() {
   if (sidTex) return sidTex
@@ -138,14 +138,14 @@ function sidingTexture() {
   const bh = ch * BOARD_H / SID_V
   for (let k = 0; k * bh < ch; k++) {
     const y0 = k * bh, t = 0.85 + rnd() * 0.25
-    g.fillStyle = `rgb(${(96 * t) | 0},${(62 * t) | 0},${(38 * t) | 0})`; g.fillRect(0, y0, cw, bh)
+    g.fillStyle = `rgb(${(150 * t) | 0},${(101 * t) | 0},${(62 * t) | 0})`; g.fillRect(0, y0, cw, bh)
     for (let j = 0; j < 10; j++) {
-      g.strokeStyle = `rgba(${rnd() < 0.5 ? '45,26,14' : '140,95,60'},${0.12 + rnd() * 0.18})`; g.lineWidth = 1 + rnd() * 1.5
+      g.strokeStyle = `rgba(${rnd() < 0.5 ? '85,52,28' : '190,140,95'},${0.12 + rnd() * 0.18})`; g.lineWidth = 1 + rnd() * 1.5
       const yy = y0 + 4 + rnd() * (bh - 8); g.beginPath(); g.moveTo(0, yy)
       g.bezierCurveTo(cw / 3, yy + (rnd() - 0.5) * 6, 2 * cw / 3, yy + (rnd() - 0.5) * 6, cw, yy); g.stroke()
     }
-    g.fillStyle = 'rgba(20,12,6,0.85)'; g.fillRect(0, y0 + bh - 3, cw, 3)        // shadow groove
-    g.fillStyle = 'rgba(160,115,75,0.35)'; g.fillRect(0, y0, cw, 1.5)            // top edge catch-light
+    g.fillStyle = 'rgba(40,24,12,0.8)'; g.fillRect(0, y0 + bh - 3, cw, 3)         // shadow groove
+    g.fillStyle = 'rgba(215,170,120,0.35)'; g.fillRect(0, y0, cw, 1.5)            // top edge catch-light
   }
   sidTex = new THREE.CanvasTexture(c)
   sidTex.wrapS = sidTex.wrapT = THREE.RepeatWrapping
@@ -192,9 +192,11 @@ function GableWalls() {
                      <Trim key={`kr${i}`} x1={o.x2} x2={o.x2 + K} y1={y1} y2={y2} h0={o.sill - K} h1={o.top + K} />,
                      <Trim key={`kb${i}`} x1={o.x1} x2={o.x2} y1={y1} y2={y2} h0={o.sill - K} h1={o.sill} />,
                      <Trim key={`kt${i}`} x1={o.x1} x2={o.x2} y1={y1} y2={y2} h0={o.top} h1={o.top + K} />)
-          parts.push(<Block key={`g${i}`} x1={o.x1} x2={o.x2} y1={-TO / 2 - 0.01} y2={-TO / 2 + 0.01} h0={o.sill} h1={o.top}
+          // window flush with the cladding (user, 2026-12-21): frame's outer face in the cladding plane
+          const wy = -TO + FD / 2 - 0.002
+          parts.push(<Block key={`g${i}`} x1={o.x1} x2={o.x2} y1={wy - 0.01} y2={wy + 0.01} h0={o.sill} h1={o.top}
                             color="#9cc7e0" opacity={0.35} />)
-          parts.push(<WindowFrame key={`f${i}`} x1={o.x1} x2={o.x2} h0={o.sill} h1={o.top} yc={-TO / 2} split={i === 0} />)   // bedroom window: two parts
+          parts.push(<WindowFrame key={`f${i}`} x1={o.x1} x2={o.x2} h0={o.sill} h1={o.top} yc={wy} split={i === 0} />)   // bedroom window: two parts
           x = o.x2
         })
         parts.push(<Block key="end" x1={x} x2={X1} y1={-TO} y2={0} h0={h0} h1={ROOF_RIDGE_H} color={c} />)
@@ -260,8 +262,8 @@ function GableWalls() {
       {/* glass gable: beams, transoms, ridge post and the band under the windows clad in the same boards;
           3 × 3 cm lasured battens along every window edge */}
       {(() => {
-        const z = wz(L + TO) + 0.002, T = GABLE_TRANSOM, A = GABLE_APEX, S = GABLE_SEGMENTS, out = []
-        const b0 = L + TO, b1 = L + TO + 0.03, B = 0.03
+        const z = wz(L + TO) + 0.02, T = GABLE_TRANSOM, A = GABLE_APEX, S = GABLE_SEGMENTS, out = []
+        const b0 = L + TO + 0.02, b1 = L + TO + 0.05, B = 0.03         // battens fixed over the boards
         S.forEach((g, i) => {
           if (g.type === 'beam') {
             out.push(<SidingFace key={`cb${i}a`} x1={g.x1} x2={g.x2} h0={-SCREED} h1={T.h0} z={z} />,
