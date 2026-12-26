@@ -8,7 +8,7 @@ import {
   TOP_WINDOW, CORRIDOR_WINDOW, WINDOW_SILL, WINDOW_TOP,
   INNER_WALL_RECTS, DOOR_LINTELS, INTERIOR_DOORS, DOOR_FRAME, DOOR_CASING, DOOR_LEAF_T, BED, BED_HEAD_H, NIGHTSTANDS, MUDROOM, KITCHEN, KITCHEN_RECTS, CORNER_SHELF, CORNER_SHELF_RECT, LIVING, LIVING_RECTS, BATH, BATH_RECTS, BOX_DOOR_Y2, STAIR, STAIR_TREADS, STAIR_RECTS, STAIR_POST, STAIR_POST_RECT, SLAT, STAIR_SLATS, STAIR_SLAT_RECTS, STOVE, STOVE_RECT, stairTopAt, LOFT, LOFT_RECTS, LOFT_BEAMS, COAT_RACK, COAT_RACK_RECT, roofHeightAt, GABLE_SEGMENTS, GABLE_WIN_H, GABLE_TRANSOM, GABLE_APEX, ENTRANCE_DOOR,
   LW_X2, ROOF_BASE, ROOF_RIDGE_H, ROOF_LEN, END_RAFTER, FOUNDATION_H, ROOF_OVERHANG, PURLIN, ROOF_PITCH_DEG, ROOF_THICK, SCREED,
-  CHANDELIER, LIVING_LIGHT_SWITCHES,
+  CHANDELIER, LIVING_LIGHT_SWITCHES, EAVE_SPOTS, EAVE_SWITCH,
 } from './houseData.js'
 
 // Plan (x right, y down, origin = top-left interior corner) → world (x, z), y up.
@@ -458,19 +458,37 @@ function Chandelier({ on }) {
     </group>
   )
 }
+// Eave spots: Ø9 white bezel set in the soffit (roof's inner face), lens glows warm when on
+function EaveSpots({ on }) {
+  const lens = on ? { color: '#ffc64a', emissive: '#ffa820', emissiveIntensity: 1.4, toneMapped: false } : { color: '#e8e6e0', emissive: '#000', emissiveIntensity: 0 }
+  return (
+    <group>
+      {EAVE_SPOTS.map(sp => {
+        const rz = sp.side < 0 ? -2 * Math.PI / 3 : 2 * Math.PI / 3          // cylinder axis → the soffit's downward normal
+        const nx = -sp.side * Math.sin(Math.PI / 3), ny = -Math.cos(Math.PI / 3)
+        const p = k => [wx(sp.x) + nx * k, sp.h + ny * k, wz(sp.y)]
+        return <group key={sp.id}>
+          <mesh position={p(0.006)} rotation={[0, 0, rz]}><cylinderGeometry args={[0.045, 0.045, 0.008, 20]} /><meshStandardMaterial color="#f4f2ee" /></mesh>
+          <mesh position={p(0.011)} rotation={[0, 0, rz]}><cylinderGeometry args={[0.028, 0.028, 0.003, 20]} /><meshStandardMaterial {...lens} /></mesh>
+          {on && <pointLight position={p(0.25)} color="#ffad42" intensity={3} distance={6} decay={1.4} />}
+        </group>
+      })}
+    </group>
+  )
+}
 // Switch plate on a wall: rocker shows its state (warm dot when on); clickable in the orbit view
 function LightSwitch({ sw, on, onToggle }) {
   const ax = sw.face[1] === 'x', sg = sw.face[0] === '+' ? 1 : -1
   const at = (o, d) => ax ? [wx(sw.x + sg * d), sw.h, wz(sw.y + o)] : [wx(sw.x + o), sw.h, wz(sw.y + sg * d)]
-  const rotY = ax ? Math.PI / 2 : 0
+  const rotY = ax ? Math.PI / 2 : 0, pd = sw.d || 0.01
   const [hover, setHover] = useState(false)
   const click = e => { e.stopPropagation(); onToggle() }
   return (
     <group onClick={click} onPointerOver={e => { e.stopPropagation(); setHover(true); document.body.style.cursor = 'pointer' }}
            onPointerOut={() => { setHover(false); document.body.style.cursor = '' }}>
-      <mesh position={at(0, 0.005)} rotation={[0, rotY, 0]}><boxGeometry args={[0.086, 0.086, 0.01]} /><meshStandardMaterial color={hover ? '#fff7e3' : '#f6f5f2'} /></mesh>
-      <mesh position={at(0, 0.012)} rotation={[on ? -0.12 : 0.12, rotY, 0]}><boxGeometry args={[0.05, 0.055, 0.008]} /><meshStandardMaterial color="#ecebe6" /></mesh>
-      <mesh position={[...at(0, 0.017)].map((v, i) => i === 1 ? v - 0.018 : v)} rotation={[0, rotY, 0]}>
+      <mesh position={at(0, pd / 2)} rotation={[0, rotY, 0]}><boxGeometry args={[0.086, 0.086, pd]} /><meshStandardMaterial color={hover ? '#fff7e3' : (sw.color || '#f6f5f2')} /></mesh>
+      <mesh position={at(0, pd + 0.002)} rotation={[on ? -0.12 : 0.12, rotY, 0]}><boxGeometry args={[0.05, 0.055, 0.008]} /><meshStandardMaterial color="#ecebe6" /></mesh>
+      <mesh position={[...at(0, pd + 0.007)].map((v, i) => i === 1 ? v - 0.018 : v)} rotation={[0, rotY, 0]}>
         <boxGeometry args={[0.008, 0.004, 0.002]} /><meshStandardMaterial color={on ? '#fff0c8' : '#9a9890'} emissive={on ? '#ffb66e' : '#000'} emissiveIntensity={on ? 1.5 : 0} />
       </mesh>
     </group>
@@ -1352,7 +1370,7 @@ function Label({ x, y, text }) {
   )
 }
 
-function Scene({ roof, loft, walk, walkInput, isTouch, light, toggleLight }) {
+function Scene({ roof, loft, walk, walkInput, isTouch, light, toggleLight, eave, toggleEave }) {
   return (
     <>
       <hemisphereLight args={['#ffffff', '#b9b2a4', 0.9]} />
@@ -1388,6 +1406,8 @@ function Scene({ roof, loft, walk, walkInput, isTouch, light, toggleLight }) {
       <Stair />
       <Stove />
       <Chandelier on={light} />
+      {roof && <EaveSpots on={eave} />}
+      <LightSwitch sw={EAVE_SWITCH} on={eave} onToggle={toggleEave} />
       {LIVING_LIGHT_SWITCHES.map(sw => <LightSwitch key={sw.id} sw={sw} on={light} onToggle={toggleLight} />)}
       {loft && <Loft />}
       {/* beams: on top of the 198 wall + two more toward the entrance gable (structural: shown even with the loft floor hidden); 5 mm proud of the slab */}
@@ -1566,6 +1586,8 @@ export default function House3D() {
   const [walk, setWalk] = useState(() => location.hash === '#walk')
   const [light, setLight] = useState(false)
   const toggleLight = () => setLight(v => !v)
+  const [eave, setEave] = useState(false)
+  const toggleEave = () => setEave(v => !v)
   const walkInput = useRef({})
   const isTouch = useMemo(() => typeof window !== 'undefined' &&
     (window.matchMedia?.('(pointer: coarse)').matches || 'ontouchstart' in window), [])
@@ -1575,7 +1597,7 @@ export default function House3D() {
       <Canvas shadows camera={{ position: [13, 9, 15], fov: 45 }}
               onCreated={({ gl }) => { gl.localClippingEnabled = true }}>
         <color attach="background" args={['#eef1f4']} />
-        <Scene roof={walk || roof} loft={loft} walk={walk} walkInput={walkInput} isTouch={isTouch} light={light} toggleLight={toggleLight} />
+        <Scene roof={walk || roof} loft={loft} walk={walk} walkInput={walkInput} isTouch={isTouch} light={light} toggleLight={toggleLight} eave={eave} toggleEave={toggleEave} />
       </Canvas>
       <div style={{ position: 'absolute', top: 12, left: 12, display: 'flex', gap: 6, flexWrap: 'wrap' }}>
         <button style={{ ...btn(walk), background: walk ? '#2f7d4f' : '#fff', color: walk ? '#fff' : '#374151' }}
@@ -1585,15 +1607,18 @@ export default function House3D() {
         </>}
         <button style={btn(loft)} onClick={() => setLoft(v => !v)}>Galéria padló</button>
       </div>
-      {/* separate header: the living-room light (same circuit as its two wall switches) */}
-      <div style={{ position: 'absolute', top: 12, right: 12, display: 'flex', alignItems: 'center', gap: 8,
-                    padding: '5px 6px 5px 12px', background: 'rgba(255,255,255,0.92)', border: '1px solid #d6d0c4',
+      {/* separate header: the lights, one row per circuit (same as their wall switches) */}
+      <div style={{ position: 'absolute', top: 12, right: 12, display: 'grid', gridTemplateColumns: 'auto auto', alignItems: 'center',
+                    columnGap: 10, rowGap: 6, padding: '6px 6px 6px 12px', background: 'rgba(255,255,255,0.92)', border: '1px solid #d6d0c4',
                     borderRadius: 8, fontFamily: "'Helvetica Neue', Arial, sans-serif" }}>
-        <span style={{ fontSize: 13, fontWeight: 600, color: '#1a1a2e' }}>Nappali fény</span>
-        <button onClick={toggleLight} title="Csillár – váltókapcsoló: bejárat / kályha mögött"
-                style={{ ...btn(light), minWidth: 52, background: light ? '#f2a640' : '#fff', color: light ? '#fff' : '#374151',
-                         borderColor: light ? '#e09230' : '#d6d0c4', boxShadow: light ? '0 0 10px rgba(255,182,110,0.8)' : 'none' }}>
-          {light ? 'Be' : 'Ki'}</button>
+        {[['Nappali fény', light, toggleLight, 'Csillár – váltókapcsoló: bejárat / kályha mögött'],
+          ['Eresz fény', eave, toggleEave, '4 + 4 spot az eresz alatt elöl és hátul – kapcsoló kint, a bejárattól balra']].flatMap(([name, on, tog, tip]) => [
+          <span key={`n${name}`} style={{ fontSize: 13, fontWeight: 600, color: '#1a1a2e' }}>{name}</span>,
+          <button key={`b${name}`} onClick={tog} title={tip}
+                  style={{ ...btn(on), minWidth: 52, background: on ? '#f2a640' : '#fff', color: on ? '#fff' : '#374151',
+                           borderColor: on ? '#e09230' : '#d6d0c4', boxShadow: on ? '0 0 10px rgba(255,182,110,0.8)' : 'none' }}>
+            {on ? 'Be' : 'Ki'}</button>,
+        ])}
       </div>
       {walk && !isTouch && (
         <div style={{ position: 'absolute', top: '50%', left: '50%', width: 7, height: 7, marginLeft: -3.5,

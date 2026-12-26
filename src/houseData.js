@@ -417,3 +417,12 @@ export const LIVING_LIGHT_SWITCHES = [
   { id: 'entry', x: (GABLE_SEGMENTS[5].x1 + GABLE_SEGMENTS[5].x2) / 2, y: L - 0.0125, face: '-y', h: 1.05, label: 'bejárat' },
   { id: 'stove', x: LW_X2 - 0.25, y: LW_Y2, face: '+y', h: 1.05, label: 'kályha mögött' },
 ]
+
+// ── Eave spots (user, 2026-12-27): 4 warm recessed spots in the soffit of each eave, front (glass gable)
+// AND back, on one circuit; switch outside, left of the entrance (seen from outside = the beam on the room
+// side of the door), IP44 box on the cladding. Spots in the roof's inner face, mid-overhang, 2 per slope.
+const EAVE_XS = [1.6, 2.8, W - 2.8, W - 1.6]
+export const EAVE_SPOTS = [L + OUTER_WALL + ROOF_OVERHANG / 2, -OUTER_WALL - ROOF_OVERHANG / 2].flatMap((y, j) =>
+  EAVE_XS.map((x, i) => ({ id: `${j ? 'back' : 'front'}${i}`, x, y, h: roofHeightAt(x), side: x < W / 2 ? -1 : 1 })))
+export const EAVE_SWITCH = { id: 'eave', x: (GABLE_SEGMENTS[3].x1 + GABLE_SEGMENTS[3].x2) / 2, y: L + OUTER_WALL + 0.02,
+  face: '+y', h: 1.05, d: 0.035, color: '#d9d9d4', label: 'kint, a bejárattól balra' }
