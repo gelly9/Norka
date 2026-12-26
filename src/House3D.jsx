@@ -1612,7 +1612,7 @@ export default function House3D() {
                     columnGap: 10, rowGap: 6, padding: '6px 6px 6px 12px', background: 'rgba(255,255,255,0.92)', border: '1px solid #d6d0c4',
                     borderRadius: 8, fontFamily: "'Helvetica Neue', Arial, sans-serif" }}>
         {[['Nappali fény', light, toggleLight, 'Csillár – váltókapcsoló: bejárat / kályha mögött'],
-          ['Eresz fény', eave, toggleEave, '4 + 4 spot az eresz alatt elöl és hátul – kapcsoló kint, a bejárattól balra']].flatMap(([name, on, tog, tip]) => [
+          ['Eresz fény', eave, toggleEave, '6 + 6 spot az eresz alatt elöl és hátul (oldalanként 3) – kapcsoló kint, a bejárattól balra']].flatMap(([name, on, tog, tip]) => [
           <span key={`n${name}`} style={{ fontSize: 13, fontWeight: 600, color: '#1a1a2e' }}>{name}</span>,
           <button key={`b${name}`} onClick={tog} title={tip}
                   style={{ ...btn(on), minWidth: 52, background: on ? '#f2a640' : '#fff', color: on ? '#fff' : '#374151',

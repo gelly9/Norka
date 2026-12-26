@@ -245,7 +245,7 @@ export default function FloorPlan() {
                 <line x1={x} y1={y} x2={x + 6} y2={y + (sw.face === '+y' ? 6 : -6)} stroke="#e09230" strokeWidth={1.2} />
               </g>) })}
           </g>) })()}
-        {/* eave spots (4 front + 4 back, under the overhangs) + their outdoor switch left of the entrance */}
+        {/* eave spots (6 front + 6 back, under the overhangs) + their outdoor switch left of the entrance */}
         <g fontFamily={FONT}>
           {EAVE_SPOTS.map(sp => <g key={sp.id}>
             <circle cx={px(sp.x)} cy={py(sp.y)} r={4.5} fill="#fff" stroke="#e09230" strokeWidth={1.2} />
@@ -254,7 +254,7 @@ export default function FloorPlan() {
           <circle cx={px(EAVE_SWITCH.x)} cy={py(EAVE_SWITCH.y) + 4} r={4} fill="#e09230" />
           <line x1={px(EAVE_SWITCH.x)} y1={py(EAVE_SWITCH.y) + 4} x2={px(EAVE_SWITCH.x) + 6} y2={py(EAVE_SWITCH.y) + 10} stroke="#e09230" strokeWidth={1.2} />
           <text x={px(W / 2)} y={py(EAVE_SPOTS[0].y) + 4} textAnchor="middle" fontSize={10} fill={C.sub}>eresz spotok</text>
-          <text x={px(W / 2)} y={py(EAVE_SPOTS[4].y) + 4} textAnchor="middle" fontSize={10} fill={C.sub}>eresz spotok</text>
+          <text x={px(W / 2)} y={py(EAVE_SPOTS[EAVE_SPOTS.length - 1].y) + 4} textAnchor="middle" fontSize={10} fill={C.sub}>eresz spotok</text>
         </g>
         {/* staircase: 16 wooden steps, walking line with arrow up, slat screen */}
         {(() => { const T = STAIR, mid = T.w / 2; return (
