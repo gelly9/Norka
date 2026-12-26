@@ -433,7 +433,8 @@ function ChainRod({ a, b, r = 0.006, color = IRON }) {
 function Chandelier({ on }) {
   const { x, y, h, r, n, color } = CHANDELIER
   const cx = wx(x), cz = wz(y), top = ROOF_RIDGE_H, apex = h + 0.55
-  const bulb = on ? { color: '#fff4dc', emissive: color, emissiveIntensity: 2.2 } : { color: '#f3efe6', emissive: '#000', emissiveIntensity: 0 }
+  // on: deep warm yellow, not tone-mapped (else ACES washes the glow out to white), plus a soft halo
+  const bulb = on ? { color: '#ffc64a', emissive: '#ffa820', emissiveIntensity: 1.4, toneMapped: false } : { color: '#f3efe6', emissive: '#000', emissiveIntensity: 0 }
   const arms = Array.from({ length: n }, (_, i) => (i / n) * Math.PI * 2)
   return (
     <group>
@@ -447,8 +448,13 @@ function Chandelier({ on }) {
           <mesh position={[bx, h + 0.015, bz]}><cylinderGeometry args={[0.035, 0.025, 0.03, 16]} /><meshStandardMaterial color={IRON} /></mesh>
           <mesh position={[bx, h + 0.08, bz]}><cylinderGeometry args={[0.013, 0.013, 0.1, 12]} /><meshStandardMaterial color="#efe9dc" /></mesh>
           <mesh position={[bx, h + 0.155, bz]} scale={[1, 1.6, 1]}><sphereGeometry args={[0.02, 12, 10]} /><meshStandardMaterial {...bulb} /></mesh>
+          {on && <mesh position={[bx, h + 0.155, bz]}><sphereGeometry args={[0.07, 16, 12]} />
+            <meshBasicMaterial color="#ffb52e" transparent opacity={0.28} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} /></mesh>}
         </group> })}
-      {on && <pointLight position={[cx, h + 0.1, cz]} color={color} intensity={9} distance={11} decay={1.3} />}
+      {on && <>
+        <pointLight position={[cx, h + 0.1, cz]} color="#ffad42" intensity={12} distance={12} decay={1.3} />
+        <pointLight position={[cx, h + 0.6, cz]} color="#ffb85a" intensity={4} distance={6} decay={1.5} />{/* lights the roof above */}
+      </>}
     </group>
   )
 }
