@@ -421,7 +421,7 @@ function Roof() {
 // ── Living-room chandelier + its two-way switches (user, 2026-12-26) ──
 const IRON = '#1e1e1e'
 // thin rod between two world points
-function Rod({ a, b, r = 0.006, color = IRON }) {
+function ChainRod({ a, b, r = 0.006, color = IRON }) {
   const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), d = B.clone().sub(A)
   const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize())
   return (
@@ -437,10 +437,10 @@ function Chandelier({ on }) {
   const arms = Array.from({ length: n }, (_, i) => (i / n) * Math.PI * 2)
   return (
     <group>
-      <Rod a={[cx, top, cz]} b={[cx, apex, cz]} r={0.008} />
+      <ChainRod a={[cx, top, cz]} b={[cx, apex, cz]} r={0.008} />
       <mesh position={[cx, top - 0.02, cz]}><cylinderGeometry args={[0.06, 0.06, 0.04, 20]} /><meshStandardMaterial color={IRON} /></mesh>
       {[0, 1, 2, 3].map(i => { const a = i * Math.PI / 2 + Math.PI / 4
-        return <Rod key={`c${i}`} a={[cx, apex, cz]} b={[cx + Math.cos(a) * r, h, cz + Math.sin(a) * r]} r={0.004} /> })}
+        return <ChainRod key={`c${i}`} a={[cx, apex, cz]} b={[cx + Math.cos(a) * r, h, cz + Math.sin(a) * r]} r={0.004} /> })}
       <mesh position={[cx, h, cz]} rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[r, 0.012, 8, 48]} /><meshStandardMaterial color={IRON} metalness={0.5} roughness={0.5} /></mesh>
       {arms.map((a, i) => { const bx = cx + Math.cos(a) * r, bz = cz + Math.sin(a) * r
         return <group key={i}>
