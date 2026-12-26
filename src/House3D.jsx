@@ -8,6 +8,7 @@ import {
   TOP_WINDOW, CORRIDOR_WINDOW, WINDOW_SILL, WINDOW_TOP,
   INNER_WALL_RECTS, DOOR_LINTELS, INTERIOR_DOORS, DOOR_FRAME, DOOR_CASING, DOOR_LEAF_T, BED, BED_HEAD_H, NIGHTSTANDS, MUDROOM, KITCHEN, KITCHEN_RECTS, CORNER_SHELF, CORNER_SHELF_RECT, LIVING, LIVING_RECTS, BATH, BATH_RECTS, BOX_DOOR_Y2, STAIR, STAIR_TREADS, STAIR_RECTS, STAIR_POST, STAIR_POST_RECT, SLAT, STAIR_SLATS, STAIR_SLAT_RECTS, STOVE, STOVE_RECT, stairTopAt, LOFT, LOFT_RECTS, LOFT_BEAMS, COAT_RACK, COAT_RACK_RECT, roofHeightAt, GABLE_SEGMENTS, GABLE_WIN_H, GABLE_TRANSOM, GABLE_APEX, ENTRANCE_DOOR,
   LW_X2, ROOF_BASE, ROOF_RIDGE_H, ROOF_LEN, END_RAFTER, FOUNDATION_H, ROOF_OVERHANG, PURLIN, ROOF_PITCH_DEG, ROOF_THICK, SCREED,
+  CHANDELIER, LIVING_LIGHT_SWITCHES,
 } from './houseData.js'
 
 // Plan (x right, y down, origin = top-left interior corner) → world (x, z), y up.
@@ -412,6 +413,60 @@ function Roof() {
                                 side={THREE.DoubleSide} />
         </mesh>
       ))}
+    </group>
+  )
+}
+
+
+// ── Living-room chandelier + its two-way switches (user, 2026-12-26) ──
+const IRON = '#1e1e1e'
+// thin rod between two world points
+function Rod({ a, b, r = 0.006, color = IRON }) {
+  const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), d = B.clone().sub(A)
+  const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize())
+  return (
+    <mesh position={A.clone().add(B).multiplyScalar(0.5)} quaternion={q}>
+      <cylinderGeometry args={[r, r, d.length(), 6]} /><meshStandardMaterial color={color} metalness={0.5} roughness={0.5} />
+    </mesh>
+  )
+}
+function Chandelier({ on }) {
+  const { x, y, h, r, n, color } = CHANDELIER
+  const cx = wx(x), cz = wz(y), top = ROOF_RIDGE_H, apex = h + 0.55
+  const bulb = on ? { color: '#fff4dc', emissive: color, emissiveIntensity: 2.2 } : { color: '#f3efe6', emissive: '#000', emissiveIntensity: 0 }
+  const arms = Array.from({ length: n }, (_, i) => (i / n) * Math.PI * 2)
+  return (
+    <group>
+      <Rod a={[cx, top, cz]} b={[cx, apex, cz]} r={0.008} />
+      <mesh position={[cx, top - 0.02, cz]}><cylinderGeometry args={[0.06, 0.06, 0.04, 20]} /><meshStandardMaterial color={IRON} /></mesh>
+      {[0, 1, 2, 3].map(i => { const a = i * Math.PI / 2 + Math.PI / 4
+        return <Rod key={`c${i}`} a={[cx, apex, cz]} b={[cx + Math.cos(a) * r, h, cz + Math.sin(a) * r]} r={0.004} /> })}
+      <mesh position={[cx, h, cz]} rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[r, 0.012, 8, 48]} /><meshStandardMaterial color={IRON} metalness={0.5} roughness={0.5} /></mesh>
+      {arms.map((a, i) => { const bx = cx + Math.cos(a) * r, bz = cz + Math.sin(a) * r
+        return <group key={i}>
+          <mesh position={[bx, h + 0.015, bz]}><cylinderGeometry args={[0.035, 0.025, 0.03, 16]} /><meshStandardMaterial color={IRON} /></mesh>
+          <mesh position={[bx, h + 0.08, bz]}><cylinderGeometry args={[0.013, 0.013, 0.1, 12]} /><meshStandardMaterial color="#efe9dc" /></mesh>
+          <mesh position={[bx, h + 0.155, bz]} scale={[1, 1.6, 1]}><sphereGeometry args={[0.02, 12, 10]} /><meshStandardMaterial {...bulb} /></mesh>
+        </group> })}
+      {on && <pointLight position={[cx, h + 0.1, cz]} color={color} intensity={9} distance={11} decay={1.3} />}
+    </group>
+  )
+}
+// Switch plate on a wall: rocker shows its state (warm dot when on); clickable in the orbit view
+function LightSwitch({ sw, on, onToggle }) {
+  const ax = sw.face[1] === 'x', sg = sw.face[0] === '+' ? 1 : -1
+  const at = (o, d) => ax ? [wx(sw.x + sg * d), sw.h, wz(sw.y + o)] : [wx(sw.x + o), sw.h, wz(sw.y + sg * d)]
+  const rotY = ax ? Math.PI / 2 : 0
+  const [hover, setHover] = useState(false)
+  const click = e => { e.stopPropagation(); onToggle() }
+  return (
+    <group onClick={click} onPointerOver={e => { e.stopPropagation(); setHover(true); document.body.style.cursor = 'pointer' }}
+           onPointerOut={() => { setHover(false); document.body.style.cursor = '' }}>
+      <mesh position={at(0, 0.005)} rotation={[0, rotY, 0]}><boxGeometry args={[0.086, 0.086, 0.01]} /><meshStandardMaterial color={hover ? '#fff7e3' : '#f6f5f2'} /></mesh>
+      <mesh position={at(0, 0.012)} rotation={[on ? -0.12 : 0.12, rotY, 0]}><boxGeometry args={[0.05, 0.055, 0.008]} /><meshStandardMaterial color="#ecebe6" /></mesh>
+      <mesh position={[...at(0, 0.017)].map((v, i) => i === 1 ? v - 0.018 : v)} rotation={[0, rotY, 0]}>
+        <boxGeometry args={[0.008, 0.004, 0.002]} /><meshStandardMaterial color={on ? '#fff0c8' : '#9a9890'} emissive={on ? '#ffb66e' : '#000'} emissiveIntensity={on ? 1.5 : 0} />
+      </mesh>
     </group>
   )
 }
@@ -1291,7 +1346,7 @@ function Label({ x, y, text }) {
   )
 }
 
-function Scene({ roof, loft, walk, walkInput, isTouch }) {
+function Scene({ roof, loft, walk, walkInput, isTouch, light, toggleLight }) {
   return (
     <>
       <hemisphereLight args={['#ffffff', '#b9b2a4', 0.9]} />
@@ -1326,6 +1381,8 @@ function Scene({ roof, loft, walk, walkInput, isTouch }) {
       <CoatRack />
       <Stair />
       <Stove />
+      <Chandelier on={light} />
+      {LIVING_LIGHT_SWITCHES.map(sw => <LightSwitch key={sw.id} sw={sw} on={light} onToggle={toggleLight} />)}
       {loft && <Loft />}
       {/* beams: on top of the 198 wall + two more toward the entrance gable (structural: shown even with the loft floor hidden); 5 mm proud of the slab */}
       {LOFT_BEAMS.map((b, i) => <Block key={`beam${i}`} x1={b.x1} x2={b.x2} y1={b.y1 - 0.005} y2={b.y2 + 0.005}
@@ -1337,7 +1394,7 @@ function Scene({ roof, loft, walk, walkInput, isTouch }) {
         <Label x={1.8} y={L - 3.4} text="Nappali" />
       </>}
 
-      {walk ? <WalkControls inputRef={walkInput} isTouch={isTouch} loft={loft} /> : <OrbitCam />}
+      {walk ? <WalkControls inputRef={walkInput} isTouch={isTouch} loft={loft} toggleLight={toggleLight} /> : <OrbitCam />}
     </>
   )
 }
@@ -1385,10 +1442,11 @@ function walkSupport(x, y, h, loft = true) {
   return nh
 }
 
-function WalkControls({ inputRef, isTouch, loft }) {
+function WalkControls({ inputRef, isTouch, loft, toggleLight }) {
   const { camera, gl } = useThree()
   const SPEED = 2.4, TURN = 1.8
   const yaw = useRef(Math.PI), pitch = useRef(0), floorH = useRef(0)   // looking toward the bedroom end
+  const toggleLightRef = useRef(toggleLight); toggleLightRef.current = toggleLight
   const applyLook = () => camera.quaternion.setFromEuler(new THREE.Euler(pitch.current, yaw.current, 0, 'YXZ'))
 
   useEffect(() => {
@@ -1399,7 +1457,12 @@ function WalkControls({ inputRef, isTouch, loft }) {
     floorH.current = 0
     camera.position.set(wx(1.9), EYE, wz(L - 0.6))
     yaw.current = -0.25; pitch.current = 0; applyLook()
-    const down = e => { inputRef.current[e.code] = true }
+    const down = e => {
+      inputRef.current[e.code] = true
+      // E: flip the living-room light if a switch is within reach (1.5 m)
+      if (e.code === 'KeyE' && !e.repeat && LIVING_LIGHT_SWITCHES.some(sw =>
+        Math.hypot(camera.position.x - wx(sw.x), camera.position.z - wz(sw.y)) < 1.5 && Math.abs(camera.position.y - EYE) < 0.5)) toggleLightRef.current()
+    }
     const up = e => { inputRef.current[e.code] = false }
     window.addEventListener('keydown', down)
     window.addEventListener('keyup', up)
@@ -1495,6 +1558,8 @@ export default function House3D() {
   const [roof, setRoof] = useState(true)
   const [loft, setLoft] = useState(true)
   const [walk, setWalk] = useState(() => location.hash === '#walk')
+  const [light, setLight] = useState(false)
+  const toggleLight = () => setLight(v => !v)
   const walkInput = useRef({})
   const isTouch = useMemo(() => typeof window !== 'undefined' &&
     (window.matchMedia?.('(pointer: coarse)').matches || 'ontouchstart' in window), [])
@@ -1504,7 +1569,7 @@ export default function House3D() {
       <Canvas shadows camera={{ position: [13, 9, 15], fov: 45 }}
               onCreated={({ gl }) => { gl.localClippingEnabled = true }}>
         <color attach="background" args={['#eef1f4']} />
-        <Scene roof={walk || roof} loft={loft} walk={walk} walkInput={walkInput} isTouch={isTouch} />
+        <Scene roof={walk || roof} loft={loft} walk={walk} walkInput={walkInput} isTouch={isTouch} light={light} toggleLight={toggleLight} />
       </Canvas>
       <div style={{ position: 'absolute', top: 12, left: 12, display: 'flex', gap: 6, flexWrap: 'wrap' }}>
         <button style={{ ...btn(walk), background: walk ? '#2f7d4f' : '#fff', color: walk ? '#fff' : '#374151' }}
@@ -1513,6 +1578,16 @@ export default function House3D() {
         <button style={btn(roof)} onClick={() => setRoof(r => !r)}>Tető</button>
         </>}
         <button style={btn(loft)} onClick={() => setLoft(v => !v)}>Galéria padló</button>
+      </div>
+      {/* separate header: the living-room light (same circuit as its two wall switches) */}
+      <div style={{ position: 'absolute', top: 12, right: 12, display: 'flex', alignItems: 'center', gap: 8,
+                    padding: '5px 6px 5px 12px', background: 'rgba(255,255,255,0.92)', border: '1px solid #d6d0c4',
+                    borderRadius: 8, fontFamily: "'Helvetica Neue', Arial, sans-serif" }}>
+        <span style={{ fontSize: 13, fontWeight: 600, color: '#1a1a2e' }}>Nappali fény</span>
+        <button onClick={toggleLight} title="Csillár – váltókapcsoló: bejárat / kályha mögött"
+                style={{ ...btn(light), minWidth: 52, background: light ? '#f2a640' : '#fff', color: light ? '#fff' : '#374151',
+                         borderColor: light ? '#e09230' : '#d6d0c4', boxShadow: light ? '0 0 10px rgba(255,182,110,0.8)' : 'none' }}>
+          {light ? 'Be' : 'Ki'}</button>
       </div>
       {walk && !isTouch && (
         <div style={{ position: 'absolute', top: '50%', left: '50%', width: 7, height: 7, marginLeft: -3.5,
@@ -1536,7 +1611,7 @@ export default function House3D() {
                     padding: walk ? '5px 10px' : 0, borderRadius: 6,
                     fontFamily: "'Helvetica Neue', Arial, sans-serif" }}>
         {walk ? (isTouch ? 'Húzással nézelődés · ▲▼ séta · ‹› fordulás'
-                         : 'W / S séta · A / D fordulás · kattints az egérrel nézelődéshez · Esc elengedi') : <>
+                         : 'W / S séta · A / D fordulás · kattints az egérrel nézelődéshez · E: villanykapcsoló (közelében) · Esc elengedi') : <>
         A-frame 60°, a tető egyben az oldalfal · külső talp {ROOF_BASE.toFixed(2)} m (esztrich alján) ·
         gerinc belül {ROOF_RIDGE_H.toFixed(2)} m · belmagasság {Math.round(CEILING_H * 100)} cm (10 cm esztrich felett) ·
         forgatás: húzás, zoom: görgő / csípés</>}

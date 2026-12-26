@@ -404,3 +404,16 @@ export const GABLE_UPPER_WINDOWS = [
 const ENTRY_BAY = GABLE_SEGMENTS[4]
 export const ENTRANCE_DOOR = { x1: ENTRY_BAY.x1, x2: ENTRY_BAY.x2, mid: (ENTRY_BAY.x1 + ENTRY_BAY.x2) / 2, h: GABLE_WIN_H,
   stile: 0.12, topRail: 0.12, bottomRail: 0.20, leafD: 0.07 }
+
+// ── Living-room chandelier (user, 2026-12-26): in the middle of the living room, warm light, on a two-way
+// (alternatív / váltó) circuit. Plan centre = middle of the living room's width, and in depth the middle
+// between the 198 wall and the glass gable — which falls exactly between the 2nd and 3rd loft beams.
+// Black iron ring with 8 candle bulbs, hung on a chain from the ridge; ring at 285 (beams 250–272).
+export const CHANDELIER = { x: W / 2, y: (LW_Y2 + L) / 2, h: 2.85, r: 0.45, n: 8, color: '#ffb66e' }
+// Its two switches, both toggle the same light (`face` = side the plate faces, x/y = the wall surface):
+//  1. just inside the entrance, on the right hand: the gable beam right of the door (its plasterboard face)
+//  2. on the 198 wall behind the pellet stove, right of the stove (seen from the living room)
+export const LIVING_LIGHT_SWITCHES = [
+  { id: 'entry', x: (GABLE_SEGMENTS[5].x1 + GABLE_SEGMENTS[5].x2) / 2, y: L - 0.0125, face: '-y', h: 1.05, label: 'bejárat' },
+  { id: 'stove', x: LW_X2 - 0.25, y: LW_Y2, face: '+y', h: 1.05, label: 'kályha mögött' },
+]

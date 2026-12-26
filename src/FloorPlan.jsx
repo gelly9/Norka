@@ -5,6 +5,7 @@ import {
   BOX, BOX_X1, BOX_X2, BOX_Y1, BOX_Y2, BOX_DOOR_Y1, BOX_DOOR_Y2, LW_X1, LW_X2, LW_Y1, LW_Y2,
   INNER_WALL_RECTS, BED, NIGHTSTANDS, MUDROOM, KITCHEN, KITCHEN_RECTS, CORNER_SHELF, LIVING, BATH, GABLE_SEGMENTS, GABLE_BEAM, GABLE_WIN_H, GABLE_TRANSOM, ENTRANCE_DOOR,
   STAIR, STAIR_TREADS, STAIR_SLATS, SLAT, STAIR_POST_RECT, STOVE, LOFT, LOFT_BEAM, LOFT_BEAMS, PURLIN, COAT_RACK,
+  CHANDELIER, LIVING_LIGHT_SWITCHES,
 } from './houseData.js'
 
 const S = 62                              // px per meter
@@ -229,6 +230,21 @@ export default function FloorPlan() {
           <circle cx={px((STOVE.x1 + STOVE.x2) / 2)} cy={py(STOVE.y1 - 0.12)} r={STOVE.flueD / 2 * S} fill="#222" />
           <text x={px((STOVE.x1 + STOVE.x2) / 2)} y={py(STOVE.y2) + 12} textAnchor="middle" fontSize={10} fill={C.sub} fontFamily={FONT}>pelletkályha</text>
         </g>
+        {/* living-room chandelier (warm, 8 bulbs) + its two two-way switches, dashed circuit */}
+        {(() => { const c = CHANDELIER, cx = px(c.x), cy = py(c.y), R = c.r * S; return (
+          <g fontFamily={FONT}>
+            {LIVING_LIGHT_SWITCHES.map(sw => <path key={`l${sw.id}`} d={`M ${px(sw.x)} ${py(sw.y)} Q ${(px(sw.x) + cx) / 2 + 20} ${(py(sw.y) + cy) / 2} ${cx} ${cy}`}
+                                                   fill="none" stroke="#e09230" strokeWidth={0.8} strokeDasharray="3 3" />)}
+            <circle cx={cx} cy={cy} r={R} fill="rgba(255,182,110,0.12)" stroke="#e09230" strokeWidth={1} strokeDasharray="2 2" />
+            <circle cx={cx} cy={cy} r={7} fill="#fff" stroke="#e09230" strokeWidth={1.2} />
+            <path d={`M ${cx - 5} ${cy - 5} L ${cx + 5} ${cy + 5} M ${cx + 5} ${cy - 5} L ${cx - 5} ${cy + 5}`} stroke="#e09230" strokeWidth={1.2} />
+            <text x={cx} y={cy + R + 11} textAnchor="middle" fontSize={10} fill={C.sub}>csillár</text>
+            {LIVING_LIGHT_SWITCHES.map(sw => { const x = px(sw.x), y = py(sw.y) + (sw.face === '+y' ? 4 : -4); return (
+              <g key={sw.id}>
+                <circle cx={x} cy={y} r={4} fill="#e09230" />
+                <line x1={x} y1={y} x2={x + 6} y2={y + (sw.face === '+y' ? 6 : -6)} stroke="#e09230" strokeWidth={1.2} />
+              </g>) })}
+          </g>) })()}
         {/* staircase: 16 wooden steps, walking line with arrow up, slat screen */}
         {(() => { const T = STAIR, mid = T.w / 2; return (
           <g>
